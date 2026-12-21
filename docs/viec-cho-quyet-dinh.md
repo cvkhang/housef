@@ -2,11 +2,11 @@
 
 Sổ chung cho mọi người và mọi agent làm trong repo: những việc chỉ sinh viên được quyết (đổi hành vi, đổi phạm vi, đụng tới dữ liệu thật hay hạ tầng) nhưng chưa quyết. Agent **không tự làm** các việc ở đây; chỉ làm khi sinh viên đã chốt và mục đã chuyển sang "Đã quyết".
 
-Cập nhật lần cuối ngày 16/12/2026. Hiện không có việc chờ.
+Cập nhật lần cuối ngày 21/12/2026. Có 2 việc chờ (QĐ-26, QĐ-27), đều có thể để sau demo.
 
 ## Cách dùng
 
-- **Thêm việc:** khi gặp việc cần sinh viên quyết, agent thêm một dòng vào bảng và một mục chi tiết, mã tiếp theo (đã dùng tới `QĐ-25`). Mục "Chưa làm, cần sinh viên quyết" trong `docs/nhat-ky-ai.md` vẫn ghi như cũ, nhưng phải có mặt ở đây.
+- **Thêm việc:** khi gặp việc cần sinh viên quyết, agent thêm một dòng vào bảng và một mục chi tiết, mã tiếp theo (đã dùng tới `QĐ-27`). Mục "Chưa làm, cần sinh viên quyết" trong `docs/nhat-ky-ai.md` vẫn ghi như cũ, nhưng phải có mặt ở đây.
 - **Khi đã quyết:** điền dòng "Đã chốt" (ngày, lựa chọn, ai chốt), đổi trạng thái thành `Đã quyết`, rồi chuyển mục xuống phần "Đã quyết". Quyết định ảnh hưởng tới quy tắc nghiệp vụ thì sinh viên ghi thêm vào `docs/datn/quyet-dinh.md`.
 - **Trạng thái:** `Chờ quyết` · `Đã quyết` · `Để sau` (đã cân nhắc, cố ý chưa làm trong ĐATN).
 - **Ưu tiên:** `Trước demo` (cần trước 24/12/2026) · `Nên làm` · `Thấp`.
@@ -16,11 +16,22 @@ Cập nhật lần cuối ngày 16/12/2026. Hiện không có việc chờ.
 
 | Mã | Việc cần quyết | Nhóm | Ngày phát sinh | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
-| — | Không có việc chờ | — | — | — | — |
+| QĐ-26 | Quản lý mở lại công việc đã nằm trong biên bản nghiệm thu đã xác nhận | Nghiệp vụ | 21/12/2026 | Nên làm | Chờ quyết |
+| QĐ-27 | Xoá dự án đã có hợp đồng ký hoặc khoản thu | Nghiệp vụ | 21/12/2026 | Nên làm | Chờ quyết |
 
 ## Chi tiết các việc đang chờ
 
-Hiện không có việc nào đang chờ.
+### QĐ-26 · Mở lại công việc đã nghiệm thu
+
+- **Hiện trạng:** Trưởng/Phó dự án đổi được công việc DONE về trạng thái khác (kéo thả trên bảng Kanban), kể cả khi công việc đó nằm trong phiếu nghiệm thu khách đã xác nhận. Biên bản PDF vẫn giữ tên công việc lúc gửi nên không sai chứng từ, nhưng tiến độ trên cổng khách giảm đi.
+- **Lựa chọn:** (a) giữ nguyên, quản lý tự chịu trách nhiệm; (b) chặn mở lại công việc thuộc phiếu nghiệm thu đã xác nhận (409), muốn sửa thì lập phiếu bảo hành.
+- **Đề xuất:** (b) sau demo, vì cần thêm truy vấn kiểm tra `acceptances.tasks` và test.
+
+### QĐ-27 · Xoá dự án đã có hợp đồng ký
+
+- **Hiện trạng:** Trưởng dự án hoặc Admin xoá mềm được dự án bất kỳ, kể cả dự án có hợp đồng đã ký và khoản thu. Dữ liệu không mất (xoá mềm) nhưng hợp đồng, công nợ biến khỏi mọi danh sách.
+- **Lựa chọn:** (a) giữ nguyên; (b) chặn xoá khi hợp đồng đã ký (409), chỉ cho đổi trạng thái dự án sang CANCELLED.
+- **Đề xuất:** (b), sửa nhỏ trong `project.service.js` kèm một test.
 
 ## Đã quyết
 

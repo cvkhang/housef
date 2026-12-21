@@ -6,6 +6,17 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 21/12/2026 · Audit trước demo · Dữ liệu sai, trạng thái công việc, người được giao
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Rà soát phân quyền, tiền và luồng nghiệp vụ; gọi thử cả 120 API với id sai kiểu. Sửa 5 lỗi: (1) 15 API cũ của GR2 nhận id như `abc`, `1.5`, `99999999999` rồi trả 500, nay khai báo `param(...).isInt()` và trả 400; (2) thợ tự chuyển việc đã duyệt hoặc đã huỷ về "đang làm", nay chỉ Trưởng/Phó mở lại được; (3) thợ tải thêm ảnh vào việc đã duyệt và ảnh đó hiện ngay trên cổng khách hàng mà không ai duyệt, nay chặn tải minh chứng khi việc đã duyệt hoặc đã huỷ; (4) giao việc được cho người ngoài dự án (hoặc id không tồn tại, trả 500), người đó thấy tên việc và tên dự án trong "Việc của tôi", nay chỉ giao cho thành viên dự án (422); (5) khối lượng × đơn giá hoặc ngân sách vượt cỡ cột DECIMAL trả 500, nay trả 400/422. Thêm: ngày như 31/02 bị từ chối, bình luận phải là chuỗi, số tháng xu hướng KPI dùng tham số SQL thay cho ghép chuỗi.
+- **Vì sao:** Sinh viên yêu cầu audit code quan trọng trước demo 24/12. Các lỗi trên đều tái hiện được bằng test trước khi sửa (58 ca đỏ).
+- **File chính:** `server/src/routes/{project,project-tasks,task,comment,attachment,evidence,evidence-base,review,user,notification,report}.routes.js`, `server/src/services/task.service.js`, `server/src/services/evidence.service.js`, `server/src/middleware/error-handler.js`, `server/tests/api/task-rules.test.js`, `server/tests/api/input-validation.test.js`.
+- **Nên hiểu:** Lỗi 500 nghĩa là server không lường trước dữ liệu; kiểm tra ở validator để trả 400 kèm trường sai. Lỗi PostgreSQL 22003 (số vượt cỡ cột) xảy ra trong transaction nên dữ liệu đã hoàn tác, error handler đổi thành 422. Ảnh trên cổng khách lấy theo "vòng nộp được duyệt", nên mọi ảnh thêm vào sau khi duyệt sẽ tự hiện cho khách: phải chặn ở lúc tải lên.
+- **Đã kiểm, không thấy lỗi:** khách đổi id sang dự án khác (404) ở mọi API cổng, thợ không thấy tiền ở hợp đồng, phát sinh, thanh toán, vật tư, nhật ký; phát sinh được duyệt cộng đúng giá trị hợp đồng trong một transaction; thu tiền không vượt số còn lại, chống gửi trùng bằng `requestId`; SQL thô đều dùng `replacements`.
+- **Chưa làm, cần sinh viên quyết:** QĐ-26 (quản lý mở lại việc đã nghiệm thu), QĐ-27 (xoá dự án đã có hợp đồng ký) trong `docs/viec-cho-quyet-dinh.md`. Đăng nhập phân biệt chữ hoa chữ thường trong email (ghi nhận, chưa sửa).
+- **Kiểm tra:** Server `yarn lint` đạt, `yarn test` 175/175 trong 19 bộ đạt (Node 22). Client `yarn lint`, `yarn build` đạt (client không đổi).
+
 ## 16/12/2026 · Dựng lại dữ liệu Supabase cho demo 24/12
 
 - **Agent thực hiện:** Codex.
