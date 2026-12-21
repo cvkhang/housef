@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { body } from 'express-validator'
+import { body, param } from 'express-validator'
 import { validate } from '../middleware/validate.js'
 import { authMiddleware } from '../middleware/auth.js'
 import { roleMiddleware } from '../middleware/role.js'
@@ -14,6 +14,7 @@ router.post(
   '/',
   roleMiddleware('ADMIN', 'MANAGER', 'STAFF'),
   [
+    param('taskId').isInt({ min: 1, max: 2147483647 }).toInt(),
     body('verdict').isIn(['APPROVED', 'REJECTED']),
     body('qualityScore').optional({ nullable: true }).isInt({ min: 1, max: 5 }).toInt(),
     body('evidenceScore').optional({ nullable: true }).isInt({ min: 1, max: 5 }).toInt(),

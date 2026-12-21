@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { query } from 'express-validator'
+import { param, query } from 'express-validator'
 import { validate } from '../middleware/validate.js'
 import { anyRoleAuth } from '../middleware/auth.js'
 import asyncHandler from '../middleware/async-handler.js'
@@ -27,6 +27,7 @@ router.patch(
 
 router.patch(
   '/:id/read',
+  [param('id').isInt({ min: 1, max: 2147483647 }).toInt(), validate],
   asyncHandler(notificationController.markAsRead)
 )
 

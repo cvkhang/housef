@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { body, query } from 'express-validator'
+import { body, param, query } from 'express-validator'
 import { validate } from '../middleware/validate.js'
 import { authMiddleware } from '../middleware/auth.js'
 import { roleMiddleware } from '../middleware/role.js'
@@ -12,6 +12,8 @@ import attachmentRoutes from './attachment.routes.js'
 
 const router = Router()
 router.use(authMiddleware)
+
+const id = param('id').isInt({ min: 1, max: 2147483647 }).toInt()
 
 router.use('/:taskId/evidences', evidenceRoutes)
 router.use('/:taskId/attachments', attachmentRoutes)
@@ -44,6 +46,7 @@ router.get(
 
 router.get(
   '/:id',
+  [id, validate],
   asyncHandler(taskController.getTaskById)
 )
 
@@ -51,11 +54,12 @@ router.patch(
   '/:id',
   roleMiddleware('ADMIN', 'MANAGER', 'STAFF'),
   [
+    id,
     body('title').optional().notEmpty(),
     body('description').optional().isString(),
-    body('assigneeId').optional({ nullable: true }).isInt().toInt(),
+    body('assigneeId').optional({ nullable: true }).isInt({ min: 1, max: 2147483647 }).toInt(),
     body('department').optional().isIn(['DESIGN', 'TECHNICAL', 'CONSTRUCTION']),
-    body('dueDate').optional({ values: 'null' }).isISO8601(),
+    body('dueDate').optional({ values: 'null' }).isISO8601({ strict: true }),
     body('priority').optional().isIn(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),
     validate
   ],
@@ -65,6 +69,7 @@ router.patch(
 router.patch(
   '/:id/status',
   [
+    id,
     body('status').isIn(['TODO', 'IN_PROGRESS', 'PENDING_REVIEW', 'DONE', 'CANCELLED']),
     validate
   ],
@@ -74,6 +79,7 @@ router.patch(
 router.delete(
   '/:id',
   roleMiddleware('ADMIN', 'MANAGER'),
+  [id, validate],
   asyncHandler(taskController.deleteTask)
 )
 

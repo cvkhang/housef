@@ -33,11 +33,11 @@ export const exportReport = async (req, res) => {
 
 export const getKPITrend = async (req, res) => {
   const { months = 6, department, branch } = req.query
-  const data = await reportService.getKPITrend(parseInt(months, 10), department, branch)
+  const data = await reportService.getKPITrend(months, department, branch)
   res.status(200).json({ success: true, data })
 }
 
 export const getBurndown = async (req, res) => {
-  const data = await reportService.getBurndown(parseInt(req.params.projectId, 10), req.user)
+  const data = await reportService.getBurndown(req.params.projectId, req.user)
   res.status(200).json({ success: true, data })
 }

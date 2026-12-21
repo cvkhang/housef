@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { body, query } from 'express-validator'
+import { body, param, query } from 'express-validator'
 import { validate } from '../middleware/validate.js'
 import { authMiddleware } from '../middleware/auth.js'
 import { roleMiddleware } from '../middleware/role.js'
@@ -9,6 +9,8 @@ import * as userController from '../controllers/user.controller.js'
 const router = Router()
 
 router.use(authMiddleware)
+
+const id = param('id').isInt({ min: 1, max: 2147483647 }).toInt()
 
 router.get(
   '/',
@@ -45,6 +47,7 @@ router.patch(
   '/:id',
   roleMiddleware('ADMIN'),
   [
+    id,
     body('email').optional().isEmail(),
     body('fullName').optional().notEmpty(),
     body('phone').optional({ nullable: true }).isString(),
@@ -59,6 +62,6 @@ router.patch(
   asyncHandler(userController.updateUser)
 )
 
-router.delete('/:id', roleMiddleware('ADMIN'), asyncHandler(userController.deleteUser))
+router.delete('/:id', roleMiddleware('ADMIN'), [id, validate], asyncHandler(userController.deleteUser))
 
 export default router

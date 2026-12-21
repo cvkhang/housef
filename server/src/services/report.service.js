@@ -395,9 +395,9 @@ export const generateExcelExport = async ({ type, branch, department }, user) =>
 
 // KPI Trend monthly avg KPI by department (with branch filter)
 export const getKPITrend = async (months = 6, department, branch) => {
-  const replacements = {};
+  const replacements = { months };
   let whereClauses = `t.status = 'DONE' AND t.deleted_at IS NULL
-    AND t.completed_at >= NOW() - INTERVAL '${parseInt(months)} months'`;
+    AND t.completed_at >= NOW() - make_interval(months => :months)`;
 
   if (department && department !== 'ALL') {
     whereClauses += ` AND u.department = :department`;

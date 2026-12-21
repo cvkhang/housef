@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { body, query } from 'express-validator'
+import { body, param, query } from 'express-validator'
 import { validate } from '../middleware/validate.js'
 import { authMiddleware } from '../middleware/auth.js'
 import { roleMiddleware } from '../middleware/role.js'
@@ -14,6 +14,10 @@ import projectMaterialRouter from './material-request.routes.js'
 import { projectWarrantyRouter } from './warranty.routes.js'
 
 const router = Router()
+const id = param('id').isInt({ min: 1, max: 2147483647 }).toInt()
+const userId = param('userId').isInt({ min: 1, max: 2147483647 }).toInt()
+// Số tiền lưu DECIMAL(15,0): giới hạn ở đây để số quá lớn báo lỗi 400 thay vì lỗi CSDL 500.
+const budget = body('budget').optional().isInt({ min: 0, max: 999999999999999 }).withMessage('Ngân sách là số nguyên đồng, tối đa 15 chữ số')
 
 router.use(authMiddleware)
 router.use('/:projectId/tasks', projectTasksRoutes)
@@ -46,7 +50,7 @@ router.post(
     body('customerId').optional({ values: 'null' }).isInt({ min: 1 }).toInt().withMessage('Khách hàng không hợp lệ'),
     body('address').optional().isString(),
     body('projectType').optional().isIn(['RESIDENTIAL', 'COMMERCIAL', 'OFFICE', 'OTHER']),
-    body('budget').optional().isDecimal().withMessage('Ngân sách phải là số'),
+    budget,
     body('notes').optional().isString(),
     body('startDate').optional().isISO8601(),
     body('endDate').optional().isISO8601(),
@@ -55,19 +59,20 @@ router.post(
   asyncHandler(projectController.createProject)
 )
 
-router.get('/:id', asyncHandler(projectController.getProjectById))
+router.get('/:id', [id, validate], asyncHandler(projectController.getProjectById))
 
 router.patch(
   '/:id',
   roleMiddleware('ADMIN', 'MANAGER'),
   [
+    id,
     body('name').optional().notEmpty(),
     body('branch').optional().isIn(['NORTH', 'CENTRAL', 'SOUTH']).withMessage('Chi nhánh không hợp lệ'),
     body('description').optional().isString(),
     body('customerId').optional({ values: 'null' }).isInt({ min: 1 }).toInt().withMessage('Khách hàng không hợp lệ'),
     body('address').optional().isString(),
     body('projectType').optional().isIn(['RESIDENTIAL', 'COMMERCIAL', 'OFFICE', 'OTHER']),
-    body('budget').optional().isDecimal(),
+    budget,
     body('notes').optional().isString(),
     body('startDate').optional().isISO8601(),
     body('endDate').optional().isISO8601(),
@@ -79,6 +84,7 @@ router.patch(
 router.delete(
   '/:id',
   roleMiddleware('ADMIN', 'MANAGER'),
+  [id, validate],
   asyncHandler(projectController.deleteProject)
 )
 
@@ -86,6 +92,7 @@ router.patch(
   '/:id/status',
   roleMiddleware('ADMIN', 'MANAGER'),
   [
+    id,
     body('status').isIn(['PLANNING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']),
     validate
   ],
@@ -96,7 +103,8 @@ router.post(
   '/:id/members',
   roleMiddleware('ADMIN', 'MANAGER'),
   [
-    body('userId').isInt().toInt().withMessage('userId là bắt buộc'),
+    id,
+    body('userId').isInt({ min: 1, max: 2147483647 }).toInt().withMessage('userId là bắt buộc'),
     body('roleInProject').optional().isIn(['LEAD', 'DEPUTY', 'SUPERVISOR', 'DESIGNER', 'WORKER']),
     validate
   ],
@@ -107,6 +115,8 @@ router.patch(
   '/:id/members/:userId/role',
   roleMiddleware('ADMIN', 'MANAGER'),
   [
+    id,
+    userId,
     body('roleInProject').isIn(['LEAD', 'DEPUTY', 'SUPERVISOR', 'DESIGNER', 'WORKER'])
       .withMessage('Vai trò không hợp lệ'),
     validate
@@ -117,6 +127,7 @@ router.patch(
 router.delete(
   '/:id/members/:userId',
   roleMiddleware('ADMIN', 'MANAGER'),
+  [id, userId, validate],
   asyncHandler(projectController.removeMember)
 )
 

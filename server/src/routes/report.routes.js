@@ -1,4 +1,6 @@
 import { Router } from 'express'
+import { param, query } from 'express-validator'
+import { validate } from '../middleware/validate.js'
 import { authMiddleware } from '../middleware/auth.js'
 import { roleMiddleware } from '../middleware/role.js'
 import asyncHandler from '../middleware/async-handler.js'
@@ -13,10 +15,10 @@ router.get('/dashboard', asyncHandler(reportController.getDashboardMetrics))
 const reportViewers = roleMiddleware('ADMIN', 'MANAGER', 'BOD')
 
 router.get('/kpi', reportViewers, asyncHandler(reportController.getKPIMetrics))
-router.get('/kpi/trend', reportViewers, asyncHandler(reportController.getKPITrend))
+router.get('/kpi/trend', reportViewers, [query('months').optional().isInt({ min: 1, max: 24 }).toInt(), validate], asyncHandler(reportController.getKPITrend))
 router.get('/projects', reportViewers, asyncHandler(reportController.getProjectMetrics))
 router.get('/export', reportViewers, asyncHandler(reportController.exportReport))
 // Burndown của một dự án: ai xem được dự án thì xem được (kiểm tra trong service).
-router.get('/burndown/:projectId', asyncHandler(reportController.getBurndown))
+router.get('/burndown/:projectId', [param('projectId').isInt({ min: 1, max: 2147483647 }).toInt(), validate], asyncHandler(reportController.getBurndown))
 
 export default router
