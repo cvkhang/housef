@@ -3,6 +3,7 @@ import { Task, Project, User, TaskEvidence, TaskReview, TaskComment, TaskAttachm
 import AppError from '../utils/app-error.js'
 import {
   canManageProject,
+  getProjectRole,
   getUserManagedProjectIds,
   assertCanViewProject,
   assertWarrantyWorker,
@@ -87,6 +88,15 @@ export const getProjectTasks = async (projectId, user, { page = 1, limit = 10, s
   }
 }
 
+// Người được giao phải là thành viên dự án: người ngoài không xem được việc nhưng vẫn thấy tên việc,
+// tên dự án trong danh sách "Việc của tôi".
+const assertAssigneeInProject = async (projectId, assigneeId, transaction) => {
+  if (assigneeId == null) return
+  if (!(await getProjectRole(projectId, assigneeId, transaction))) {
+    throw new AppError(422, 'Chỉ giao việc cho thành viên của dự án', 'ASSIGNEE_NOT_IN_PROJECT')
+  }
+}
+
 export const createTask = async (projectId, taskData, user, transaction) => {
   const project = await Project.findByPk(projectId, { transaction })
   if (!project) throw new AppError(404, 'Không tìm thấy dự án', 'PROJECT_NOT_FOUND')
@@ -98,6 +108,7 @@ export const createTask = async (projectId, taskData, user, transaction) => {
       throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới có quyền tạo công việc', 'FORBIDDEN')
     }
   }
+  await assertAssigneeInProject(projectId, taskData.assigneeId, transaction)
 
   const task = await Task.create({
     ...taskData,
@@ -171,6 +182,8 @@ export const updateTask = async (id, updateData, user) =>
       if ('dueDate' in updateData && !updateData.dueDate) throw new AppError(422, 'Công việc bảo hành cần hạn xử lý', 'WARRANTY_DUE_DATE')
     } else if (user.role !== 'ADMIN' && (user.role !== 'MANAGER' || !(await canManageProject(task.projectId, user.userId, transaction)))) {
       throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới có quyền chỉnh sửa công việc', 'FORBIDDEN')
+    } else if ('assigneeId' in updateData) {
+      await assertAssigneeInProject(task.projectId, updateData.assigneeId, transaction)
     }
 
     // Trạng thái và thời điểm xử lý chỉ đổi qua luồng chuyển trạng thái.
@@ -218,6 +231,10 @@ const assertStatusPermission = async (task, newStatus, user, transaction) => {
     
     if (!workerAction) {
       throw new AppError(403, 'Bạn không có quyền chuyển trạng thái công việc sang ' + newStatus, 'FORBIDDEN')
+    }
+    // Việc đã duyệt (ảnh đã hiện cho khách, có thể đã nghiệm thu) hoặc đã huỷ chỉ quản lý mở lại được.
+    if (['DONE', 'CANCELLED'].includes(task.status)) {
+      throw new AppError(409, 'Công việc đã kết thúc, chỉ Trưởng/Phó dự án mở lại được', 'TASK_CLOSED')
     }
   } else if (user.role !== 'ADMIN') {
     const canManage = await canManageProject(task.projectId, user.userId, transaction)

@@ -34,6 +34,10 @@ export const uploadMultipleEvidences = async (taskId, files, user) => {
   if (!task) throw new AppError(404, 'Task not found', 'TASK_NOT_FOUND')
   await assertCanViewProject(task.projectId, user)
   if (task.warrantyRequestId) assertWarrantyEvidenceEditable(task, user)
+  // Ảnh của vòng đã duyệt hiện ngay trên cổng khách hàng: không nhận thêm ảnh sau khi duyệt hay huỷ.
+  if (['DONE', 'CANCELLED'].includes(task.status)) {
+    throw new AppError(409, 'Công việc đã kết thúc, không tải thêm minh chứng', 'TASK_CLOSED')
+  }
 
   if (user.role === 'STAFF' && task.assigneeId !== user.userId) {
     throw new AppError(403, 'Only assigned staff can upload evidence', 'FORBIDDEN')
