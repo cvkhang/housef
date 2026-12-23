@@ -21,6 +21,7 @@ export const getChartTheme = () => {
     gridStrong: border,
     cursor: getCssVar('--subtle'),
     neutral: getCssVar('--text-tertiary'),
+    muted: getCssVar('--border-input'),
     compare: getCssVar('--text-tertiary'),
     success: getCssVar('--success'),
     warning: getCssVar('--warning'),

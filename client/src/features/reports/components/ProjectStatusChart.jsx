@@ -3,10 +3,10 @@ import { CHART_THEME } from '@/components/ui/chart-coordinate'
 import { PROJECT_STATUS_LABELS } from '@/lib/constants'
 
 const STATUS_COLORS = {
-  PLANNING:    CHART_THEME.axis,
-  IN_PROGRESS: CHART_THEME.primary,
+  PLANNING:    CHART_THEME.gridStrong,
+  IN_PROGRESS: CHART_THEME.axis,
   COMPLETED:   CHART_THEME.success,
-  CANCELLED:   CHART_THEME.gridStrong,
+  CANCELLED:   CHART_THEME.muted,
 }
 
 export const ProjectStatusChart = ({ data = [] }) => {

@@ -7,11 +7,11 @@ import { ZoomIn, ZoomOut } from 'lucide-react'
 
 
 const STATUS_STYLE = {
-  TODO: { bg: CHART_THEME.neutral, label: 'text-text-secondary' },
-  IN_PROGRESS: { bg: CHART_THEME.primary, label: 'text-brand-text' },
+  TODO: { bg: CHART_THEME.gridStrong, label: 'text-text-secondary' },
+  IN_PROGRESS: { bg: CHART_THEME.axis, label: 'text-text' },
   PENDING_REVIEW: { bg: CHART_THEME.warning, label: 'text-text' },
   DONE: { bg: CHART_THEME.success, label: 'text-success' },
-  CANCELLED: { bg: CHART_THEME.surfaceHigh, label: 'text-text-secondary' },
+  CANCELLED: { bg: CHART_THEME.muted, label: 'text-text-secondary' },
 }
 
 const OVERDUE_STYLE = { bg: CHART_THEME.error }

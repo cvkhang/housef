@@ -34,7 +34,7 @@ Màu khai báo bằng biến CSS, dùng qua token Tailwind (mục 9). Trong JSX 
 | `brand-soft` | `#eef2e4` | `#25301a` | Nền mục đang chọn trong menu, nền nhấn nhẹ |
 | `brand-text` | `#3f5624` | `#a9c47a` | Link, chữ màu thương hiệu |
 | `on-brand` | `#ffffff` | `#131312` | Chữ trên nền `brand` và nút `danger` |
-| `success` / `success-soft` | `#0e7a62` / `#e3f3ee` | `#4cc3a1` / `#14302a` | Đã duyệt, đã ký, đã thu đủ, hoàn thành |
+| `success` / `success-soft` | = `brand` / `brand-soft` | = `brand` / `brand-soft` | Đã duyệt, đã ký, đã thu đủ, hoàn thành |
 | `warning` / `warning-soft` | `#9a5b00` / `#fbf0dc` | `#e0a44a` / `#33271a` | Đến hạn, thu một phần, hộp nhắc việc |
 | `danger` / `danger-soft` | `#b4281f` / `#fbe9e7` | `#f0776b` / `#3a1d1a` | Quá hạn, cần xử lý lại, lỗi, xóa |
 | `info` / `info-soft` | `#1f5fa6` / `#e6eef8` | `#79aef0` / `#1a2738` | Biểu đồ, thông tin. Không dùng cho trạng thái |
@@ -45,7 +45,7 @@ Mọi cặp chữ/nền trong bảng đã được kiểm tra: chữ thường �
 
 - Khoảng 90% giao diện là xám. Màu `brand` chỉ dùng cho nút chính, link, mục đang chọn, ô checkbox/radio đang bật và vòng focus.
 - Màu nói mức cần chú ý, không phải mã định danh của từng trạng thái: xám cho trạng thái thông thường, `success` khi hoàn thành, `warning` và `danger` chỉ khi có việc cần xử lý. Phân biệt trạng thái bằng icon và chữ (mục 6.4).
-- `brand` (xanh rêu) và `success` (xanh ngọc) gần nhau, nên trạng thái **luôn có chữ đi kèm**, không bao giờ chỉ là một chấm màu.
+- `success` dùng chung màu xanh rêu với `brand`: cả giao diện chỉ có một màu xanh lá. Vì vậy trạng thái **luôn có icon và chữ đi kèm**, không bao giờ chỉ là một chấm màu; trong biểu đồ trạng thái, xanh chỉ dành cho phần hoàn thành, các phần khác dùng xám.
 - Không dùng gradient, không dùng kính mờ (`backdrop-blur`), không dùng chữ màu gradient.
 - Không dùng đen tuyệt đối `#000` hay trắng tuyệt đối `#fff` làm nền.
 
@@ -226,7 +226,7 @@ Thay toàn bộ token cũ trong `client/src/index.css`. Trong lúc chuyển đ�
   --border: #e2e2dc; --border-strong: #cfcfc7; --border-input: #8e8e85;
   --text: #1d1d1b; --text-secondary: #57574f; --text-tertiary: #6e6e66;
   --brand: #4f6b2e; --brand-hover: #435a27; --brand-soft: #eef2e4; --brand-text: #3f5624; --on-brand: #ffffff;
-  --success: #0e7a62; --success-soft: #e3f3ee;
+  --success: var(--brand); --success-soft: var(--brand-soft);
   --warning: #9a5b00; --warning-soft: #fbf0dc;
   --danger: #b4281f; --danger-soft: #fbe9e7;
   --info: #1f5fa6; --info-soft: #e6eef8;
@@ -239,7 +239,7 @@ Thay toàn bộ token cũ trong `client/src/index.css`. Trong lúc chuyển đ�
   --border: #2f2f2c; --border-strong: #3d3d39; --border-input: #6b6b64;
   --text: #ecece8; --text-secondary: #a8a8a0; --text-tertiary: #85857d;
   --brand: #8fac5e; --brand-hover: #9fbb6e; --brand-soft: #25301a; --brand-text: #a9c47a; --on-brand: #131312;
-  --success: #4cc3a1; --success-soft: #14302a;
+  --success: var(--brand); --success-soft: var(--brand-soft);
   --warning: #e0a44a; --warning-soft: #33271a;
   --danger: #f0776b; --danger-soft: #3a1d1a;
   --info: #79aef0; --info-soft: #1a2738;

@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 24/12/2026 · Màu hoàn thành dùng chung xanh rêu với thương hiệu
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Token `success` (xanh ngọc) nay trỏ thẳng tới `brand` (xanh rêu), ở cả giao diện sáng và tối. Trong biểu đồ trạng thái dự án và Gantt, "Đang tiến hành" trước đây cũng dùng xanh rêu nên đổi sang xám đậm, các phần còn lại dùng xám nhạt hơn, để xanh chỉ còn nghĩa là hoàn thành.
+- **Vì sao:** Sinh viên nhận xét xanh ngọc lạc với tổng thể giao diện.
+- **File chính:** `client/src/index.css`, `client/src/components/ui/chart-coordinate.js`, `client/src/features/reports/components/ProjectStatusChart.jsx`, `client/src/features/projects/components/GanttChart.jsx`, `DESIGN.md` mục 2.
+- **Nên hiểu:** Token CSS trỏ tới token khác (`var(--brand)`): đổi màu thương hiệu thì màu hoàn thành tự đổi theo.
+- **Kiểm tra:** `yarn lint` và `yarn build` ở client đạt; xem lại bằng trình duyệt với CSDL mẫu cục bộ ở giao diện sáng và tối.
+
 ## 24/12/2026 · Trạng thái hiển thị bằng icon + chữ, bỏ badge màu
 
 - **Agent thực hiện:** Claude Code.
