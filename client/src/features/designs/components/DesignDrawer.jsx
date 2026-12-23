@@ -7,17 +7,17 @@ import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import Drawer from '../../../components/ui/Drawer';
 import EvidenceInput from '../../../components/ui/EvidenceInput';
 import Skeleton from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
-import { DESIGN_VERSION_STATUS_LABELS, DESIGN_VERSION_STATUS_TONES } from '../../../lib/constants';
+import StatusLabel from '../../../components/ui/StatusLabel';
+import { DESIGN_VERSION_STATUS_LABELS, DESIGN_VERSION_STATUS_KINDS } from '../../../lib/constants';
 import { formatDateTimeVN } from '../../../lib/format';
 import { useDecideDesignOnBehalf, useDesign } from '../hooks/useDesigns';
 import DesignForm from './DesignForm';
 
 const HISTORY_ACTIONS = {
-  CREATE: { text: 'thêm bản vẽ', tone: 'neutral' },
-  UPLOAD_VERSION: { text: 'tải phiên bản mới', tone: 'info' },
-  APPROVE: { text: 'ghi nhận khách duyệt (thay khách)', customerText: 'duyệt trên cổng khách hàng', tone: 'success' },
-  REQUEST_CHANGES: { text: 'ghi nhận khách yêu cầu sửa (thay khách)', customerText: 'yêu cầu sửa trên cổng khách hàng', tone: 'danger' },
+  CREATE: { text: 'thêm bản vẽ', kind: 'draft' },
+  UPLOAD_VERSION: { text: 'tải phiên bản mới', kind: 'sent' },
+  APPROVE: { text: 'ghi nhận khách duyệt (thay khách)', customerText: 'duyệt trên cổng khách hàng', kind: 'done' },
+  REQUEST_CHANGES: { text: 'ghi nhận khách yêu cầu sửa (thay khách)', customerText: 'yêu cầu sửa trên cổng khách hàng', kind: 'redo' },
 };
 
 const toTimeline = (history) =>
@@ -28,7 +28,7 @@ const toTimeline = (history) =>
       id: h.id,
       actor: h.user?.fullName ?? 'Hệ thống',
       action: `${(h.details?.via === 'CUSTOMER' ? a?.customerText : a?.text) ?? h.action}${versionNo ? ` (v${versionNo})` : ''}`,
-      tone: a?.tone,
+      kind: a?.kind,
       at: h.createdAt,
       note: h.details?.note ?? undefined,
     };
@@ -100,7 +100,7 @@ export default function DesignDrawer({ designId, onClose }) {
         size="lg"
         title={design?.title ?? 'Bản thiết kế'}
         description={design?.description || undefined}
-        status={latest && <StatusBadge tone={DESIGN_VERSION_STATUS_TONES[latest.status]}>{DESIGN_VERSION_STATUS_LABELS[latest.status]}</StatusBadge>}
+        status={latest && <StatusLabel kind={DESIGN_VERSION_STATUS_KINDS[latest.status]}>{DESIGN_VERSION_STATUS_LABELS[latest.status]}</StatusLabel>}
         footer={footer || undefined}
       >
         {isLoading || !design ? (
@@ -122,7 +122,7 @@ export default function DesignDrawer({ designId, onClose }) {
                       <p className="text-sm font-medium text-text">
                         v{v.versionNo} · <span className="font-normal text-text-secondary">{v.uploader?.fullName} tải lúc {formatDateTimeVN(v.createdAt)}</span>
                       </p>
-                      <StatusBadge tone={DESIGN_VERSION_STATUS_TONES[v.status]}>{DESIGN_VERSION_STATUS_LABELS[v.status]}</StatusBadge>
+                      <StatusLabel kind={DESIGN_VERSION_STATUS_KINDS[v.status]}>{DESIGN_VERSION_STATUS_LABELS[v.status]}</StatusLabel>
                     </div>
                     {v.note && <p className="mt-2 text-sm whitespace-pre-wrap text-text">{v.note}</p>}
                     <a href={v.fileUrl ?? undefined} target="_blank" rel="noreferrer" className="mt-2 block">

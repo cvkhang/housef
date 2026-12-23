@@ -4,7 +4,7 @@ import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import { SkeletonText } from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import { PAYMENT_DUE_TYPE, PAYMENT_STATUS } from '../../../lib/constants';
 import { formatDateVN, formatMoney } from '../../../lib/format';
 import useSearchParamState from '../../../lib/use-search-param-state';
@@ -58,7 +58,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
         <Card padded={false}>
           <ul className="divide-y divide-border">
             {milestones.map((item) => {
-              const { label, tone } = PAYMENT_STATUS[item.status];
+              const { label, kind } = PAYMENT_STATUS[item.status];
               return (
                 <li key={item.id} className="grid gap-1 px-4 py-3 sm:grid-cols-2 sm:items-center">
                   <div className="min-w-0">
@@ -70,9 +70,9 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
                       {item.acceptanceTitle && ' · ' + item.acceptanceTitle}
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 tabular-nums sm:justify-end">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 tabular-nums sm:justify-end">
                     <p className="text-sm">{formatMoney(item.paidAmount)} / {formatMoney(item.amount)}</p>
-                    <StatusBadge tone={tone}>{label}</StatusBadge>
+                    <StatusLabel kind={kind}>{label}</StatusLabel>
                   </div>
                 </li>
               );

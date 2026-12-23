@@ -1,10 +1,7 @@
-// Nhãn chung (không phải trạng thái). Trạng thái dùng StatusBadge.
-// Giữ các variant cũ để trang GR2 chưa làm lại vẫn chạy.
+// Nhãn chung (không phải trạng thái). Trạng thái dùng StatusLabel.
 const VARIANTS = {
   default: 'bg-subtle text-text-secondary',
   primary: 'bg-brand-soft text-brand-text',
-  success: 'bg-success-soft text-success',
-  error: 'bg-danger-soft text-danger',
   outline: 'border border-border-strong text-text-secondary',
 };
 

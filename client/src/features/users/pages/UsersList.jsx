@@ -8,7 +8,7 @@ import Input from '../../../components/ui/Input';
 import PageHeader from '../../../components/ui/PageHeader';
 import Pagination from '../../../components/ui/Pagination';
 import Select from '../../../components/ui/Select';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Table from '../../../components/ui/Table';
 import { BRANCH_LABELS, DEPARTMENT_LABELS, USER_ROLE_LABELS } from '../../../lib/constants';
 import useSearchParamState from '../../../lib/use-search-param-state';
@@ -18,7 +18,7 @@ import { useDeleteUser, useUpdateUser, useUsers } from '../hooks/useUsers';
 const PAGE_SIZE = 20;
 
 const USER_STATUS_LABELS = { ACTIVE: 'Đang hoạt động', LOCKED: 'Đã khóa' };
-const USER_STATUS_TONES = { ACTIVE: 'success', LOCKED: 'neutral' };
+const USER_STATUS_KINDS = { ACTIVE: 'active', LOCKED: 'locked' };
 
 const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }));
 
@@ -101,7 +101,7 @@ export default function UsersList() {
       header: 'Trạng thái',
       width: 'w-40',
       sortable: true,
-      render: (u) => <StatusBadge tone={USER_STATUS_TONES[u.status]}>{USER_STATUS_LABELS[u.status] ?? u.status}</StatusBadge>,
+      render: (u) => <StatusLabel kind={USER_STATUS_KINDS[u.status]}>{USER_STATUS_LABELS[u.status] ?? u.status}</StatusLabel>,
     },
   ];
 
@@ -194,7 +194,7 @@ export default function UsersList() {
               <p className="truncate font-medium text-text">{u.fullName}</p>
               <p className="truncate text-sm text-text-secondary">{USER_ROLE_LABELS[u.role] ?? u.role}</p>
             </div>
-            <StatusBadge tone={USER_STATUS_TONES[u.status]}>{USER_STATUS_LABELS[u.status]}</StatusBadge>
+            <StatusLabel kind={USER_STATUS_KINDS[u.status]}>{USER_STATUS_LABELS[u.status]}</StatusLabel>
           </div>
         )}
       />

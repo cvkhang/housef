@@ -11,9 +11,9 @@ import PageHeader from '../../../components/ui/PageHeader';
 import ProgressBar from '../../../components/ui/ProgressBar';
 import Select from '../../../components/ui/Select';
 import Skeleton from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Tabs from '../../../components/ui/Tabs';
-import { PROJECT_ROLE_LABELS, PROJECT_STATUS_LABELS, PROJECT_STATUS_TONES, PROJECT_TYPE_LABELS } from '../../../lib/constants';
+import { PROJECT_ROLE_LABELS, PROJECT_STATUS_LABELS, PROJECT_STATUS_KINDS, PROJECT_TYPE_LABELS } from '../../../lib/constants';
 import { formatDateVN, formatMoney } from '../../../lib/format';
 import useSearchParamState from '../../../lib/use-search-param-state';
 import useAuthStore from '../../../stores/useAuthStore';
@@ -158,7 +158,7 @@ export default function ProjectDetail() {
         }
       >
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <StatusBadge tone={PROJECT_STATUS_TONES[project.status]}>{PROJECT_STATUS_LABELS[project.status]}</StatusBadge>
+          <StatusLabel kind={PROJECT_STATUS_KINDS[project.status]}>{PROJECT_STATUS_LABELS[project.status]}</StatusLabel>
           <BranchBadge branch={project.branch} />
           {project.projectType && <span className="text-sm text-text-secondary">{PROJECT_TYPE_LABELS[project.projectType]}</span>}
         </div>

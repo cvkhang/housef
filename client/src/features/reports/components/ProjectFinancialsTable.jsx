@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { FolderOpen, Search } from 'lucide-react'
 import Input from '@/components/ui/Input'
 import ProgressBar from '@/components/ui/ProgressBar'
-import StatusBadge from '@/components/ui/StatusBadge'
+import StatusLabel from '@/components/ui/StatusLabel'
 import Table from '@/components/ui/Table'
-import { PROJECT_STATUS_TONES } from '@/lib/constants'
+import { PROJECT_STATUS_KINDS } from '@/lib/constants'
 import { formatMoney } from '@/lib/format'
 import { getBranchLabel, getProjectStatusLabel, getProjectTypeLabel } from '../utils/report-formatters'
 
@@ -80,7 +80,7 @@ export const ProjectFinancialsTable = ({ data = [] }) => {
       header: 'Trạng thái',
       width: 'w-36',
       sortable: true,
-      render: (row) => <StatusBadge tone={PROJECT_STATUS_TONES[row.status]}>{getProjectStatusLabel(row.status)}</StatusBadge>,
+      render: (row) => <StatusLabel kind={PROJECT_STATUS_KINDS[row.status]}>{getProjectStatusLabel(row.status)}</StatusLabel>,
     },
     {
       key: 'progress',
@@ -141,7 +141,7 @@ export const ProjectFinancialsTable = ({ data = [] }) => {
           <div className="flex flex-col gap-2">
             <div className="flex items-start justify-between gap-3">
               <span className="font-medium text-text">{projectName(row)}</span>
-              <StatusBadge tone={PROJECT_STATUS_TONES[row.status]}>{getProjectStatusLabel(row.status)}</StatusBadge>
+              <StatusLabel kind={PROJECT_STATUS_KINDS[row.status]}>{getProjectStatusLabel(row.status)}</StatusLabel>
             </div>
             <ProgressBar value={Math.round(row.progress || 0)} />
             <dl className="grid grid-cols-2 gap-x-3 text-sm">

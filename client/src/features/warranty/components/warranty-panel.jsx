@@ -7,7 +7,7 @@ import Table from '../../../components/ui/Table';
 import { formatDateVN } from '../../../lib/format';
 import useSearchParamState from '../../../lib/use-search-param-state';
 import { useWarranty } from '../hooks/use-warranty';
-import WarrantyDrawer, { WarrantyBadge } from './warranty-drawer';
+import WarrantyDrawer, { WarrantyStatus } from './warranty-drawer';
 import WarrantyHandover from './warranty-handover';
 import WarrantyRequestForm from './warranty-request-form';
 
@@ -25,7 +25,7 @@ export default function WarrantyPanel({ projectId, portal = false, members = [] 
     { key: 'title', header: 'Yêu cầu' },
     { key: 'location', header: 'Vị trí gặp lỗi' },
     { key: 'createdAt', header: 'Ngày gửi', render: ({ createdAt }) => formatDateVN(createdAt) },
-    { key: 'status', header: 'Trạng thái', render: ({ status }) => <WarrantyBadge status={status} /> },
+    { key: 'status', header: 'Trạng thái', render: ({ status }) => <WarrantyStatus status={status} /> },
   ];
 
   return (
@@ -50,7 +50,7 @@ export default function WarrantyPanel({ projectId, portal = false, members = [] 
           <button type="button" className="block min-h-11 w-full text-left" onClick={() => open(row)}>
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span className="wrap-break-word font-medium">{row.title}</span>
-              <WarrantyBadge status={row.status} />
+              <WarrantyStatus status={row.status} />
             </span>
             <span className="block wrap-break-word text-sm text-text-secondary">{row.location} · {formatDateVN(row.createdAt)}</span>
           </button>

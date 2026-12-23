@@ -4,9 +4,9 @@ import Input from '../../../components/ui/Input';
 import PageHeader from '../../../components/ui/PageHeader';
 import Pagination from '../../../components/ui/Pagination';
 import Select from '../../../components/ui/Select';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Table from '../../../components/ui/Table';
-import { CONTRACT_STATUS_LABELS, CONTRACT_STATUS_TONES } from '../../../lib/constants';
+import { CONTRACT_STATUS_LABELS, CONTRACT_STATUS_KINDS } from '../../../lib/constants';
 import { formatDateVN, formatMoney } from '../../../lib/format';
 import useSearchParamState from '../../../lib/use-search-param-state';
 import { useContracts } from '../hooks/useContract';
@@ -17,9 +17,9 @@ const PAGE_SIZE = 20;
 const valueOf = (c) => (c.status === 'SIGNED' ? c.currentValue : c.estimateTotal);
 const changeOf = (c) => (c.status === 'SIGNED' ? (BigInt(c.currentValue) - BigInt(c.originalValue)).toString() : null);
 
-function PendingBadge({ count }) {
+function PendingLabel({ count }) {
   if (!count) return null;
-  return <StatusBadge tone="warning">{count} phiếu chờ khách</StatusBadge>;
+  return <StatusLabel kind="waiting">{count} phiếu chờ khách</StatusLabel>;
 }
 
 export default function ContractsList() {
@@ -58,9 +58,9 @@ export default function ContractsList() {
       header: 'Trạng thái',
       width: 'w-56',
       render: (c) => (
-        <div className="flex flex-wrap gap-1">
-          <StatusBadge tone={CONTRACT_STATUS_TONES[c.status]}>{CONTRACT_STATUS_LABELS[c.status]}</StatusBadge>
-          <PendingBadge count={c.pendingChangeOrders} />
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
+          <StatusLabel kind={CONTRACT_STATUS_KINDS[c.status]}>{CONTRACT_STATUS_LABELS[c.status]}</StatusLabel>
+          <PendingLabel count={c.pendingChangeOrders} />
         </div>
       ),
     },
@@ -107,9 +107,9 @@ export default function ContractsList() {
             <div className="min-w-0">
               <p className="truncate font-medium text-text">{c.code}</p>
               <p className="truncate text-sm text-text-secondary">{c.project.name}</p>
-              <div className="mt-1 flex flex-wrap gap-1">
-                <StatusBadge tone={CONTRACT_STATUS_TONES[c.status]}>{CONTRACT_STATUS_LABELS[c.status]}</StatusBadge>
-                <PendingBadge count={c.pendingChangeOrders} />
+              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                <StatusLabel kind={CONTRACT_STATUS_KINDS[c.status]}>{CONTRACT_STATUS_LABELS[c.status]}</StatusLabel>
+                <PendingLabel count={c.pendingChangeOrders} />
               </div>
             </div>
             <p className="shrink-0 font-medium text-text tabular-nums">{formatMoney(valueOf(c))}</p>

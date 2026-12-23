@@ -8,7 +8,7 @@ import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import EmptyState from '../../../components/ui/EmptyState';
 import ImageViewer from '../../../components/ui/ImageViewer';
 import { SkeletonText } from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import { formatDateTimeVN } from '../../../lib/format';
 import { useDecidePortalDesign, usePortalDesign } from '../hooks/usePortal';
 import { PORTAL_DESIGN_STATUS } from '../portal-labels';
@@ -86,7 +86,7 @@ export default function PortalDesign() {
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-xl font-semibold text-text md:text-2xl">{design.title}</h1>
-          <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+          <StatusLabel kind={status.kind}>{status.label}</StatusLabel>
         </div>
         {design.description && <p className="mt-1 text-text-secondary">{design.description}</p>}
       </div>
@@ -116,7 +116,7 @@ export default function PortalDesign() {
                   <Card>
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <p className="font-medium">Phiên bản {v.versionNo}</p>
-                      <StatusBadge tone={s.tone}>{s.label}</StatusBadge>
+                      <StatusLabel kind={s.kind}>{s.label}</StatusLabel>
                     </div>
                     {v.decisionNote && <p className="mb-2 text-sm text-text-secondary">Ý kiến: {v.decisionNote}</p>}
                     <VersionFile version={v} title={design.title} onZoom={() => zoomTo(v.id)} />

@@ -5,9 +5,9 @@ import EmptyState from '../../../components/ui/EmptyState';
 import PageHeader from '../../../components/ui/PageHeader';
 import ProgressBar from '../../../components/ui/ProgressBar';
 import Skeleton, { SkeletonText } from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Table from '../../../components/ui/Table';
-import { PROJECT_STATUS_LABELS, PROJECT_STATUS_TONES } from '../../../lib/constants';
+import { PROJECT_STATUS_LABELS, PROJECT_STATUS_KINDS } from '../../../lib/constants';
 import { formatDateTimeVN, timeAgo } from '../../../lib/format';
 import useAuthStore from '../../../stores/useAuthStore';
 import { fetchActivityLogs, fetchDashboardMetrics } from '../api/dashboardApi';
@@ -98,7 +98,7 @@ export default function Dashboard() {
       header: 'Trạng thái',
       width: 'w-36',
       render: (p) => (
-        <StatusBadge tone={PROJECT_STATUS_TONES[p.status]}>{PROJECT_STATUS_LABELS[p.status] ?? p.status}</StatusBadge>
+        <StatusLabel kind={PROJECT_STATUS_KINDS[p.status]}>{PROJECT_STATUS_LABELS[p.status] ?? p.status}</StatusLabel>
       ),
     },
   ];
@@ -124,7 +124,7 @@ export default function Dashboard() {
                 <div className="flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-3">
                     <span className="font-medium text-text">{p.name}</span>
-                    <StatusBadge tone={PROJECT_STATUS_TONES[p.status]}>{PROJECT_STATUS_LABELS[p.status]}</StatusBadge>
+                    <StatusLabel kind={PROJECT_STATUS_KINDS[p.status]}>{PROJECT_STATUS_LABELS[p.status]}</StatusLabel>
                   </div>
                   <ProgressBar value={p.progress} />
                 </div>

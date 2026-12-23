@@ -5,10 +5,10 @@ import toast from 'react-hot-toast';
 import Button from '../../../components/ui/Button';
 import Drawer from '../../../components/ui/Drawer';
 import Input from '../../../components/ui/Input';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Textarea from '../../../components/ui/Textarea';
 import CustomerAccount from './CustomerAccount';
-import { PROJECT_STATUS_LABELS, PROJECT_STATUS_TONES } from '../../../lib/constants';
+import { PROJECT_STATUS_LABELS, PROJECT_STATUS_KINDS } from '../../../lib/constants';
 import { useCreateCustomer, useCustomer, useUpdateCustomer } from '../hooks/useCustomers';
 import { initialCustomerData, toCustomerPayload, validateCustomer } from '../utils/customer-form';
 
@@ -160,7 +160,7 @@ function CustomerProjects({ customerId }) {
               <Link to={`/projects/${p.id}`} className="truncate text-sm font-medium text-text hover:underline">
                 {p.name}
               </Link>
-              <StatusBadge tone={PROJECT_STATUS_TONES[p.status]}>{PROJECT_STATUS_LABELS[p.status]}</StatusBadge>
+              <StatusLabel kind={PROJECT_STATUS_KINDS[p.status]}>{PROJECT_STATUS_LABELS[p.status]}</StatusLabel>
             </li>
           ))}
         </ul>

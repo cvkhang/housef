@@ -4,7 +4,7 @@ import Card from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import Pagination from '../../../components/ui/Pagination';
 import { SkeletonText } from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import { formatDateVN, formatMoney } from '../../../lib/format';
 import useSearchParamState from '../../../lib/use-search-param-state';
 import { usePortalChangeOrders, usePortalDesigns } from '../hooks/usePortal';
@@ -59,7 +59,7 @@ function DesignList({ projectId }) {
                         Phiên bản {d.latestVersion?.versionNo} · gửi ngày {formatDateVN(d.latestVersion?.createdAt)}
                       </p>
                     </div>
-                    <StatusBadge tone={s.tone}>{s.label}</StatusBadge>
+                    <StatusLabel kind={s.kind}>{s.label}</StatusLabel>
                     <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-text-tertiary" />
                   </Link>
                 </li>
@@ -126,7 +126,7 @@ function ChangeOrderList({ projectId }) {
                         {formatMoney(o.totalAmount)} · gửi ngày {formatDateVN(o.submittedAt)}
                       </p>
                     </div>
-                    <StatusBadge tone={s.tone}>{s.label}</StatusBadge>
+                    <StatusLabel kind={s.kind}>{s.label}</StatusLabel>
                     <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-text-tertiary" />
                   </Link>
                 </li>

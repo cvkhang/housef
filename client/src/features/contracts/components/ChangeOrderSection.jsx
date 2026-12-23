@@ -4,9 +4,9 @@ import Button from '../../../components/ui/Button';
 import EmptyState from '../../../components/ui/EmptyState';
 import Pagination from '../../../components/ui/Pagination';
 import Skeleton from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Table from '../../../components/ui/Table';
-import { CHANGE_ORDER_STATUS_LABELS, CHANGE_ORDER_STATUS_TONES } from '../../../lib/constants';
+import { CHANGE_ORDER_STATUS_LABELS, CHANGE_ORDER_STATUS_KINDS } from '../../../lib/constants';
 import { formatDateVN, formatMoney } from '../../../lib/format';
 import useDrawerParam from '../../../lib/use-drawer-param';
 import { useChangeOrders } from '../hooks/useChangeOrders';
@@ -29,7 +29,7 @@ export default function ChangeOrderSection({ contract }) {
       key: 'status',
       header: 'Trạng thái',
       width: 'w-40',
-      render: (o) => <StatusBadge tone={CHANGE_ORDER_STATUS_TONES[o.status]}>{CHANGE_ORDER_STATUS_LABELS[o.status]}</StatusBadge>,
+      render: (o) => <StatusLabel kind={CHANGE_ORDER_STATUS_KINDS[o.status]}>{CHANGE_ORDER_STATUS_LABELS[o.status]}</StatusLabel>,
     },
     { key: 'createdAt', header: 'Ngày lập', width: 'w-28', render: (o) => <span className="tabular-nums">{formatDateVN(o.createdAt)}</span> },
     ...(showMoney ? [{ key: 'totalAmount', header: 'Tổng phiếu', width: 'w-40', numeric: true, render: (o) => formatMoney(o.totalAmount) }] : []),
@@ -73,7 +73,7 @@ export default function ChangeOrderSection({ contract }) {
                     <span className="font-medium">{o.code}</span> · {o.title}
                   </p>
                   <div className="mt-1">
-                    <StatusBadge tone={CHANGE_ORDER_STATUS_TONES[o.status]}>{CHANGE_ORDER_STATUS_LABELS[o.status]}</StatusBadge>
+                    <StatusLabel kind={CHANGE_ORDER_STATUS_KINDS[o.status]}>{CHANGE_ORDER_STATUS_LABELS[o.status]}</StatusLabel>
                   </div>
                 </div>
                 {showMoney && <p className="shrink-0 font-medium text-text tabular-nums">{formatMoney(o.totalAmount)}</p>}

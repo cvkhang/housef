@@ -13,9 +13,9 @@ import EmptyState from '../../../components/ui/EmptyState';
 import Input from '../../../components/ui/Input';
 import Select from '../../../components/ui/Select';
 import { SkeletonText } from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Textarea from '../../../components/ui/Textarea';
-import { PRIORITY_LABELS, PROJECT_ROLE_LABELS, TASK_STATUS_LABELS, TASK_STATUS_TONES } from '../../../lib/constants';
+import { PRIORITY_LABELS, PROJECT_ROLE_LABELS, TASK_STATUS_LABELS, TASK_STATUS_KINDS } from '../../../lib/constants';
 import { formatDateTimeVN, formatDateVN, timeAgo } from '../../../lib/format';
 import useAuthStore from '../../../stores/useAuthStore';
 import { fetchProjectById } from '../../projects/api/projectApi';
@@ -51,7 +51,7 @@ const reviewTimeline = (task) =>
     id: r.id,
     actor: r.reviewer?.fullName ?? 'Quản lý',
     action: r.verdict === 'APPROVED' ? 'đã duyệt hoàn thành' : 'yêu cầu làm lại',
-    tone: r.verdict === 'APPROVED' ? 'success' : 'danger',
+    kind: r.verdict === 'APPROVED' ? 'done' : 'redo',
     at: r.createdAt,
     note: r.comment,
   }));
@@ -123,7 +123,7 @@ export default function TaskDetail() {
         onClose={close}
         size="lg"
         title={task?.title ?? 'Công việc'}
-        status={task && <StatusBadge tone={TASK_STATUS_TONES[task.status]}>{TASK_STATUS_LABELS[task.status]}</StatusBadge>}
+        status={task && <StatusLabel kind={TASK_STATUS_KINDS[task.status]}>{TASK_STATUS_LABELS[task.status]}</StatusLabel>}
         footer={footer}
       >
         {isLoading ? (
@@ -303,9 +303,9 @@ function Evidences({ task }) {
               <p className="mt-1 text-xs text-text-secondary tabular-nums">{formatDateTimeVN(ev.createdAt)}</p>
               {shownToCustomer(task, ev) && (
                 <div className="mt-1 flex flex-wrap items-center gap-1">
-                  <StatusBadge tone={ev.hiddenFromCustomer ? 'neutral' : 'info'}>
+                  <StatusLabel kind={ev.hiddenFromCustomer ? 'hidden' : 'visible'}>
                     {ev.hiddenFromCustomer ? 'Đã ẩn với khách' : 'Khách xem được'}
-                  </StatusBadge>
+                  </StatusLabel>
                   {canHide && (
                     <Button
                       variant="ghost"

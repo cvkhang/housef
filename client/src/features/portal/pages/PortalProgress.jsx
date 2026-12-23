@@ -5,7 +5,7 @@ import EmptyState from '../../../components/ui/EmptyState';
 import Pagination from '../../../components/ui/Pagination';
 import ProgressBar from '../../../components/ui/ProgressBar';
 import { SkeletonText } from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import { formatDateVN } from '../../../lib/format';
 import useSearchParamState from '../../../lib/use-search-param-state';
 import PhotoGrid from '../components/PhotoGrid';
@@ -39,7 +39,7 @@ export default function PortalProgress() {
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-xl font-semibold text-text md:text-2xl">{project.name}</h1>
-          <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+          <StatusLabel kind={status.kind}>{status.label}</StatusLabel>
         </div>
         {project.address && <p className="mt-1 text-text-secondary">{project.address}</p>}
       </div>
@@ -180,7 +180,7 @@ function TaskList({ projectId }) {
                           : 'Chưa định ngày'}
                     </p>
                   </div>
-                  <StatusBadge tone={s.tone}>{s.label}</StatusBadge>
+                  <StatusLabel kind={s.kind}>{s.label}</StatusLabel>
                 </li>
               );
             })}

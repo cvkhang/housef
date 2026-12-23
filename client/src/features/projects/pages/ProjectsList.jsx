@@ -8,9 +8,9 @@ import Input from '../../../components/ui/Input';
 import PageHeader from '../../../components/ui/PageHeader';
 import Pagination from '../../../components/ui/Pagination';
 import Select from '../../../components/ui/Select';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Table from '../../../components/ui/Table';
-import { BRANCH_LABELS, PROJECT_ROLE_LABELS, PROJECT_STATUS_LABELS, PROJECT_STATUS_TONES } from '../../../lib/constants';
+import { BRANCH_LABELS, PROJECT_ROLE_LABELS, PROJECT_STATUS_LABELS, PROJECT_STATUS_KINDS } from '../../../lib/constants';
 import { formatDateVN } from '../../../lib/format';
 import useSearchParamState from '../../../lib/use-search-param-state';
 import useAuthStore from '../../../stores/useAuthStore';
@@ -121,7 +121,7 @@ export default function ProjectsList() {
       header: 'Trạng thái',
       width: 'w-36',
       sortable: true,
-      render: (p) => <StatusBadge tone={PROJECT_STATUS_TONES[p.status]}>{PROJECT_STATUS_LABELS[p.status] ?? p.status}</StatusBadge>,
+      render: (p) => <StatusLabel kind={PROJECT_STATUS_KINDS[p.status]}>{PROJECT_STATUS_LABELS[p.status] ?? p.status}</StatusLabel>,
     },
   ];
 
@@ -184,7 +184,7 @@ export default function ProjectsList() {
           <div className="flex flex-col gap-1">
             <div className="flex items-start justify-between gap-3">
               <span className="font-medium text-text">{p.name}</span>
-              <StatusBadge tone={PROJECT_STATUS_TONES[p.status]}>{PROJECT_STATUS_LABELS[p.status]}</StatusBadge>
+              <StatusLabel kind={PROJECT_STATUS_KINDS[p.status]}>{PROJECT_STATUS_LABELS[p.status]}</StatusLabel>
             </div>
             <span className="text-sm text-text-secondary tabular-nums">{dateRange(p)}</span>
           </div>

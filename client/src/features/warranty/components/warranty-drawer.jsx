@@ -9,23 +9,23 @@ import Drawer from '../../../components/ui/Drawer';
 import Pagination from '../../../components/ui/Pagination';
 import Select from '../../../components/ui/Select';
 import { SkeletonText } from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import { WARRANTY_STATUS } from '../../../lib/constants';
 import { formatDateVN } from '../../../lib/format';
 import { respondWarranty } from '../api/warranty-api';
 import { useWarrantyMutation, useWarrantyRequest } from '../hooks/use-warranty';
 
 const actions = {
-  CREATE: { action: 'gửi yêu cầu', tone: 'info' },
-  ASSIGN: { action: 'đã giao việc sửa chữa', tone: 'info' },
-  REJECT: { action: 'từ chối yêu cầu', tone: 'danger' },
-  RETURN_TO_QUEUE: { action: 'hủy công việc và đưa yêu cầu về chờ tiếp nhận', tone: 'warning' },
-  RESOLVE: { action: 'duyệt kết quả sửa chữa', tone: 'success' },
+  CREATE: { action: 'gửi yêu cầu', kind: 'sent' },
+  ASSIGN: { action: 'đã giao việc sửa chữa', kind: 'progress' },
+  REJECT: { action: 'từ chối yêu cầu', kind: 'rejected' },
+  RETURN_TO_QUEUE: { action: 'hủy công việc và đưa yêu cầu về chờ tiếp nhận', kind: 'returned' },
+  RESOLVE: { action: 'duyệt kết quả sửa chữa', kind: 'done' },
 };
 
-export function WarrantyBadge({ status }) {
-  const { label, tone } = WARRANTY_STATUS[status];
-  return <StatusBadge tone={tone}>{label}</StatusBadge>;
+export function WarrantyStatus({ status }) {
+  const { label, kind } = WARRANTY_STATUS[status];
+  return <StatusLabel kind={kind}>{label}</StatusLabel>;
 }
 
 export default function WarrantyDrawer({ projectId, id, portal, members, onClose }) {
@@ -45,7 +45,7 @@ export default function WarrantyDrawer({ projectId, id, portal, members, onClose
 
   return (
     <>
-      <Drawer open onClose={onClose} title={request?.title ?? 'Yêu cầu bảo hành'} status={request && <WarrantyBadge status={request.status} />}
+      <Drawer open onClose={onClose} title={request?.title ?? 'Yêu cầu bảo hành'} status={request && <WarrantyStatus status={request.status} />}
         footer={canRespond ? (
           <>
             <Button variant="secondary" onClick={() => setAction('reject')}>Từ chối</Button>

@@ -150,21 +150,20 @@ export const ENTITY_TYPE_LABELS = {
   WARRANTY_HANDOVER: 'Mốc bàn giao',
 }
 
-// Nhóm màu của StatusBadge (DESIGN.md mục 6.4):
-// neutral · info · warning · success · danger
-export const TASK_STATUS_TONES = {
-  TODO: 'neutral',
-  IN_PROGRESS: 'info',
-  PENDING_REVIEW: 'warning',
-  DONE: 'success',
-  CANCELLED: 'neutral',
+// Loại trạng thái của StatusLabel (DESIGN.md mục 6.4), khai báo trong components/ui/status-kinds.js.
+export const TASK_STATUS_KINDS = {
+  TODO: 'todo',
+  IN_PROGRESS: 'progress',
+  PENDING_REVIEW: 'waiting',
+  DONE: 'done',
+  CANCELLED: 'cancelled',
 }
 
-export const PROJECT_STATUS_TONES = {
-  PLANNING: 'neutral',
-  IN_PROGRESS: 'info',
-  COMPLETED: 'success',
-  CANCELLED: 'neutral',
+export const PROJECT_STATUS_KINDS = {
+  PLANNING: 'todo',
+  IN_PROGRESS: 'progress',
+  COMPLETED: 'done',
+  CANCELLED: 'cancelled',
 }
 
 export const CONTRACT_STATUS_LABELS = {
@@ -172,9 +171,9 @@ export const CONTRACT_STATUS_LABELS = {
   SIGNED: 'Đã ký',
 }
 
-export const CONTRACT_STATUS_TONES = {
-  DRAFT: 'neutral',
-  SIGNED: 'success',
+export const CONTRACT_STATUS_KINDS = {
+  DRAFT: 'draft',
+  SIGNED: 'done',
 }
 
 export const CHANGE_ORDER_STATUS_LABELS = {
@@ -185,12 +184,12 @@ export const CHANGE_ORDER_STATUS_LABELS = {
   CANCELLED: 'Đã hủy',
 }
 
-export const CHANGE_ORDER_STATUS_TONES = {
-  DRAFT: 'neutral',
-  PENDING_CUSTOMER: 'warning',
-  APPROVED: 'success',
-  REJECTED: 'danger',
-  CANCELLED: 'neutral',
+export const CHANGE_ORDER_STATUS_KINDS = {
+  DRAFT: 'draft',
+  PENDING_CUSTOMER: 'waiting',
+  APPROVED: 'done',
+  REJECTED: 'rejected',
+  CANCELLED: 'cancelled',
 }
 
 export const DESIGN_VERSION_STATUS_LABELS = {
@@ -200,25 +199,25 @@ export const DESIGN_VERSION_STATUS_LABELS = {
   SUPERSEDED: 'Đã có bản mới',
 }
 
-export const DESIGN_VERSION_STATUS_TONES = {
-  PENDING_CUSTOMER: 'warning',
-  APPROVED: 'success',
-  CHANGES_REQUESTED: 'danger',
-  SUPERSEDED: 'neutral',
+export const DESIGN_VERSION_STATUS_KINDS = {
+  PENDING_CUSTOMER: 'waiting',
+  APPROVED: 'done',
+  CHANGES_REQUESTED: 'redo',
+  SUPERSEDED: 'superseded',
 }
 
 export const ACCEPTANCE_STATUS = {
-  DRAFT: { label: 'Nháp', tone: 'neutral' },
-  PENDING_CUSTOMER: { label: 'Chờ khách xác nhận', tone: 'warning', action: 'gửi phiếu' },
-  CHANGES_REQUESTED: { label: 'Cần xử lý lại', tone: 'danger', action: 'yêu cầu xử lý lại' },
-  CONFIRMED: { label: 'Đã nghiệm thu', tone: 'success', action: 'xác nhận nghiệm thu' },
+  DRAFT: { label: 'Nháp', kind: 'draft' },
+  PENDING_CUSTOMER: { label: 'Chờ khách xác nhận', kind: 'waiting', action: 'gửi phiếu' },
+  CHANGES_REQUESTED: { label: 'Cần xử lý lại', kind: 'redo', action: 'yêu cầu xử lý lại' },
+  CONFIRMED: { label: 'Đã nghiệm thu', kind: 'done', action: 'xác nhận nghiệm thu' },
 };
 
 export const PAYMENT_STATUS = {
-  NOT_DUE: { label: 'Chưa đến hạn', tone: 'neutral' },
-  DUE: { label: 'Đến hạn', tone: 'warning' },
-  PARTIAL: { label: 'Thu một phần', tone: 'warning' },
-  PAID: { label: 'Đã thu đủ', tone: 'success' },
+  NOT_DUE: { label: 'Chưa đến hạn', kind: 'todo' },
+  DUE: { label: 'Đến hạn', kind: 'due' },
+  PARTIAL: { label: 'Thu một phần', kind: 'partial' },
+  PAID: { label: 'Đã thu đủ', kind: 'done' },
 };
 
 export const PAYMENT_DUE_TYPE = {
@@ -228,14 +227,14 @@ export const PAYMENT_DUE_TYPE = {
 };
 
 export const MATERIAL_REQUEST_STATUS = {
-  PENDING: { label: 'Chờ duyệt', tone: 'warning' },
-  APPROVED: { label: 'Đã duyệt', tone: 'success' },
-  REJECTED: { label: 'Từ chối', tone: 'danger' },
+  PENDING: { label: 'Chờ duyệt', kind: 'waiting' },
+  APPROVED: { label: 'Đã duyệt', kind: 'done' },
+  REJECTED: { label: 'Từ chối', kind: 'rejected' },
 };
 
 export const WARRANTY_STATUS = {
-  PENDING: { label: 'Chờ tiếp nhận', tone: 'warning' },
-  IN_PROGRESS: { label: 'Đang xử lý', tone: 'info' },
-  RESOLVED: { label: 'Đã xử lý', tone: 'success' },
-  REJECTED: { label: 'Từ chối', tone: 'danger' },
+  PENDING: { label: 'Chờ tiếp nhận', kind: 'waiting' },
+  IN_PROGRESS: { label: 'Đang xử lý', kind: 'progress' },
+  RESOLVED: { label: 'Đã xử lý', kind: 'done' },
+  REJECTED: { label: 'Từ chối', kind: 'rejected' },
 };

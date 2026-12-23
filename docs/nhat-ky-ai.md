@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 24/12/2026 · Trạng thái hiển thị bằng icon + chữ, bỏ badge màu
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Thay `StatusBadge` (nền pastel, chấm màu) bằng `StatusLabel`: icon Lucide + chữ, không nền, không viền. Mỗi trạng thái gắn với một "loại" (`kind`) thay cho nhóm màu (`tone`). Áp dụng cho mọi màn hình nội bộ, cổng khách hàng và lịch sử duyệt. Màu xanh chỉ cho hoàn thành, hổ phách cho khoản đến hạn hoặc thu một phần, đỏ cho việc phải làm lại; còn lại là xám. "Từ chối" và "Đã hủy" là xám. Trong biểu đồ trạng thái dự án, phần "Đã hủy" đổi từ đỏ sang xám. Bỏ hai biến thể `success`, `error` không còn dùng của `Badge`. Nhãn, API và nghiệp vụ giữ nguyên.
+- **Vì sao:** Sinh viên yêu cầu: nhiều badge màu trong bảng gây nhiễu và lệch với bảng màu xanh lá, trắng của phần mềm.
+- **File chính:** `client/src/components/ui/{StatusLabel.jsx,status-kinds.js,ApprovalTimeline.jsx}`, `client/src/lib/constants.js`, `client/src/features/portal/portal-labels.js`, `DESIGN.md` mục 2 và 6.4.
+- **Nên hiểu:** (1) Không dựa riêng vào màu để truyền thông tin (WCAG 1.4.1): người mù màu vẫn phân biệt được nhờ icon và chữ. (2) Tách "trạng thái nghiệp vụ → loại → icon và màu": đổi cách hiển thị chỉ sửa một file.
+- **Kiểm tra:** `yarn lint` và `yarn build` ở client đạt. Mở bằng trình duyệt với CSDL mẫu cục bộ: hợp đồng, dự án, thiết kế, vật tư, nghiệm thu, thanh toán, người dùng, cổng khách; thử giao diện tối và chiều rộng 375 px, không nhãn nào bị cắt chữ. Không sửa server nên không chạy lại test server.
+
 ## 21/12/2026 · Audit trước demo · Dữ liệu sai, trạng thái công việc, người được giao
 
 - **Agent thực hiện:** Claude Code.

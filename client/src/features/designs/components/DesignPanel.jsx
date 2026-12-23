@@ -4,9 +4,9 @@ import Button from '../../../components/ui/Button';
 import EmptyState from '../../../components/ui/EmptyState';
 import Pagination from '../../../components/ui/Pagination';
 import Skeleton from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Table from '../../../components/ui/Table';
-import { DESIGN_VERSION_STATUS_LABELS, DESIGN_VERSION_STATUS_TONES } from '../../../lib/constants';
+import { DESIGN_VERSION_STATUS_LABELS, DESIGN_VERSION_STATUS_KINDS } from '../../../lib/constants';
 import { formatDateVN } from '../../../lib/format';
 import useDrawerParam from '../../../lib/use-drawer-param';
 import { useDesigns } from '../hooks/useDesigns';
@@ -26,7 +26,7 @@ export default function DesignPanel({ projectId }) {
 
   const status = (d) =>
     d.latestVersion && (
-      <StatusBadge tone={DESIGN_VERSION_STATUS_TONES[d.latestVersion.status]}>{DESIGN_VERSION_STATUS_LABELS[d.latestVersion.status]}</StatusBadge>
+      <StatusLabel kind={DESIGN_VERSION_STATUS_KINDS[d.latestVersion.status]}>{DESIGN_VERSION_STATUS_LABELS[d.latestVersion.status]}</StatusLabel>
     );
 
   const columns = [

@@ -7,9 +7,9 @@ import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import Drawer from '../../../components/ui/Drawer';
 import EvidenceInput from '../../../components/ui/EvidenceInput';
 import Skeleton from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Table from '../../../components/ui/Table';
-import { CHANGE_ORDER_STATUS_LABELS, CHANGE_ORDER_STATUS_TONES } from '../../../lib/constants';
+import { CHANGE_ORDER_STATUS_LABELS, CHANGE_ORDER_STATUS_KINDS } from '../../../lib/constants';
 import { formatDateTimeVN, formatMoney, formatNumber } from '../../../lib/format';
 import {
   useApproveChangeOrder,
@@ -22,12 +22,12 @@ import {
 import ChangeOrderForm from './ChangeOrderForm';
 
 const HISTORY_ACTIONS = {
-  CREATE: { text: 'lập phiếu', tone: 'neutral' },
-  UPDATE: { text: 'sửa phiếu', tone: 'neutral' },
-  SUBMIT: { text: 'gửi khách duyệt', tone: 'info' },
-  APPROVE: { text: 'ghi nhận khách duyệt (thay khách)', customerText: 'duyệt phiếu trên cổng khách hàng', tone: 'success' },
-  REJECT: { text: 'ghi nhận khách từ chối (thay khách)', customerText: 'từ chối phiếu trên cổng khách hàng', tone: 'danger' },
-  CANCEL: { text: 'hủy phiếu', tone: 'neutral' },
+  CREATE: { text: 'lập phiếu', kind: 'draft' },
+  UPDATE: { text: 'sửa phiếu', kind: 'draft' },
+  SUBMIT: { text: 'gửi khách duyệt', kind: 'sent' },
+  APPROVE: { text: 'ghi nhận khách duyệt (thay khách)', customerText: 'duyệt phiếu trên cổng khách hàng', kind: 'done' },
+  REJECT: { text: 'ghi nhận khách từ chối (thay khách)', customerText: 'từ chối phiếu trên cổng khách hàng', kind: 'rejected' },
+  CANCEL: { text: 'hủy phiếu', kind: 'cancelled' },
 };
 
 const toTimeline = (history) =>
@@ -37,7 +37,7 @@ const toTimeline = (history) =>
     // details chỉ có với người xem được tiền; không có thì hiện câu ghi nhận thay khách như cũ.
     action:
       (h.details?.via === 'CUSTOMER' ? HISTORY_ACTIONS[h.action]?.customerText : HISTORY_ACTIONS[h.action]?.text) ?? h.action,
-    tone: HISTORY_ACTIONS[h.action]?.tone,
+    kind: HISTORY_ACTIONS[h.action]?.kind,
     at: h.createdAt,
     note: h.details?.note ?? undefined,
   }));
@@ -128,7 +128,7 @@ export default function ChangeOrderDrawer({ orderId, onClose, contract }) {
         size="lg"
         title={order ? `Phiếu ${order.code}: ${order.title}` : 'Phiếu phát sinh'}
         description={`Hợp đồng ${contract.code}`}
-        status={order && <StatusBadge tone={CHANGE_ORDER_STATUS_TONES[order.status]}>{CHANGE_ORDER_STATUS_LABELS[order.status]}</StatusBadge>}
+        status={order && <StatusLabel kind={CHANGE_ORDER_STATUS_KINDS[order.status]}>{CHANGE_ORDER_STATUS_LABELS[order.status]}</StatusLabel>}
         footer={footer || undefined}
       >
         {query.isLoading || !order ? (

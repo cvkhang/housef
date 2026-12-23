@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import Button from '../../../components/ui/Button';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import Input from '../../../components/ui/Input';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import {
   useCreateCustomerAccount,
   useCustomer,
@@ -13,9 +13,9 @@ import {
 } from '../hooks/useCustomers';
 
 function accountStatus(account) {
-  if (account.status === 'LOCKED') return { tone: 'danger', label: 'Đã khoá' };
-  if (account.mustChangePassword) return { tone: 'warning', label: 'Chưa đổi mật khẩu tạm' };
-  return { tone: 'success', label: 'Đang dùng' };
+  if (account.status === 'LOCKED') return { kind: 'locked', label: 'Đã khoá' };
+  if (account.mustChangePassword) return { kind: 'waiting', label: 'Chưa đổi mật khẩu tạm' };
+  return { kind: 'active', label: 'Đang dùng' };
 }
 
 // Tài khoản để khách đăng nhập cổng khách hàng (mỗi khách một tài khoản).
@@ -120,7 +120,7 @@ function AccountInfo({ customerId, account, onIssued }) {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-text">{account.email}</p>
-          <StatusBadge tone={status.tone} className="mt-1">{status.label}</StatusBadge>
+          <StatusLabel kind={status.kind} className="mt-1">{status.label}</StatusLabel>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" icon={KeyRound} onClick={() => setConfirm('reset')} disabled={locked}>

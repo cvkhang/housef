@@ -7,7 +7,7 @@ import Card from '../../../components/ui/Card';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import EmptyState from '../../../components/ui/EmptyState';
 import { SkeletonText } from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import { formatDateTimeVN, formatMoney, formatNumber } from '../../../lib/format';
 import { useDecidePortalChangeOrder, useDownloadPortalChangeOrderPdf, usePortalChangeOrder } from '../hooks/usePortal';
 import { PORTAL_CHANGE_ORDER_STATUS } from '../portal-labels';
@@ -64,7 +64,7 @@ export default function PortalChangeOrder() {
           <h1 className="text-xl font-semibold text-text md:text-2xl">
             Phiếu phát sinh {order.code}
           </h1>
-          <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+          <StatusLabel kind={status.kind}>{status.label}</StatusLabel>
         </div>
         <p className="mt-1 text-text">{order.title}</p>
         <p className="text-sm text-text-secondary">Hợp đồng {order.contract.code} · gửi lúc {formatDateTimeVN(order.submittedAt)}</p>

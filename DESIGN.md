@@ -34,17 +34,17 @@ Màu khai báo bằng biến CSS, dùng qua token Tailwind (mục 9). Trong JSX 
 | `brand-soft` | `#eef2e4` | `#25301a` | Nền mục đang chọn trong menu, nền nhấn nhẹ |
 | `brand-text` | `#3f5624` | `#a9c47a` | Link, chữ màu thương hiệu |
 | `on-brand` | `#ffffff` | `#131312` | Chữ trên nền `brand` và nút `danger` |
-| `success` / `success-soft` | `#0e7a62` / `#e3f3ee` | `#4cc3a1` / `#14302a` | Đã duyệt, đã thu đủ, hoàn thành |
-| `warning` / `warning-soft` | `#9a5b00` / `#fbf0dc` | `#e0a44a` / `#33271a` | Chờ duyệt, sắp đến hạn |
-| `danger` / `danger-soft` | `#b4281f` / `#fbe9e7` | `#f0776b` / `#3a1d1a` | Từ chối, quá hạn, lỗi, xóa |
-| `info` / `info-soft` | `#1f5fa6` / `#e6eef8` | `#79aef0` / `#1a2738` | Đang thực hiện, thông tin |
+| `success` / `success-soft` | `#0e7a62` / `#e3f3ee` | `#4cc3a1` / `#14302a` | Đã duyệt, đã ký, đã thu đủ, hoàn thành |
+| `warning` / `warning-soft` | `#9a5b00` / `#fbf0dc` | `#e0a44a` / `#33271a` | Đến hạn, thu một phần, hộp nhắc việc |
+| `danger` / `danger-soft` | `#b4281f` / `#fbe9e7` | `#f0776b` / `#3a1d1a` | Quá hạn, cần xử lý lại, lỗi, xóa |
+| `info` / `info-soft` | `#1f5fa6` / `#e6eef8` | `#79aef0` / `#1a2738` | Biểu đồ, thông tin. Không dùng cho trạng thái |
 
 Mọi cặp chữ/nền trong bảng đã được kiểm tra: chữ thường ≥ 4,5:1, viền ô nhập ≥ 3:1, ở cả hai chế độ.
 
 ### 2.2. Quy tắc dùng màu
 
 - Khoảng 90% giao diện là xám. Màu `brand` chỉ dùng cho nút chính, link, mục đang chọn, ô checkbox/radio đang bật và vòng focus.
-- Màu trạng thái chỉ dùng cho trạng thái, không dùng để trang trí.
+- Màu nói mức cần chú ý, không phải mã định danh của từng trạng thái: xám cho trạng thái thông thường, `success` khi hoàn thành, `warning` và `danger` chỉ khi có việc cần xử lý. Phân biệt trạng thái bằng icon và chữ (mục 6.4).
 - `brand` (xanh rêu) và `success` (xanh ngọc) gần nhau, nên trạng thái **luôn có chữ đi kèm**, không bao giờ chỉ là một chấm màu.
 - Không dùng gradient, không dùng kính mờ (`backdrop-blur`), không dùng chữ màu gradient.
 - Không dùng đen tuyệt đối `#000` hay trắng tuyệt đối `#fff` làm nền.
@@ -56,7 +56,7 @@ Mọi cặp chữ/nền trong bảng đã được kiểm tra: chữ thường �
 
 | Class | Cỡ / dòng | Dùng cho |
 | --- | --- | --- |
-| `text-xs` | 12 / 16 | Chú thích, nhãn phụ, badge. Không có chữ nào nhỏ hơn mức này |
+| `text-xs` | 12 / 16 | Chú thích, nhãn phụ, badge nhãn. Không có chữ nào nhỏ hơn mức này |
 | `text-sm` | 14 / 20 | Chữ thân mặc định, ô bảng, ô nhập trên máy tính, nút |
 | `text-base` | 16 / 24 | Ô nhập trên điện thoại, đoạn văn dài, chữ thân ở cổng khách hàng |
 | `text-lg` | 18 / 28 | Tiêu đề panel, tiêu đề nhóm |
@@ -152,19 +152,23 @@ Bảng là component quan trọng nhất (hạng mục dự toán, phiếu phát
   - Lỗi: nói lý do và có nút "Thử lại".
   - Nội dung dài: cắt bằng `…`, rê chuột hiện đầy đủ.
 
-### 6.4. Trạng thái (StatusBadge)
+### 6.4. Trạng thái (StatusLabel)
 
-Badge cao 22 px, bo 4 px, chữ `text-xs` đậm 500, có chấm tròn 6 px bên trái. Màu nền dùng `*-soft`, màu chữ và chấm dùng màu đậm tương ứng.
+Icon Lucide 16 px, nét 1,75, cách chữ 6 px; chữ `text-sm`, độ đậm 400. Icon và chữ cùng màu. **Không nền, không viền, không bo góc.** Icon phân biệt trạng thái, màu chỉ nói mức cần chú ý.
 
-| Nhóm màu | Trạng thái dùng |
-| --- | --- |
-| Xám (`subtle` / `text-secondary`) | Nháp, Chưa bắt đầu, Chưa đến hạn, Đã hủy |
-| `info` | Đang thực hiện, Đã gửi |
-| `warning` | Chờ khách duyệt, Chờ duyệt, Chờ nghiệm thu, Sắp đến hạn, Thu một phần |
-| `success` | Đã duyệt, Đã nghiệm thu, Đã thu đủ, Hoàn thành |
-| `danger` | Từ chối, Quá hạn, Cần sửa lại |
+| Màu | Loại (`kind`) và icon | Trạng thái dùng |
+| --- | --- | --- |
+| Mờ (`text-tertiary`) | `todo` Circle · `draft` PencilLine · `superseded` History | Chưa bắt đầu, Chuẩn bị, Chưa đến hạn · Nháp · Đã có bản mới |
+| Trung tính (`text-secondary`) | `progress` Clock · `waiting` Hourglass · `sent` Send · `returned` RotateCcw · `rejected` Ban · `cancelled` CircleX | Đang tiến hành · Chờ duyệt, Chờ khách · Đã gửi · Khách đã yêu cầu sửa (trên cổng) · Từ chối · Đã hủy |
+| Trung tính (`text-secondary`) | `active` UserCheck · `locked` Lock · `visible` Eye · `hidden` EyeOff | Tài khoản đang dùng, đã khóa · Ảnh khách xem được, đã ẩn |
+| `success` | `done` CircleCheck | Đã ký, Đã duyệt, Đã nghiệm thu, Đã thu đủ, Hoàn thành |
+| `warning` | `due` CircleAlert · `partial` CircleDashed | Đến hạn · Thu một phần |
+| `danger` | `redo` RotateCcw | Cần xử lý lại, Khách yêu cầu sửa |
 
-Tên trạng thái hiển thị bằng tiếng Việt, định nghĩa một lần trong `client/src/lib/constants.js`.
+- "Từ chối" và "Đã hủy" là kết thúc, không còn việc phải làm, nên để màu trung tính.
+- Loại trạng thái khai báo một lần trong `client/src/components/ui/status-kinds.js`. Trạng thái mới thì chọn một loại có sẵn trước khi thêm loại mới; không thêm màu.
+- Tên trạng thái hiển thị bằng tiếng Việt, định nghĩa một lần trong `client/src/lib/constants.js` (cổng khách: `portal-labels.js`).
+- `Badge` (nền xám) chỉ dùng cho nhãn phân loại như chi nhánh, độ ưu tiên, mã phiếu; không dùng cho trạng thái.
 
 ### 6.5. Panel trượt (Drawer)
 
@@ -172,7 +176,7 @@ Drawer và ConfirmDialog dùng lớp phủ màu nền `bg` với độ đục 70
 
 - Dùng để xem và chỉnh sửa chi tiết một mục (hạng mục, phiếu phát sinh, nhiệm vụ, đợt thanh toán). Trượt vào từ bên phải, rộng 480 px (form đơn giản) hoặc 640 px (phiếu có bảng con). Trên điện thoại chiếm toàn màn hình.
 - Cấu trúc gồm 3 phần:
-  - Đầu panel: tiêu đề, badge trạng thái, nút đóng.
+  - Đầu panel: tiêu đề, trạng thái, nút đóng.
   - Thân panel: cuộn được.
   - Chân panel: dính ở dưới, chứa nút chính và nút phụ, nút chính nằm bên phải.
 - Mở panel thì URL đổi theo (ví dụ `?changeOrder=12`), để copy link hay F5 vẫn mở lại đúng.
@@ -184,7 +188,7 @@ Modal chỉ dùng để xác nhận hành động không hoàn tác được ho�
 
 ### 6.7. Lịch sử duyệt (ApprovalTimeline)
 
-Mọi phiếu có luồng duyệt (phát sinh, nghiệm thu, đợt thanh toán, đề xuất vật tư) đều hiện dòng thời gian theo chiều dọc: ai, làm gì, lúc nào, ghi chú. Mới nhất ở trên. Đây là bằng chứng khi xảy ra tranh chấp với khách.
+Mọi phiếu có luồng duyệt (phát sinh, nghiệm thu, đợt thanh toán, đề xuất vật tư) đều hiện dòng thời gian theo chiều dọc: ai, làm gì, lúc nào, ghi chú. Mới nhất ở trên. Đầu mỗi dòng là icon theo loại ở mục 6.4, câu chữ để màu xám. Đây là bằng chứng khi xảy ra tranh chấp với khách.
 
 ### 6.8. Thành phần khác
 

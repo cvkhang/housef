@@ -11,7 +11,7 @@ import useSearchParamState from '../../../lib/use-search-param-state';
 import { useProjectTasks } from '../../tasks/hooks/useTasks';
 import { saveAcceptance, submitAcceptance } from '../api/acceptance-api';
 import { useAcceptance, useAcceptanceMutation } from '../hooks/use-acceptances';
-import { AcceptanceBadge, AcceptanceDetails, AcceptancePdfButton } from './acceptance-details';
+import { AcceptanceStatus, AcceptanceDetails, AcceptancePdfButton } from './acceptance-details';
 import AcceptanceList from './acceptance-list';
 
 export default function AcceptancePanel({ projectId, canManage }) {
@@ -40,7 +40,7 @@ function AcceptanceDrawer({ projectId, id, canManage, onClose }) {
   return (
     <>
       <Drawer open onClose={onClose} title={record?.title ?? 'Phiếu nghiệm thu'}
-        status={record && <AcceptanceBadge status={record.status} />}
+        status={record && <AcceptanceStatus status={record.status} />}
         footer={editable ? (
           <>
             <Button variant="secondary" onClick={() => setEditing(true)}>Sửa phiếu</Button>

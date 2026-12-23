@@ -7,7 +7,7 @@ import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import EmptyState from '../../../components/ui/EmptyState';
 import { SkeletonText } from '../../../components/ui/Skeleton';
 import { decideAcceptance } from '../../acceptances/api/acceptance-api';
-import { AcceptanceBadge, AcceptanceDetails, AcceptancePdfButton } from '../../acceptances/components/acceptance-details';
+import { AcceptanceStatus, AcceptanceDetails, AcceptancePdfButton } from '../../acceptances/components/acceptance-details';
 import { useAcceptance, useAcceptanceMutation } from '../../acceptances/hooks/use-acceptances';
 
 export default function PortalAcceptance() {
@@ -26,7 +26,7 @@ export default function PortalAcceptance() {
       <Link className="inline-flex min-h-11 items-center text-brand-text hover:underline" to={'/portal/p/' + projectId + '/approvals'}>Cần duyệt</Link>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-semibold md:text-2xl">{record.title}</h1>
-        <AcceptanceBadge status={record.status} />
+        <AcceptanceStatus status={record.status} />
       </div>
       <Card><AcceptanceDetails record={record} /></Card>
       {record.status === 'CONFIRMED' && <AcceptancePdfButton projectId={projectId} id={acceptanceId} portal />}

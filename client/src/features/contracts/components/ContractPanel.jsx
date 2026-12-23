@@ -5,9 +5,9 @@ import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import DateInput from '../../../components/ui/DateInput';
 import EmptyState from '../../../components/ui/EmptyState';
 import Skeleton from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Table from '../../../components/ui/Table';
-import { CONTRACT_STATUS_LABELS, CONTRACT_STATUS_TONES } from '../../../lib/constants';
+import { CONTRACT_STATUS_LABELS, CONTRACT_STATUS_KINDS } from '../../../lib/constants';
 import { formatDateVN, formatMoney, formatNumber } from '../../../lib/format';
 import useDrawerParam from '../../../lib/use-drawer-param';
 import { useDeleteBoqItem, useDeleteContract, useProjectContract, useSignContract } from '../hooks/useContract';
@@ -146,7 +146,7 @@ function ContractDetail({ projectId, contract }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold text-text">Hợp đồng {contract.code}</h2>
-              <StatusBadge tone={CONTRACT_STATUS_TONES[contract.status]}>{CONTRACT_STATUS_LABELS[contract.status]}</StatusBadge>
+              <StatusLabel kind={CONTRACT_STATUS_KINDS[contract.status]}>{CONTRACT_STATUS_LABELS[contract.status]}</StatusLabel>
             </div>
             <p className="mt-1 text-sm text-text-secondary">
               {isDraft

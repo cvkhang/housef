@@ -22,7 +22,7 @@ import Textarea from '../../../components/ui/Textarea';
 import MoneyInput from '../../../components/ui/MoneyInput';
 import DateInput from '../../../components/ui/DateInput';
 import Table from '../../../components/ui/Table';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Badge from '../../../components/ui/Badge';
 import Drawer from '../../../components/ui/Drawer';
 import useDrawerParam from '../../../lib/use-drawer-param';
@@ -35,31 +35,32 @@ import Skeleton, { SkeletonText } from '../../../components/ui/Skeleton';
 // ---- Dữ liệu mẫu: Căn hộ 3PN Vinhomes Ocean Park – anh Tuấn ----
 
 const BOQ_ITEMS = [
-  { id: 1, code: 'HM-01', name: 'Tủ bếp trên acrylic trắng bóng', unit: 'md', qty: 3.2, price: 4_200_000, status: 'Đã duyệt', tone: 'success' },
-  { id: 2, code: 'HM-02', name: 'Tủ bếp dưới acrylic, cánh không tay nắm', unit: 'md', qty: 3.6, price: 4_800_000, status: 'Đã duyệt', tone: 'success' },
-  { id: 3, code: 'HM-03', name: 'Trần thạch cao phòng khách, khung Vĩnh Tường', unit: 'm²', qty: 28.5, price: 185_000, status: 'Đang thực hiện', tone: 'info' },
-  { id: 4, code: 'HM-04', name: 'Sàn gỗ công nghiệp An Cường 12 mm phòng ngủ master', unit: 'm²', qty: 18.4, price: 420_000, status: 'Chờ khách duyệt', tone: 'warning' },
-  { id: 5, code: 'HM-05', name: 'Vách ốp gỗ sồi đầu giường kèm đèn hắt LED âm tường, hoàn thiện sơn PU mờ 3 lớp theo bản vẽ TK-07 phiên bản 3', unit: 'm²', qty: 6.8, price: 1_350_000, status: 'Cần sửa lại', tone: 'danger' },
-  { id: 6, code: 'HM-06', name: 'Rèm vải chống nắng 2 lớp phòng khách', unit: 'bộ', qty: 2, price: 6_500_000, status: 'Nháp', tone: 'neutral' },
+  { id: 1, code: 'HM-01', name: 'Tủ bếp trên acrylic trắng bóng', unit: 'md', qty: 3.2, price: 4_200_000, status: 'Đã duyệt', kind: 'done' },
+  { id: 2, code: 'HM-02', name: 'Tủ bếp dưới acrylic, cánh không tay nắm', unit: 'md', qty: 3.6, price: 4_800_000, status: 'Đã duyệt', kind: 'done' },
+  { id: 3, code: 'HM-03', name: 'Trần thạch cao phòng khách, khung Vĩnh Tường', unit: 'm²', qty: 28.5, price: 185_000, status: 'Đang thực hiện', kind: 'progress' },
+  { id: 4, code: 'HM-04', name: 'Sàn gỗ công nghiệp An Cường 12 mm phòng ngủ master', unit: 'm²', qty: 18.4, price: 420_000, status: 'Chờ khách duyệt', kind: 'waiting' },
+  { id: 5, code: 'HM-05', name: 'Vách ốp gỗ sồi đầu giường kèm đèn hắt LED âm tường, hoàn thiện sơn PU mờ 3 lớp theo bản vẽ TK-07 phiên bản 3', unit: 'm²', qty: 6.8, price: 1_350_000, status: 'Cần sửa lại', kind: 'redo' },
+  { id: 6, code: 'HM-06', name: 'Rèm vải chống nắng 2 lớp phòng khách', unit: 'bộ', qty: 2, price: 6_500_000, status: 'Nháp', kind: 'draft' },
 ];
 
 const amountOf = (row) => Math.round(row.qty * row.price);
 const qtyFormatter = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
 
 const TIMELINE = [
-  { id: 1, actor: 'Trần Minh Hoàng', role: 'Quản lý dự án', action: 'tạo phiếu phát sinh PS-03', at: '2026-12-08T09:12:00', tone: 'neutral' },
-  { id: 2, actor: 'Trần Minh Hoàng', role: 'Quản lý dự án', action: 'gửi khách duyệt', at: '2026-12-08T09:20:00', tone: 'info' },
-  { id: 3, actor: 'Anh Nguyễn Văn Tuấn', role: 'Khách hàng', action: 'yêu cầu sửa lại', at: '2026-12-09T20:45:00', tone: 'danger', note: 'Đổi gỗ sồi sang gỗ óc chó cho đồng bộ với tủ áo, báo lại giá giúp anh.' },
-  { id: 4, actor: 'Trần Minh Hoàng', role: 'Quản lý dự án', action: 'cập nhật đơn giá và gửi lại', at: '2026-12-10T10:05:00', tone: 'info' },
-  { id: 5, actor: 'Anh Nguyễn Văn Tuấn', role: 'Khách hàng', action: 'đã duyệt phát sinh 12.500.000 ₫', at: '2026-12-10T21:30:00', tone: 'success' },
+  { id: 1, actor: 'Trần Minh Hoàng', role: 'Quản lý dự án', action: 'tạo phiếu phát sinh PS-03', at: '2026-12-08T09:12:00', kind: 'draft' },
+  { id: 2, actor: 'Trần Minh Hoàng', role: 'Quản lý dự án', action: 'gửi khách duyệt', at: '2026-12-08T09:20:00', kind: 'sent' },
+  { id: 3, actor: 'Anh Nguyễn Văn Tuấn', role: 'Khách hàng', action: 'yêu cầu sửa lại', at: '2026-12-09T20:45:00', kind: 'redo', note: 'Đổi gỗ sồi sang gỗ óc chó cho đồng bộ với tủ áo, báo lại giá giúp anh.' },
+  { id: 4, actor: 'Trần Minh Hoàng', role: 'Quản lý dự án', action: 'cập nhật đơn giá và gửi lại', at: '2026-12-10T10:05:00', kind: 'sent' },
+  { id: 5, actor: 'Anh Nguyễn Văn Tuấn', role: 'Khách hàng', action: 'đã duyệt phát sinh 12.500.000 ₫', at: '2026-12-10T21:30:00', kind: 'done' },
 ];
 
 const STATUS_SAMPLES = [
-  ['neutral', ['Nháp', 'Chưa bắt đầu', 'Chưa đến hạn', 'Đã hủy']],
-  ['info', ['Đang thực hiện', 'Đã gửi']],
-  ['warning', ['Chờ khách duyệt', 'Chờ duyệt', 'Chờ nghiệm thu', 'Sắp đến hạn', 'Thu một phần']],
-  ['success', ['Đã duyệt', 'Đã nghiệm thu', 'Đã thu đủ', 'Hoàn thành']],
-  ['danger', ['Từ chối', 'Quá hạn', 'Cần sửa lại']],
+  ['Mờ', [['todo', 'Chưa bắt đầu'], ['draft', 'Nháp'], ['superseded', 'Đã có bản mới']]],
+  ['Trung tính', [['progress', 'Đang tiến hành'], ['waiting', 'Chờ khách duyệt'], ['sent', 'Đã gửi'], ['returned', 'Đã yêu cầu sửa'], ['rejected', 'Từ chối'], ['cancelled', 'Đã hủy']]],
+  ['Tài khoản, ảnh', [['active', 'Đang hoạt động'], ['locked', 'Đã khóa'], ['visible', 'Khách xem được'], ['hidden', 'Đã ẩn với khách']]],
+  ['Hoàn thành', [['done', 'Đã ký']]],
+  ['Cảnh báo', [['due', 'Đến hạn'], ['partial', 'Thu một phần']]],
+  ['Lỗi', [['redo', 'Cần xử lý lại']]],
 ];
 
 const COLOR_TOKENS = [
@@ -288,13 +289,13 @@ function InputsSection() {
 
 function StatusSection() {
   return (
-    <Section id="trang-thai" title="Trạng thái" description="Badge luôn có chữ. Nền dùng *-soft, chữ và chấm dùng màu đậm.">
+    <Section id="trang-thai" title="Trạng thái" description="Icon phân biệt trạng thái, màu chỉ nói mức cần chú ý. Không nền, không viền.">
       <div className="flex flex-col gap-3">
-        {STATUS_SAMPLES.map(([tone, labels]) => (
-          <div key={tone} className="flex flex-wrap items-center gap-2">
-            <code className="w-20 text-xs text-text-tertiary">{tone}</code>
-            {labels.map((label) => (
-              <StatusBadge key={label} tone={tone}>{label}</StatusBadge>
+        {STATUS_SAMPLES.map(([group, samples]) => (
+          <div key={group} className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <span className="w-28 text-xs text-text-tertiary">{group}</span>
+            {samples.map(([kind, label]) => (
+              <StatusLabel key={kind} kind={kind}>{label}</StatusLabel>
             ))}
           </div>
         ))}
@@ -317,7 +318,7 @@ const BOQ_COLUMNS = [
   { key: 'qty', header: 'Khối lượng', numeric: true, render: (r) => qtyFormatter.format(r.qty) },
   { key: 'price', header: 'Đơn giá (₫)', numeric: true, sortable: true, render: (r) => formatNumber(r.price) },
   { key: 'amount', header: 'Thành tiền (₫)', numeric: true, sortable: true, render: (r) => formatNumber(amountOf(r)) },
-  { key: 'status', header: 'Trạng thái', render: (r) => <StatusBadge tone={r.tone}>{r.status}</StatusBadge> },
+  { key: 'status', header: 'Trạng thái', render: (r) => <StatusLabel kind={r.kind}>{r.status}</StatusLabel> },
 ];
 
 function TableSection() {
@@ -386,7 +387,7 @@ function TableSection() {
               <p className="font-medium text-text">{row.name}</p>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <StatusBadge tone={row.tone}>{row.status}</StatusBadge>
+              <StatusLabel kind={row.kind}>{row.status}</StatusLabel>
               <span className="text-text tabular-nums">{formatMoney(amountOf(row))}</span>
             </div>
             <p className="text-xs text-text-secondary tabular-nums">
@@ -454,7 +455,7 @@ function OverlaySection() {
         }}
         title={`Phiếu phát sinh PS-0${drawer.id ?? ''}`}
         description="Vách ốp đầu giường phòng ngủ master"
-        status={<StatusBadge tone="warning">Chờ khách duyệt</StatusBadge>}
+        status={<StatusLabel kind="waiting">Chờ khách duyệt</StatusLabel>}
         size="lg"
         dirty={dirty}
         footer={

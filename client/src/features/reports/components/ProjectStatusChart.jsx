@@ -6,7 +6,7 @@ const STATUS_COLORS = {
   PLANNING:    CHART_THEME.axis,
   IN_PROGRESS: CHART_THEME.primary,
   COMPLETED:   CHART_THEME.success,
-  CANCELLED:   CHART_THEME.danger,
+  CANCELLED:   CHART_THEME.gridStrong,
 }
 
 export const ProjectStatusChart = ({ data = [] }) => {

@@ -12,7 +12,7 @@ const WIDTHS = {
 
 /**
  * Panel trượt từ bên phải (DESIGN.md mục 6.5). Toàn màn hình dưới 768 px.
- * - status: StatusBadge đặt cạnh tiêu đề.
+ * - status: StatusLabel đặt cạnh tiêu đề.
  * - footer: nút phụ rồi nút chính (nút chính đặt cuối, nằm bên phải).
  * - dirty: có thay đổi chưa lưu thì hỏi lại trước khi đóng.
  */

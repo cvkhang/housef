@@ -7,7 +7,7 @@ import Drawer from '../../../components/ui/Drawer';
 import MoneyInput from '../../../components/ui/MoneyInput';
 import Pagination from '../../../components/ui/Pagination';
 import { SkeletonText } from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import Textarea from '../../../components/ui/Textarea';
 import { MATERIAL_REQUEST_STATUS } from '../../../lib/constants';
 import { formatDateVN, formatMoney, formatNumber } from '../../../lib/format';
@@ -15,15 +15,15 @@ import { reviewMaterial } from '../api/material-api';
 import { useMaterial, useMaterialMutation } from '../hooks/use-materials';
 
 const timelineActions = {
-  CREATE: { action: 'gửi đề xuất', tone: 'info' },
-  APPROVE: { action: 'duyệt đề xuất', tone: 'success' },
-  REJECT: { action: 'từ chối đề xuất', tone: 'danger' },
-  UPDATE_COST: { action: 'điều chỉnh chi phí', tone: 'info' },
+  CREATE: { action: 'gửi đề xuất', kind: 'sent' },
+  APPROVE: { action: 'duyệt đề xuất', kind: 'done' },
+  REJECT: { action: 'từ chối đề xuất', kind: 'rejected' },
+  UPDATE_COST: { action: 'điều chỉnh chi phí', kind: 'draft' },
 };
 
 export function MaterialStatus({ status }) {
-  const { label, tone } = MATERIAL_REQUEST_STATUS[status];
-  return <StatusBadge tone={tone}>{label}</StatusBadge>;
+  const { label, kind } = MATERIAL_REQUEST_STATUS[status];
+  return <StatusLabel kind={kind}>{label}</StatusLabel>;
 }
 
 export default function MaterialDrawer({ projectId, id, onClose }) {

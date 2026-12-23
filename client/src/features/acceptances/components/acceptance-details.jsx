@@ -3,14 +3,14 @@ import { useMutation } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import ApprovalTimeline from '../../../components/ui/ApprovalTimeline';
 import Button from '../../../components/ui/Button';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import { ACCEPTANCE_STATUS } from '../../../lib/constants';
 import { saveBlob } from '../../../lib/utils';
 import { fetchAcceptancePdf } from '../api/acceptance-api';
 
-export function AcceptanceBadge({ status }) {
-  const { label, tone } = ACCEPTANCE_STATUS[status];
-  return <StatusBadge tone={tone}>{label}</StatusBadge>;
+export function AcceptanceStatus({ status }) {
+  const { label, kind } = ACCEPTANCE_STATUS[status];
+  return <StatusLabel kind={kind}>{label}</StatusLabel>;
 }
 
 export function AcceptancePdfButton({ projectId, id, portal }) {
@@ -35,7 +35,7 @@ export function AcceptanceDetails({ record }) {
         id: event.round + '-' + event.status,
         actor: event.customer ?? (event.status === 'PENDING_CUSTOMER' ? 'HouseF' : 'Khách hàng'),
         action: ACCEPTANCE_STATUS[event.status].action + ' · lần ' + event.round,
-        tone: ACCEPTANCE_STATUS[event.status].tone, at: event.at, note: event.note,
+        kind: ACCEPTANCE_STATUS[event.status].kind, at: event.at, note: event.note,
       }))} />
     </div>
   );

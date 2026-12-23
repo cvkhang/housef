@@ -6,7 +6,7 @@ import Card from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import Pagination from '../../../components/ui/Pagination';
 import { SkeletonText } from '../../../components/ui/Skeleton';
-import StatusBadge from '../../../components/ui/StatusBadge';
+import StatusLabel from '../../../components/ui/StatusLabel';
 import { ACCEPTANCE_STATUS } from '../../../lib/constants';
 import useSearchParamState from '../../../lib/use-search-param-state';
 import { useAcceptances } from '../hooks/use-acceptances';
@@ -34,7 +34,7 @@ export default function AcceptanceList({ projectId, portal = false, onOpen, onCr
         ) : (
           <ul className="divide-y divide-border">
             {data.acceptances.map((item) => {
-              const { label, tone } = ACCEPTANCE_STATUS[item.status];
+              const { label, kind } = ACCEPTANCE_STATUS[item.status];
               return (
                 <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
                   {portal ? (
@@ -45,7 +45,7 @@ export default function AcceptanceList({ projectId, portal = false, onOpen, onCr
                       <span className="truncate">{item.title}</span>
                     </Button>
                   )}
-                  <StatusBadge tone={tone}>{label}</StatusBadge>
+                  <StatusLabel kind={kind}>{label}</StatusLabel>
                 </li>
               );
             })}
