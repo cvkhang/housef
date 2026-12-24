@@ -39,5 +39,5 @@ export const deleteAttachment = async (id, user) => {
   await removeFile(attachment.filePath)
 
   await attachment.destroy()
-  return { message: 'Đã xóa tài liệu đính kèm thành công' }
+  return { message: 'Đã xóa tệp đính kèm' }
 }

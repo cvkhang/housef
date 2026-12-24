@@ -42,7 +42,7 @@ function KanbanColumn({ statusKey, tasks, isLoading, onUploadClick, onAddCardCli
     }
     if (!activeProjectId) {
       // Bảng chung nhiều dự án: chưa biết thêm vào dự án nào.
-      toast.error('Chọn một dự án ở bộ lọc phía trên để thêm nhanh công việc.');
+      toast.error('Lọc theo một dự án để thêm nhanh công việc');
       return;
     }
     onAddCardInline(newTaskTitle, statusKey);

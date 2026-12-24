@@ -108,7 +108,7 @@ function ReviewBody({ task, approving, onDone }) {
             ))}
           </div>
         ) : (
-          <EmptyState icon={ImageOff} title="Chưa có ảnh minh chứng" description="Người làm chưa tải ảnh nào cho công việc này." />
+          <EmptyState icon={ImageOff} title="Chưa có ảnh minh chứng" />
         )}
       </section>
 

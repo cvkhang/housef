@@ -21,13 +21,13 @@ export default function PaymentReceipts({ projectId, milestone, portal, canManag
   }
   return (
     <Drawer open onClose={onClose} title={milestone.title}
-      description={'Còn phải thu cho đợt này ' + formatMoney(milestone.remainingAmount)}
+      description={(portal ? 'Còn lại ' : 'Còn phải thu ') + formatMoney(milestone.remainingAmount)}
       footer={canManage && Number(milestone.remainingAmount) > 0 && <Button onClick={() => setRecording(true)}>Ghi nhận khoản thu</Button>}>
       <h3 className="mb-3 font-semibold">{portal ? 'Các lần thanh toán' : 'Các lần thu'}</h3>
       {query.isPending ? <SkeletonText lines={3} /> : query.isError ? (
         <Button variant="secondary" onClick={() => query.refetch()}>Thử tải lại</Button>
       ) : query.data.payments.length === 0 ? (
-        <p className="text-sm text-text-secondary">Chưa có khoản thu cho đợt này.</p>
+        <p className="text-sm text-text-secondary">{portal ? 'Chưa có lần thanh toán nào' : 'Chưa có khoản thu'}</p>
       ) : (
         <ul className="divide-y divide-border">
           {query.data.payments.map((receipt) => (
@@ -66,13 +66,13 @@ function ReceiptForm({ projectId, milestone, onClose }) {
           if (validAmount && receivedOn) setConfirming(true);
         }}>
           <MoneyInput label="Số tiền đã thu" required value={amount} onChange={setAmount}
-            hint={'Đợt này còn ' + formatMoney(milestone.remainingAmount)}
-            error={amount !== null && !validAmount ? 'Nhập số tiền lớn hơn 0 và trong số tiền còn lại của đợt.' : null} />
+            hint={'Còn phải thu ' + formatMoney(milestone.remainingAmount)}
+            error={amount !== null && !validAmount ? 'Số tiền phải lớn hơn 0 và không vượt số còn phải thu' : null} />
           <DateInput label="Ngày thu" required value={receivedOn} onChange={setReceivedOn} max={today} />
           <Textarea label="Ghi chú nội bộ" maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} />
         </form>
       </Drawer>
-      {confirming && <ConfirmDialog open title="Ghi nhận khoản thu?" description={'Số tiền sẽ được trừ vào công nợ của hợp đồng.'}
+      {confirming && <ConfirmDialog open title="Ghi nhận khoản thu?" description="Số tiền sẽ trừ vào công nợ của hợp đồng"
         confirmLabel={'Ghi nhận ' + formatMoney(amount)} loading={record.isPending} onClose={() => setConfirming(false)}
         onConfirm={() => record.mutate({ amount, receivedOn, note, requestId }, { onSuccess: onClose })} />}
     </>

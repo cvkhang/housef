@@ -148,7 +148,7 @@ Bảng là component quan trọng nhất (hạng mục dự toán, phiếu phát
 - Bộ lọc, sắp xếp, trang hiện tại lưu trên URL.
 - **Bốn trạng thái bắt buộc:**
   - Đang tải: skeleton đúng chiều cao dòng.
-  - Rỗng: một câu giải thích và nút tạo mới.
+  - Rỗng: tiêu đề và nút tạo mới; chỉ thêm mô tả khi người dùng cần biết điều kiện ("Cần ký hợp đồng trước").
   - Lỗi: nói lý do và có nút "Thử lại".
   - Nội dung dài: cắt bằng `…`, rê chuột hiện đầy đủ.
 
@@ -193,7 +193,7 @@ Mọi phiếu có luồng duyệt (phát sinh, nghiệm thu, đợt thanh toán,
 ### 6.8. Thành phần khác
 
 - **Toast:** góc dưới bên phải trên máy tính, trên thanh điều hướng ở điện thoại; tự tắt sau 4 giây; lỗi thì không tự tắt.
-- **EmptyState:** icon 24 px màu `text-tertiary` (không đặt trong vòng tròn màu), một câu tiêu đề, một câu giải thích, một nút.
+- **EmptyState:** icon 24 px màu `text-tertiary` (không đặt trong vòng tròn màu), một tiêu đề, một nút. Mô tả chỉ thêm khi nói điều tiêu đề và nút chưa nói.
 - **Tabs:** gạch chân 2 px màu `brand` dưới tab đang chọn, chữ `text-sm` đậm 500.
 - **Icon:** chỉ dùng Lucide, nét 1,75. Cỡ 16 px trong nút và bảng, 20 px trong menu. Icon đi kèm chữ, không đứng một mình trừ nút trong bảng (khi đó phải có `aria-label` và tooltip).
 
@@ -202,7 +202,10 @@ Mọi phiếu có luồng duyệt (phát sinh, nghiệm thu, đợt thanh toán,
 - **Tiền:** `Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })` → `1.250.000 ₫`. Trong bảng nhiều cột tiền thì ghi "(₫)" ở tiêu đề cột và bỏ ký hiệu trong ô.
 - **Ngày:** `dd/MM/yyyy`; ngày giờ: `dd/MM/yyyy HH:mm`. Thời gian tương đối ("2 giờ trước") chỉ dùng trong thông báo và lịch sử, rê chuột hiện thời gian đầy đủ.
 - **Phần trăm và khối lượng:** dấu phẩy thập phân, có khoảng trắng giữa số và đơn vị: `12,5 m²`, `85 %`.
-- **Lời văn:** tiếng Việt, câu ngắn, viết hoa chữ đầu câu. Thông báo lỗi nói cách khắc phục.
+- **Lời văn:** tiếng Việt, càng ngắn càng tốt, viết hoa chữ đầu câu. Thông báo lỗi nói cách khắc phục; đã có nút "Thử lại" thì không cần nhắc lại bằng chữ.
+  - Không đặt dấu chấm cuối ở mô tả, gợi ý, toast, thông báo lỗi, trạng thái rỗng và hộp xác nhận. Cần hai ý thì nối bằng dấu phẩy.
+  - Không viết câu giải thích lại tiêu đề, nhãn hay nút ngay cạnh nó, và không hướng dẫn thao tác hiển nhiên ("Bấm vào một dòng để mở").
+  - Giữ lại câu nói về hậu quả (tiền, xóa, không thể hoàn tác), điều kiện cần có trước và định dạng tệp.
 - **Dữ liệu mẫu** (seed, ảnh chụp màn hình cho quyển) phải nghe như thật: "Căn hộ 3PN Vinhomes Ocean Park – anh Tuấn", "Tủ bếp acrylic", "Trần thạch cao phòng khách". Không dùng "Test", "Dự án 1", "Lorem ipsum".
 
 ## 8. Chuyển động và khả năng truy cập

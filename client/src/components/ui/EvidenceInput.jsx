@@ -3,7 +3,7 @@ import Field from './Field';
 // Ô chọn ảnh hoặc bản scan làm bằng chứng khi quản lý ghi nhận thay khách (phiếu phát sinh, bản thiết kế).
 export default function EvidenceInput({ onChange }) {
   return (
-    <Field label="Ảnh hoặc bản scan làm bằng chứng" hint="Không bắt buộc. Ảnh chụp tin nhắn Zalo, biên bản có chữ ký… (JPG, PNG, WEBP, PDF).">
+    <Field label="Bằng chứng (không bắt buộc)" hint="Ảnh tin nhắn hoặc biên bản đã ký, dạng JPG, PNG, WEBP, PDF">
       {({ id, describedBy }) => (
         <input
           id={id}

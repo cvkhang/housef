@@ -130,7 +130,7 @@ function CustomerFormBody({ customer, onSubmit, pending, onDirty }) {
         <Input label="Địa chỉ liên hệ" value={form.address} onChange={onText('address')} placeholder="Ví dụ: Số 12 ngõ 45 Trần Duy Hưng, Cầu Giấy, Hà Nội…" />
         <Input
           label="Số CCCD hoặc mã số thuế"
-          hint="In trên hợp đồng và phiếu phát sinh. Chỉ quản lý xem được."
+          hint="Chỉ quản lý xem được"
           value={form.idNumber}
           onChange={onText('idNumber')}
           inputMode="numeric"
@@ -152,7 +152,7 @@ function CustomerProjects({ customerId }) {
       {isLoading ? (
         <p className="text-sm text-text-secondary">Đang tải…</p>
       ) : projects.length === 0 ? (
-        <p className="text-sm text-text-secondary">Khách này chưa có dự án nào.</p>
+        <p className="text-sm text-text-secondary">Chưa có dự án nào</p>
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {projects.map((p) => (

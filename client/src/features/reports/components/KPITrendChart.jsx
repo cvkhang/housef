@@ -47,7 +47,7 @@ export const KPITrendChart = ({ branch = 'ALL' }) => {
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <h3 className="text-lg font-semibold text-text">Xu hướng KPI</h3>
-          <p className="text-sm text-text-secondary">Điểm KPI trung bình theo phòng ban, {months} tháng gần nhất.</p>
+          <p className="text-sm text-text-secondary">Điểm trung bình theo phòng ban</p>
         </div>
         <Select
           label="Khoảng thời gian"
@@ -63,7 +63,7 @@ export const KPITrendChart = ({ branch = 'ALL' }) => {
           <Skeleton className="h-full w-full" />
         ) : !trendData || trendData.length === 0 ? (
           <div className="flex items-center justify-center h-full">
-            <span className="text-sm text-text-secondary">Chưa đủ dữ liệu để vẽ xu hướng.</span>
+            <span className="text-sm text-text-secondary">Chưa đủ dữ liệu</span>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">

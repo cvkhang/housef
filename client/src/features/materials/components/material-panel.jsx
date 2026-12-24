@@ -56,7 +56,7 @@ export default function MaterialPanel({ projectId }) {
       <Table caption="Đề xuất vật tư" columns={columns} data={query.data?.requests} loading={query.isPending}
         error={query.isError ? 'Chưa tải được đề xuất vật tư' : null} onRetry={() => query.refetch()}
         empty={{ icon: ClipboardList, title: 'Chưa có đề xuất vật tư', action: newButton,
-          description: query.data?.signed === false ? 'Cần ký hợp đồng để đề xuất theo hạng mục.' : undefined }}
+          description: query.data?.signed === false ? 'Cần ký hợp đồng trước' : undefined }}
         rowActions={(row) => <Button variant="ghost" icon={Eye} aria-label={'Xem đề xuất ' + row.name} onClick={() => open(row)} />}
         mobileItem={(row) => (
           <button type="button" className="block min-h-11 w-full text-left" onClick={() => open(row)}>

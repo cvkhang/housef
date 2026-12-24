@@ -5,11 +5,12 @@ import ApprovalTimeline from '../../../components/ui/ApprovalTimeline';
 import Button from '../../../components/ui/Button';
 import StatusLabel from '../../../components/ui/StatusLabel';
 import { ACCEPTANCE_STATUS } from '../../../lib/constants';
+import { PORTAL_ACCEPTANCE_STATUS } from '../../portal/portal-labels';
 import { saveBlob } from '../../../lib/utils';
 import { fetchAcceptancePdf } from '../api/acceptance-api';
 
-export function AcceptanceStatus({ status }) {
-  const { label, kind } = ACCEPTANCE_STATUS[status];
+export function AcceptanceStatus({ status, portal = false }) {
+  const { label, kind } = (portal ? PORTAL_ACCEPTANCE_STATUS : ACCEPTANCE_STATUS)[status];
   return <StatusLabel kind={kind}>{label}</StatusLabel>;
 }
 

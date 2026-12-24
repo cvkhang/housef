@@ -27,10 +27,7 @@ export default function CustomerAccount({ customer }) {
 
   return (
     <section className="mt-6 border-t border-border pt-6">
-      <h3 className="mb-1 text-sm font-semibold text-text">Tài khoản cổng khách hàng</h3>
-      <p className="mb-3 text-sm text-text-secondary">
-        Khách đăng nhập để xem tiến độ, ảnh công trình, duyệt phát sinh và bản thiết kế của mình.
-      </p>
+      <h3 className="mb-3 text-sm font-semibold text-text">Tài khoản cổng khách hàng</h3>
       {isLoading ? (
         <p className="text-sm text-text-secondary">Đang tải…</p>
       ) : account ? (
@@ -147,10 +144,10 @@ function AccountInfo({ customerId, account, onIssued }) {
         }
         description={
           confirm === 'reset'
-            ? 'Mật khẩu hiện tại của khách sẽ hết dùng được. Khách phải đổi mật khẩu tạm ở lần đăng nhập tới.'
+            ? 'Mật khẩu hiện tại sẽ hết hiệu lực, khách phải đổi mật khẩu ở lần đăng nhập tới'
             : locked
-              ? 'Khách đăng nhập lại được bằng mật khẩu đang có.'
-              : 'Khách không đăng nhập được nữa. Phiên đang mở của khách vẫn dùng được tới khi hết hạn (tối đa 1 ngày).'
+              ? 'Khách đăng nhập lại bằng mật khẩu cũ'
+              : 'Khách không đăng nhập được nữa, phiên đang mở còn dùng được tối đa 1 ngày'
         }
         confirmLabel={confirm === 'reset' ? 'Cấp lại' : locked ? 'Mở khoá' : 'Khoá tài khoản'}
       />
@@ -163,9 +160,9 @@ function IssuedPassword({ email, password }) {
     const text = `Đăng nhập cổng khách hàng HouseF\nĐịa chỉ: ${window.location.origin}/login\nEmail: ${email}\nMật khẩu tạm: ${password}`;
     try {
       await navigator.clipboard.writeText(text);
-      toast.success('Đã sao chép, gửi cho khách qua Zalo hoặc tin nhắn');
+      toast.success('Đã sao chép thông tin đăng nhập');
     } catch {
-      toast.error('Trình duyệt không cho sao chép, hãy chép tay mật khẩu');
+      toast.error('Không sao chép được, hãy chép tay mật khẩu');
     }
   };
 
@@ -175,7 +172,7 @@ function IssuedPassword({ email, password }) {
         Mật khẩu tạm: <span className="font-mono text-base font-semibold tabular-nums">{password}</span>
       </p>
       <p className="mt-1 text-sm text-text-secondary">
-        Chỉ hiện một lần. Gửi cho khách ngay; khách sẽ phải đổi mật khẩu ở lần đăng nhập đầu.
+        Chỉ hiện một lần, khách sẽ đổi khi đăng nhập lần đầu
       </p>
       <Button variant="secondary" size="sm" icon={Copy} onClick={copy} className="mt-2">
         Sao chép thông tin đăng nhập

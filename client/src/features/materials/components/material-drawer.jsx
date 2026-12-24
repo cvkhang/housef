@@ -89,7 +89,7 @@ export default function MaterialDrawer({ projectId, id, onClose }) {
         )}
       </Drawer>
       {action === 'reject' && pending && (
-        <ConfirmDialog open title="Từ chối đề xuất vật tư?" description="Người đề xuất sẽ thấy lý do trên phiếu."
+        <ConfirmDialog open title="Từ chối đề xuất vật tư?" description="Người đề xuất sẽ thấy lý do"
           tone="danger" confirmLabel="Từ chối đề xuất" requireReason reasonPlaceholder="Ví dụ: Công trường đã có đủ vật tư…"
           loading={review.isPending} onClose={done}
           onConfirm={(note) => review.mutate({ action, note, revision: request.revision }, { onSuccess: done, onError })} />
@@ -116,13 +116,13 @@ function MaterialCostForm({ request, action, mutation, onClose, onError }) {
           if (valid) setConfirming(true);
         }}>
           <MoneyInput label={editing ? 'Tổng chi phí sau khi mua' : 'Tổng chi phí được duyệt'} required value={amount} onChange={setAmount}
-            hint={editing ? 'Chi phí trước điều chỉnh ' + formatMoney(request.amount) : 'Nhập tổng số tiền cho toàn bộ số lượng đề xuất.'} />
+            hint={editing ? 'Hiện tại ' + formatMoney(request.amount) : 'Cho toàn bộ số lượng đề xuất'} />
           <Textarea label={editing ? 'Lý do điều chỉnh' : 'Ghi chú'} required={editing} maxLength={2000} value={note}
             onChange={(event) => setNote(event.target.value)} />
         </form>
       </Drawer>
       {confirming && (
-        <ConfirmDialog open title={title + '?'} description={'Chi phí vật tư của phiếu sẽ là ' + formatMoney(amount) + '.'}
+        <ConfirmDialog open title={title + '?'} description={'Chi phí vật tư: ' + formatMoney(amount)}
           confirmLabel={editing ? 'Cập nhật chi phí' : 'Duyệt đề xuất'} loading={mutation.isPending} onClose={() => setConfirming(false)}
           onConfirm={() => mutation.mutate({ action, amount, note, revision }, { onSuccess: onClose, onError })} />
       )}

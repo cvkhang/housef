@@ -119,7 +119,7 @@ export const createContract = async (projectId, data, user) => {
   await assertCanManageFinance(projectId, user)
 
   if (await Contract.count({ where: { projectId } })) {
-    throw new AppError(409, 'Dự án đã có hợp đồng. Thay đổi sau khi ký thì lập phiếu phát sinh.', 'CONTRACT_EXISTS')
+    throw new AppError(409, 'Dự án đã có hợp đồng', 'CONTRACT_EXISTS')
   }
   await assertCodeAvailable(data.code)
 

@@ -39,11 +39,11 @@ export default function PaymentPlanForm({ projectId, milestones, onClose }) {
   const submit = (event) => {
     event.preventDefault();
     if (!rows.some(({ isSettlement }) => isSettlement)) {
-      setError('Chọn một đợt quyết toán gắn với nghiệm thu bàn giao.');
+      setError('Chọn một đợt quyết toán gắn với nghiệm thu bàn giao');
       return;
     }
     if (rows.some((row) => row.dueType === 'ACCEPTANCE' ? !row.acceptanceId : !row.dueDate)) {
-      setError('Điền ngày hoặc phiếu nghiệm thu cho từng đợt.');
+      setError('Điền ngày hoặc phiếu nghiệm thu cho từng đợt');
       return;
     }
     save.mutate(rows.map(({ title, percentage, dueType, dueDate, acceptanceId, isSettlement }) => ({
@@ -53,14 +53,14 @@ export default function PaymentPlanForm({ projectId, milestones, onClose }) {
 
   return (
     <Drawer open onClose={onClose} dirty={dirty} size="lg" title="Lịch thanh toán"
-      description="Tổng tỷ lệ các đợt phải bằng 100%. Đợt quyết toán nhận phần chênh lệch do phát sinh."
+      description="Tổng tỷ lệ phải bằng 100 %, chênh lệch phát sinh tính vào đợt quyết toán"
       footer={<Button type="submit" form="payment-plan" loading={save.isPending}>Lưu lịch thanh toán</Button>}>
       <form id="payment-plan" className="space-y-5" onSubmit={submit}>
         {needsAcceptance && (
           <div className="space-y-2">
             {acceptances.isPending ? <SkeletonText lines={2} /> : acceptances.isError ? (
               <Button variant="secondary" onClick={() => acceptances.refetch()}>Thử tải lại phiếu nghiệm thu</Button>
-            ) : acceptances.data.total === 0 ? <p className="text-sm text-text-secondary">Lập phiếu nghiệm thu trước để gắn đợt quyết toán.</p> : (
+            ) : acceptances.data.total === 0 ? <p className="text-sm text-text-secondary">Cần lập phiếu nghiệm thu trước</p> : (
               <Pagination page={page} totalPages={acceptances.data.totalPages} total={acceptances.data.total} onChange={setPage} />
             )}
           </div>

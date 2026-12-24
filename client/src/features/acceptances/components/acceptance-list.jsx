@@ -8,6 +8,7 @@ import Pagination from '../../../components/ui/Pagination';
 import { SkeletonText } from '../../../components/ui/Skeleton';
 import StatusLabel from '../../../components/ui/StatusLabel';
 import { ACCEPTANCE_STATUS } from '../../../lib/constants';
+import { PORTAL_ACCEPTANCE_STATUS } from '../../portal/portal-labels';
 import useSearchParamState from '../../../lib/use-search-param-state';
 import { useAcceptances } from '../hooks/use-acceptances';
 
@@ -29,12 +30,12 @@ export default function AcceptanceList({ projectId, portal = false, onOpen, onCr
           <EmptyState title="Chưa tải được phiếu nghiệm thu" action={<Button variant="secondary" onClick={() => query.refetch()}>Thử lại</Button>} />
         ) : data.acceptances.length === 0 ? (
           <EmptyState icon={ClipboardCheck} title="Chưa có phiếu nghiệm thu"
-            description={portal ? 'Phiếu sẽ hiện ở đây khi HouseF gửi cho bạn.' : data.signed ? undefined : 'Cần ký hợp đồng để lập phiếu.'}
+            description={portal || data.signed ? undefined : 'Cần ký hợp đồng trước'}
             action={canCreate && <Button onClick={onCreate}>Lập phiếu nghiệm thu</Button>} />
         ) : (
           <ul className="divide-y divide-border">
             {data.acceptances.map((item) => {
-              const { label, kind } = ACCEPTANCE_STATUS[item.status];
+              const { label, kind } = (portal ? PORTAL_ACCEPTANCE_STATUS : ACCEPTANCE_STATUS)[item.status];
               return (
                 <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
                   {portal ? (

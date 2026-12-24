@@ -14,7 +14,7 @@ export default function ApprovalTimeline({ items = [], title = 'Lịch sử duy�
     <section className={className} aria-label={title}>
       <h3 className="mb-3 text-sm font-semibold text-text">{title}</h3>
       {sorted.length === 0 ? (
-        <p className="text-sm text-text-secondary">Chưa có thao tác nào.</p>
+        <p className="text-sm text-text-secondary">Chưa có thao tác nào</p>
       ) : (
         <ol className="flex flex-col">
           {sorted.map((item, index) => {

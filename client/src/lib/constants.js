@@ -129,8 +129,20 @@ export const ACTIVITY_ACTION_LABELS = {
   UPLOAD: 'Tải lên minh chứng',
   REVIEW: 'Nghiệm thu',
   COMMENT: 'Bình luận',
-  // Hai hành động dưới chỉ có trong dữ liệu mẫu cũ.
   SUBMIT: 'Gửi duyệt',
+  APPROVE: 'Duyệt',
+  REJECT: 'Từ chối',
+  CANCEL: 'Hủy',
+  SIGN: 'Ký',
+  VALUE_CHANGE: 'Cập nhật giá trị',
+  REQUEST_CHANGES: 'Yêu cầu sửa',
+  UPLOAD_VERSION: 'Tải phiên bản mới cho',
+  UPDATE_COST: 'Điều chỉnh chi phí',
+  OPEN_WARRANTY: 'Xác nhận',
+  ASSIGN: 'Giao xử lý',
+  RESOLVE: 'Xử lý xong',
+  RETURN_TO_QUEUE: 'Trả về hàng chờ',
+  // Chỉ có trong dữ liệu mẫu cũ.
   UPDATE_STATUS: 'Cập nhật trạng thái',
 }
 
@@ -145,6 +157,10 @@ export const ENTITY_TYPE_LABELS = {
   CONTRACT: 'Hợp đồng',
   BOQ_ITEM: 'Hạng mục dự toán',
   CHANGE_ORDER: 'Phiếu phát sinh',
+  DESIGN: 'Bản thiết kế',
+  ACCEPTANCE: 'Phiếu nghiệm thu',
+  PAYMENT_PLAN: 'Lịch thanh toán',
+  PAYMENT: 'Khoản thu',
   MATERIAL_REQUEST: 'Đề xuất vật tư',
   WARRANTY_REQUEST: 'Yêu cầu bảo hành',
   WARRANTY_HANDOVER: 'Mốc bàn giao',

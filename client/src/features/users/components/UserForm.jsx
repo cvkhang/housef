@@ -133,7 +133,7 @@ function UserFormBody({ user, onSubmit, pending, onDirty }) {
             value={form.password}
             onChange={onText('password')}
             error={errors.password}
-            hint={isEdit ? 'Để trống nếu không đổi mật khẩu.' : 'Tối thiểu 6 ký tự.'}
+            hint={isEdit ? 'Để trống nếu không đổi' : 'Tối thiểu 6 ký tự'}
             autoComplete="new-password"
           />
         </section>

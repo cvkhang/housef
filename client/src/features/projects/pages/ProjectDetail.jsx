@@ -113,7 +113,7 @@ export default function ProjectDetail() {
       <EmptyState
         icon={FolderOpen}
         title="Không tìm thấy dự án"
-        description="Dự án có thể đã bị xóa, hoặc bạn không phải thành viên của dự án này."
+        description="Dự án đã bị xóa hoặc bạn không phải thành viên"
         action={
           <Link to="/projects" className="text-sm font-medium text-brand-text hover:underline">
             Về danh sách dự án
@@ -276,7 +276,7 @@ export default function ProjectDetail() {
         loading={remove.isPending}
         tone="danger"
         title={`Xóa dự án "${project.name}"?`}
-        description="Dự án và toàn bộ công việc, minh chứng bên trong sẽ bị xóa. Không thể hoàn tác."
+        description="Công việc và minh chứng trong dự án cũng bị xóa, không thể hoàn tác"
         confirmLabel="Xóa dự án"
       />
 

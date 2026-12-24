@@ -202,7 +202,7 @@ function ProjectFormBody({ project, onSubmit, pending, onDirty }) {
           <h3 className="text-sm font-semibold text-text">Khách hàng</h3>
           <Select
             label="Bên ký hợp đồng"
-            hint={customersQuery.isError ? 'Không tải được danh sách khách hàng.' : undefined}
+            hint={customersQuery.isError ? 'Không tải được danh sách khách hàng' : undefined}
             options={customerOptions}
             value={form.customerId}
             onChange={onText('customerId')}
@@ -240,7 +240,6 @@ function ProjectFormBody({ project, onSubmit, pending, onDirty }) {
                   autoComplete="off"
                 />
               </div>
-              <p className="text-xs text-text-secondary">Số CCCD/MST và địa chỉ của khách bổ sung sau ở trang Khách hàng.</p>
             </>
           )}
         </section>
@@ -248,7 +247,6 @@ function ProjectFormBody({ project, onSubmit, pending, onDirty }) {
         <section className="border-t border-border pt-6">
           <Textarea
             label="Ghi chú nội bộ"
-            hint="Khách hàng không xem được ghi chú này."
             value={form.notes}
             onChange={onText('notes')}
           />

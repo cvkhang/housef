@@ -117,7 +117,6 @@ export const ProjectFinancialsTable = ({ data = [] }) => {
       <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <h3 className="text-lg font-semibold text-text">Tài chính dự án</h3>
-          <p className="text-sm text-text-secondary">Tiến độ, ngân sách nội bộ và chi phí vật tư đã duyệt của từng dự án.</p>
         </div>
         <Input
           className="pdf-exclude md:w-72"
@@ -136,7 +135,7 @@ export const ProjectFinancialsTable = ({ data = [] }) => {
         rowKey={(row) => row.id ?? projectName(row)}
         sort={sort}
         onSortChange={setSort}
-        empty={{ icon: FolderOpen, title: 'Không có dự án phù hợp', description: 'Đổi từ khoá tìm kiếm hoặc bộ lọc phía trên.' }}
+        empty={{ icon: FolderOpen, title: 'Không có dự án phù hợp' }}
         mobileItem={(row) => (
           <div className="flex flex-col gap-2">
             <div className="flex items-start justify-between gap-3">

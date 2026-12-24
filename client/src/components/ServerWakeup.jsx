@@ -43,11 +43,7 @@ export default function ServerWakeup({ children }) {
       <p className="text-lg font-semibold text-text">
         {status === 'checking' ? 'Đang kết nối máy chủ' : 'Máy chủ đang khởi động'}
       </p>
-      <p className="max-w-xs text-sm text-text-secondary">
-        {status === 'checking'
-          ? 'Vui lòng chờ trong giây lát.'
-          : 'Máy chủ miễn phí tự ngủ khi lâu không dùng. Lần mở đầu tiên mất khoảng 30–60 giây.'}
-      </p>
+      {status === 'waking' && <p className="text-sm text-text-secondary">Thường mất 30–60 giây</p>}
       {status === 'waking' && elapsed > 0 && (
         <p className="text-xs text-text-secondary tabular-nums">Đã chờ {elapsed} giây</p>
       )}

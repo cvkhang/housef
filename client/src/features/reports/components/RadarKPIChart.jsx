@@ -50,7 +50,7 @@ export const RadarKPIChart = ({ data, label = '', compareData = null, compareLab
           Phân tích đa chiều
         </h3>
         <p className="text-xs text-text-secondary">
-          {label ? `${label} — ` : ''}5 tiêu chí KPI (thang 100)
+          {label ? `${label} · ` : ''}Thang điểm 100
         </p>
       </div>
 

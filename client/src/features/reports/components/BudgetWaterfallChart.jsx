@@ -30,7 +30,7 @@ export const BudgetWaterfallChart = ({ data = [] }) => {
           Chưa có dự án nào có ngân sách
         </span>
         <span className="text-text-secondary text-xs opacity-50">
-          Cập nhật ngân sách dự án để xem so sánh kế hoạch và thực tế
+          Nhập ngân sách trong thông tin dự án
         </span>
       </Card>
     )
@@ -64,7 +64,7 @@ export const BudgetWaterfallChart = ({ data = [] }) => {
             Ngân sách và vật tư
           </h3>
           <p className="text-xs text-text-secondary">
-            Đối chiếu ngân sách nội bộ với vật tư đã duyệt của {projectsWithBudget.length} dự án
+            {projectsWithBudget.length} dự án có ngân sách
           </p>
         </div>
         <div className="text-right">

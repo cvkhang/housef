@@ -6,7 +6,7 @@ export function buildActivitySentence(activity) {
   if (!activity) return '';
 
   const entityLabel = ENTITY_TYPE_LABELS[activity.entityType]?.toLowerCase() || activity.entityType?.toLowerCase();
-  const name = activity.details?.name || activity.details?.title || activity.details?.project_name || activity.details?.task_name;
+  const name = activity.details?.name || activity.details?.title || activity.details?.project_name || activity.details?.task_name || activity.details?.code;
 
   const formatStatus = (status, type) => {
     if (type === 'TASK') return TASK_STATUS_LABELS[status] || status;
@@ -30,11 +30,11 @@ export function buildActivitySentence(activity) {
     case 'STATUS_CHANGE':
       return from && to ? (
         <>
-          đổi trạng thái {entityLabel} từ <span className="font-medium text-text">{from}</span> sang{' '}
+          đã đổi trạng thái {entityLabel} từ <span className="font-medium text-text">{from}</span> sang{' '}
           <span className="font-medium text-text">{to}</span>
         </>
       ) : (
-        <>đổi trạng thái {entityLabel}</>
+        <>đã đổi trạng thái {entityLabel}</>
       );
 
     case 'UPLOAD':
@@ -52,7 +52,7 @@ export function buildActivitySentence(activity) {
 
     default: {
       const actionLabel = (ACTIVITY_ACTION_LABELS[activity.action] || activity.action || '').toLowerCase();
-      return <>{actionLabel} {entityLabel} #{activity.entityId}</>;
+      return <>đã {actionLabel} {entityLabel} {name ? quoted(name) : `#${activity.entityId}`}</>;
     }
   }
 }

@@ -25,7 +25,7 @@ export const updateProject = async (req, res) => {
 
 export const deleteProject = async (req, res) => {
   await projectService.deleteProject(req.params.id, req.user)
-  res.status(200).json({ success: true, message: 'Đã xóa dự án lưu trữ thành công.' })
+  res.status(200).json({ success: true, message: 'Đã xóa dự án' })
 }
 
 export const updateProjectStatus = async (req, res) => {

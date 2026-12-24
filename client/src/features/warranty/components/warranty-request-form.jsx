@@ -26,7 +26,7 @@ export default function WarrantyRequestForm({ projectId, onClose, onSaved }) {
     setError(null);
     if (file && (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024)) {
       event.target.value = '';
-      setError('Chọn ảnh JPG, PNG hoặc WEBP tối đa 10 MB.');
+      setError('Chọn ảnh JPG, PNG hoặc WEBP tối đa 10 MB');
       setPhoto(null);
       setPreview(null);
       return;
@@ -41,7 +41,7 @@ export default function WarrantyRequestForm({ projectId, onClose, onSaved }) {
       <form id="warranty-request" className="space-y-4" onSubmit={(event) => {
         event.preventDefault();
         if (!photo) {
-          setError('Thêm ảnh để HouseF kiểm tra sự cố.');
+          setError('Thêm ảnh sự cố');
           return;
         }
         setProgress(0);
@@ -53,7 +53,7 @@ export default function WarrantyRequestForm({ projectId, onClose, onSaved }) {
           onChange={(event) => change('location', event.target.value)} placeholder="Ví dụ: Tủ bếp dưới, cạnh bồn rửa…" />
         <Textarea label="Mô tả sự cố" required maxLength={4000} value={fields.description}
           onChange={(event) => change('description', event.target.value)} />
-        <Field label="Ảnh sự cố" required hint="JPG, PNG hoặc WEBP, tối đa 10 MB." error={error}>
+        <Field label="Ảnh sự cố" required hint="JPG, PNG hoặc WEBP, tối đa 10 MB" error={error}>
           {({ id, describedBy, invalid }) => (
             <input id={id} type="file" required accept="image/jpeg,image/png,image/webp" aria-describedby={describedBy}
               aria-invalid={invalid || undefined} onChange={choosePhoto}

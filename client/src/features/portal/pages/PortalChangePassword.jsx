@@ -16,11 +16,11 @@ export default function PortalChangePassword() {
         <div className="rounded-md border border-border bg-surface p-6">
           <h1 className="text-lg font-semibold text-text">Đặt mật khẩu của bạn</h1>
           <p className="mt-1 mb-6 text-text-secondary">
-            Bạn đang dùng mật khẩu tạm. Đặt mật khẩu mới để xem tiến độ và ảnh công trình.
+            Đổi mật khẩu tạm để tiếp tục
           </p>
           <ChangePasswordForm
             currentLabel="Mật khẩu tạm"
-            submitLabel="Lưu mật khẩu và vào trang dự án"
+            submitLabel="Lưu mật khẩu"
             onDone={() => navigate('/portal', { replace: true })}
           />
         </div>

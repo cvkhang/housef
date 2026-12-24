@@ -46,7 +46,7 @@ export default function DesignForm({ isOpen, onClose, projectId, design = null }
       open={isOpen}
       onClose={close}
       title={design ? `Tải phiên bản mới: ${design.title}` : 'Thêm bản vẽ'}
-      description="Tải lên là khách thấy ngay trên cổng khách hàng và duyệt được."
+      description="Khách sẽ thấy ngay sau khi tải lên"
       dirty={dirty}
       footer={
         <>
@@ -106,7 +106,7 @@ function DesignFormBody({ isVersion, onSubmit, pending, onDirty }) {
             <Textarea label="Mô tả" value={form.description} onChange={(e) => update('description', e.target.value)} />
           </>
         )}
-        <Field label="Tệp bản vẽ" required error={errors.file} hint="JPG, PNG, WEBP hoặc PDF, tối đa 10 MB.">
+        <Field label="Tệp bản vẽ" required error={errors.file} hint="JPG, PNG, WEBP hoặc PDF, tối đa 10 MB">
           {({ id, describedBy }) => (
             <input
               id={id}

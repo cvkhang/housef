@@ -34,7 +34,7 @@ export default function PortalChangeOrder() {
     return (
       <div className="flex flex-col gap-4">
         {back}
-        <EmptyState icon={FileCheck} title="Không mở được phiếu" description="Phiếu không tồn tại hoặc không thuộc dự án của bạn." />
+        <EmptyState icon={FileCheck} title="Không mở được phiếu" description="Phiếu không tồn tại hoặc không thuộc dự án của bạn" />
       </div>
     );
   }
@@ -113,7 +113,7 @@ export default function PortalChangeOrder() {
           <p className="text-text-secondary">
             Nếu bạn duyệt, giá trị hợp đồng đổi từ{' '}
             <span className="font-medium text-text tabular-nums">{formatMoney(order.contract.currentValue)}</span> thành{' '}
-            <span className="font-medium text-text tabular-nums">{formatMoney(newValue)}</span>.
+            <span className="font-medium text-text tabular-nums">{formatMoney(newValue)}</span>
           </p>
         </Card>
       )}
@@ -153,8 +153,8 @@ export default function PortalChangeOrder() {
         title={dialog === 'reject' ? `Từ chối phiếu ${order.code}?` : `Duyệt phiếu ${order.code}?`}
         description={
           dialog === 'reject'
-            ? 'HouseF sẽ xem lý do và liên hệ lại với bạn. Giá trị hợp đồng giữ nguyên.'
-            : `Giá trị hợp đồng sẽ thành ${formatMoney(newValue)}. Sau khi duyệt không đổi lại được trên trang này.`
+            ? 'Giá trị hợp đồng giữ nguyên, HouseF sẽ liên hệ lại'
+            : `Giá trị hợp đồng sẽ thành ${formatMoney(newValue)}, không thể hoàn tác`
         }
         confirmLabel={dialog === 'reject' ? 'Từ chối phiếu' : `Duyệt ${formatMoney(order.totalAmount)}`}
       />

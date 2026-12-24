@@ -39,10 +39,7 @@ export default function DesignPanel({ projectId }) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-base font-semibold text-text">Bản thiết kế</h2>
-          <p className="mt-1 text-sm text-text-secondary">Mỗi lần tải lên là một phiên bản gửi khách duyệt. Phiên bản đã duyệt thì khoá.</p>
-        </div>
+        <h2 className="text-base font-semibold text-text">Bản thiết kế</h2>
         {canUpload && (
           <Button variant="secondary" icon={Plus} onClick={() => setFormOpen(true)}>
             Thêm bản vẽ
@@ -56,7 +53,6 @@ export default function DesignPanel({ projectId }) {
         <EmptyState
           icon={PencilRuler}
           title="Chưa có bản thiết kế"
-          description="Thêm bản vẽ mặt bằng, phối cảnh để khách xem và duyệt trên cổng khách hàng."
           action={canUpload && <Button icon={Plus} onClick={() => setFormOpen(true)}>Thêm bản vẽ</Button>}
         />
       ) : (

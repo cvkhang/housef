@@ -63,7 +63,7 @@ export default function ChangePasswordForm({ currentLabel = 'Mật khẩu hiện
           label="Mật khẩu mới"
           type="password"
           required
-          hint="Tối thiểu 8 ký tự."
+          hint="Tối thiểu 8 ký tự"
           value={form.newPassword}
           onChange={onText('newPassword')}
           error={errors.newPassword}

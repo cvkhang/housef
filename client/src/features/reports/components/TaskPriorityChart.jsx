@@ -45,7 +45,7 @@ export const TaskPriorityChart = ({ data = [] }) => {
           Phân bổ theo độ ưu tiên
         </h3>
         <p className="text-xs text-text-secondary">
-          Công việc đang hoạt động theo mức ưu tiên
+          Công việc đang hoạt động
         </p>
       </div>
 

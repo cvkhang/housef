@@ -16,7 +16,7 @@ import { PORTAL_DESIGN_STATUS } from '../portal-labels';
 const isImage = (type) => type?.startsWith('image/');
 
 function VersionFile({ version, title, onZoom }) {
-  if (!version.fileUrl) return <p className="text-text-secondary">Chưa mở được tệp, tải lại trang sau ít phút.</p>;
+  if (!version.fileUrl) return <p className="text-text-secondary">Chưa mở được tệp, tải lại trang sau ít phút</p>;
   if (isImage(version.fileType)) {
     return (
       <button type="button" onClick={onZoom} aria-label={`Phóng to ${title} phiên bản ${version.versionNo}`} className="block w-full">
@@ -51,7 +51,7 @@ export default function PortalDesign() {
     return (
       <div className="flex flex-col gap-4">
         {back}
-        <EmptyState icon={PencilRuler} title="Không mở được bản vẽ" description="Bản vẽ không tồn tại hoặc không thuộc dự án của bạn." />
+        <EmptyState icon={PencilRuler} title="Không mở được bản vẽ" description="Bản vẽ không tồn tại hoặc không thuộc dự án của bạn" />
       </div>
     );
   }
@@ -152,8 +152,8 @@ export default function PortalDesign() {
         title={dialog === 'changes' ? 'Gửi ý kiến cần sửa?' : `Duyệt phiên bản ${latest.versionNo}?`}
         description={
           dialog === 'changes'
-            ? 'HouseF sửa theo ý kiến của bạn rồi gửi phiên bản mới.'
-            : 'Bản vẽ đã duyệt được dùng để thi công. Muốn đổi sau này, HouseF sẽ gửi phiên bản mới để bạn duyệt lại.'
+            ? 'HouseF sẽ sửa và gửi phiên bản mới'
+            : 'Bản vẽ này sẽ được dùng để thi công'
         }
         confirmLabel={dialog === 'changes' ? 'Gửi ý kiến' : `Duyệt phiên bản ${latest.versionNo}`}
       />

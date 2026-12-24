@@ -26,7 +26,7 @@ export default function PortalAcceptance() {
       <Link className="inline-flex min-h-11 items-center text-brand-text hover:underline" to={'/portal/p/' + projectId + '/approvals'}>Cần duyệt</Link>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-semibold md:text-2xl">{record.title}</h1>
-        <AcceptanceStatus status={record.status} />
+        <AcceptanceStatus status={record.status} portal />
       </div>
       <Card><AcceptanceDetails record={record} /></Card>
       {record.status === 'CONFIRMED' && <AcceptancePdfButton projectId={projectId} id={acceptanceId} portal />}
@@ -37,7 +37,7 @@ export default function PortalAcceptance() {
         </div>
       )}
       {dialog && <ConfirmDialog open title={isConfirming ? 'Xác nhận nghiệm thu?' : 'Yêu cầu xử lý lại?'}
-        description={isConfirming ? 'Bạn xác nhận các công việc trong phiếu đã được nghiệm thu. Đợt thanh toán liên quan có thể đến hạn.' : 'HouseF sẽ xem ý kiến của bạn và gửi lại phiếu sau khi xử lý.'}
+        description={isConfirming ? 'Đợt thanh toán liên quan có thể đến hạn sau khi xác nhận' : 'HouseF sẽ xử lý và gửi lại phiếu'}
         confirmLabel={isConfirming ? 'Xác nhận nghiệm thu' : 'Gửi yêu cầu xử lý lại'}
         requireReason={!isConfirming} reasonPlaceholder="Ví dụ: Kiểm tra lại đèn ở khu vực bếp…"
         loading={decision.isPending} onClose={() => setDialog(null)}

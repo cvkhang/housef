@@ -39,7 +39,6 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} className="rounded-md border border-border bg-surface p-6" noValidate>
           <h1 className="text-lg font-semibold text-text">Đăng nhập</h1>
-          <p className="mt-1 text-sm text-text-secondary">Dùng tài khoản HouseF cấp cho bạn.</p>
 
           {error && (
             <p role="alert" className="mt-4 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">
@@ -50,7 +49,7 @@ export default function Login() {
           <Select
             label="Tài khoản dùng thử"
             placeholder="Chọn vai trò…"
-            hint={demoAccount ? `Mật khẩu: ${demoAccount.password}` : 'Chọn để điền sẵn email và mật khẩu.'}
+            hint={demoAccount && `Mật khẩu: ${demoAccount.password}`}
             options={DEMO_ACCOUNTS.map(({ role, email: value }) => ({ value, label: role }))}
             value={demoAccount?.email ?? ''}
             onChange={handleDemoAccountChange}

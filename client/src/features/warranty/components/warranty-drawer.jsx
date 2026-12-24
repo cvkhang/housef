@@ -86,7 +86,7 @@ export default function WarrantyDrawer({ projectId, id, portal, members, onClose
         )}
       </Drawer>
       {canRespond && action === 'reject' && (
-        <ConfirmDialog open title="Từ chối yêu cầu bảo hành?" description="Khách sẽ thấy lý do trên phiếu."
+        <ConfirmDialog open title="Từ chối yêu cầu bảo hành?" description="Khách sẽ thấy lý do"
           confirmLabel="Từ chối yêu cầu" tone="danger" requireReason reasonPlaceholder="Ví dụ: Hạng mục đã hết hạn bảo hành theo hợp đồng…"
           loading={response.isPending} onClose={reset}
           onConfirm={(note) => response.mutate({ action, note }, { onSuccess: reset, onError })} />
@@ -109,7 +109,7 @@ function WarrantyAssignment({ members, onClose, pending, submit }) {
         if (assigneeId && dueDate) submit({ assigneeId: Number(assigneeId), dueDate });
       }}>
         <Select label="Thợ thực hiện" required placeholder="Chọn thợ" options={workers} value={assigneeId}
-          hint={workers.length === 0 ? 'Thêm thành viên có vai trò Thợ vào dự án để giao việc.' : undefined}
+          hint={workers.length === 0 ? 'Dự án chưa có thợ, hãy thêm ở mục Thành viên' : undefined}
           onChange={(event) => setAssignee(event.target.value)} />
         <DateInput label="Hạn xử lý" required value={dueDate} onChange={setDueDate} />
       </form>

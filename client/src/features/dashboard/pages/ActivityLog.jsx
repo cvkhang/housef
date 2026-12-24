@@ -58,7 +58,7 @@ export default function ActivityLog() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Nhật ký hoạt động" description="Ai đã làm gì, trên dự án và công việc nào." />
+      <PageHeader title="Nhật ký hoạt động" />
 
       <Select
         label="Loại đối tượng"
@@ -82,7 +82,7 @@ export default function ActivityLog() {
           <EmptyState
             icon={Activity}
             title="Không tải được nhật ký"
-            description="Kiểm tra kết nối rồi thử lại."
+            description="Kiểm tra kết nối mạng"
             action={<Button variant="secondary" onClick={() => query.refetch()}>Thử lại</Button>}
           />
         </div>
@@ -91,7 +91,6 @@ export default function ActivityLog() {
           <EmptyState
             icon={Activity}
             title={entityType ? 'Không có hoạt động khớp bộ lọc' : 'Chưa có hoạt động'}
-            description={entityType ? 'Chọn loại đối tượng khác để xem.' : 'Thao tác trên dự án và công việc sẽ hiện ở đây.'}
           />
         </div>
       ) : (

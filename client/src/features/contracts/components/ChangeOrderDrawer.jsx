@@ -49,7 +49,7 @@ async function copyPortalLink(projectId, order) {
     await navigator.clipboard.writeText(`Anh/chị xem và duyệt phiếu phát sinh ${order.code} tại: ${url}`);
     toast.success('Đã sao chép link, dán vào Zalo gửi khách');
   } catch {
-    toast.error('Trình duyệt không cho sao chép. Link: ' + url);
+    toast.error('Không sao chép được, link: ' + url);
   }
 }
 
@@ -184,7 +184,7 @@ export default function ChangeOrderDrawer({ orderId, onClose, contract }) {
                 )}
               />
               <p className="text-xs text-text-secondary">
-                Khối lượng âm là cắt giảm so với dự toán{showMoney && ', thành tiền âm sẽ trừ vào giá trị hợp đồng'}.
+                Số âm là phần cắt giảm so với dự toán
               </p>
             </section>
 
@@ -225,7 +225,7 @@ export default function ChangeOrderDrawer({ orderId, onClose, contract }) {
         onConfirm={() => submit.mutate(order.id, { onSuccess: closeDialog })}
         loading={submit.isPending}
         title={`Gửi phiếu ${order?.code ?? ''} cho khách duyệt?`}
-        description="Sau khi gửi, phiếu không sửa được nữa. Nếu cần sửa, hủy phiếu này và lập phiếu mới."
+        description="Sau khi gửi không sửa được, muốn đổi phải hủy và lập phiếu mới"
         confirmLabel="Gửi khách duyệt"
       />
 
@@ -236,7 +236,7 @@ export default function ChangeOrderDrawer({ orderId, onClose, contract }) {
         loading={cancel.isPending}
         tone="danger"
         title={`Hủy phiếu ${order?.code ?? ''}?`}
-        description="Phiếu bị hủy vẫn giữ trong lịch sử nhưng không còn tác dụng với hợp đồng."
+        description="Phiếu vẫn được giữ trong lịch sử"
         confirmLabel="Hủy phiếu"
       />
 
@@ -251,8 +251,8 @@ export default function ChangeOrderDrawer({ orderId, onClose, contract }) {
         title={`Ghi nhận khách duyệt phiếu ${order?.code ?? ''}?`}
         description={
           showMoney && order
-            ? `Giá trị hợp đồng sẽ cộng thêm ${formatMoney(order.totalAmount)} và các dòng phát sinh được thêm vào dự toán. Không hoàn tác được.`
-            : 'Các dòng phát sinh được thêm vào dự toán. Không hoàn tác được.'
+            ? `Giá trị hợp đồng thay đổi ${formatMoney(order.totalAmount)}, không thể hoàn tác`
+            : 'Các dòng phát sinh được thêm vào dự toán, không thể hoàn tác'
         }
         confirmLabel="Ghi nhận khách duyệt"
       >
@@ -269,7 +269,7 @@ export default function ChangeOrderDrawer({ orderId, onClose, contract }) {
         reasonLabel="Khách từ chối bằng cách nào, vì sao"
         reasonPlaceholder="Ví dụ: Khách gọi điện báo không làm thêm tủ, thấy đơn giá cao…"
         title={`Ghi nhận khách từ chối phiếu ${order?.code ?? ''}?`}
-        description="Phiếu chuyển sang Từ chối, hợp đồng giữ nguyên giá trị."
+        description="Giá trị hợp đồng giữ nguyên"
         confirmLabel="Ghi nhận khách từ chối"
       >
         <EvidenceInput onChange={setEvidence} />

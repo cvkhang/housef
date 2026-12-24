@@ -54,7 +54,6 @@ export default function Tasks() {
     <div>
       <PageHeader
         title="Công việc"
-        description="Công việc của các dự án bạn tham gia, kéo thẻ để đổi trạng thái."
         actions={<Button icon={Plus} onClick={() => setIsTaskFormOpen(true)}>Tạo công việc</Button>}
       />
 
@@ -78,7 +77,7 @@ export default function Tasks() {
       {tasksQuery.isError ? (
         <EmptyState
           title="Không tải được công việc"
-          description="Kiểm tra kết nối mạng rồi thử lại."
+          description="Kiểm tra kết nối mạng"
           action={<Button variant="secondary" onClick={() => tasksQuery.refetch()}>Thử lại</Button>}
         />
       ) : (

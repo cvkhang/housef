@@ -35,17 +35,14 @@ function DesignList({ projectId }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-lg font-semibold text-text">Bản thiết kế</h2>
-        <p className="mt-1 text-text-secondary">Bạn xem bản vẽ, duyệt hoặc ghi ý kiến cần sửa. Mỗi lần sửa, HouseF gửi một phiên bản mới.</p>
-      </div>
+      <h2 className="text-lg font-semibold text-text">Bản thiết kế</h2>
       <Card padded={false}>
         {isLoading ? (
           <SkeletonText lines={3} className="p-4" />
         ) : isError ? (
-          <p className="p-4 text-text-secondary">Chưa tải được bản thiết kế. Kiểm tra kết nối mạng rồi tải lại trang.</p>
+          <p className="p-4 text-text-secondary">Chưa tải được bản thiết kế, hãy tải lại trang</p>
         ) : designs.length === 0 ? (
-          <EmptyState icon={PencilRuler} title="Chưa có bản thiết kế" description="Khi HouseF gửi bản vẽ, bản vẽ sẽ hiện ở đây để bạn xem và duyệt." />
+          <EmptyState icon={PencilRuler} title="Chưa có bản thiết kế" />
         ) : (
           <ul className="divide-y divide-border">
             {designs.map((d) => {
@@ -84,9 +81,7 @@ function ChangeOrderList({ projectId }) {
     <section className="flex flex-col gap-3">
       <div>
         <h2 className="text-lg font-semibold text-text">Phiếu phát sinh</h2>
-        <p className="mt-1 text-text-secondary">
-          Phiếu phát sinh là phần việc thêm hoặc bớt so với hợp đồng. Bạn duyệt thì giá trị hợp đồng được cập nhật theo phiếu.
-        </p>
+        <p className="mt-1 text-text-secondary">Phần việc thêm hoặc bớt so với hợp đồng</p>
       </div>
 
       {data?.contract && (
@@ -108,9 +103,9 @@ function ChangeOrderList({ projectId }) {
         {isLoading ? (
           <SkeletonText lines={4} className="p-4" />
         ) : isError ? (
-          <p className="p-4 text-text-secondary">Chưa tải được danh sách phiếu. Kiểm tra kết nối mạng rồi tải lại trang.</p>
+          <p className="p-4 text-text-secondary">Chưa tải được danh sách phiếu, hãy tải lại trang</p>
         ) : orders.length === 0 ? (
-          <EmptyState icon={FileCheck} title="Chưa có phiếu phát sinh" description="Khi HouseF gửi phiếu phát sinh, phiếu sẽ hiện ở đây để bạn xem và duyệt." />
+          <EmptyState icon={FileCheck} title="Chưa có phiếu phát sinh" />
         ) : (
           <ul className="divide-y divide-border">
             {orders.map((o) => {

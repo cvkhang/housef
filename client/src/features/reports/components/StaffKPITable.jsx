@@ -82,7 +82,7 @@ export const StaffKPITable = ({ data = [], selectedStaffId, onSelectStaff }) => 
       <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <h3 className="text-lg font-semibold text-text">Hiệu suất cá nhân</h3>
-          <p className="text-sm text-text-secondary">{KPI_SCORE_DESCRIPTION} Chọn một người để xem biểu đồ chi tiết.</p>
+          <p className="text-sm text-text-secondary">{KPI_SCORE_DESCRIPTION}</p>
         </div>
         <Input
           className="pdf-exclude md:w-72"
@@ -102,7 +102,7 @@ export const StaffKPITable = ({ data = [], selectedStaffId, onSelectStaff }) => 
         sort={sort}
         onSortChange={setSort}
         onRowClick={onSelectStaff ? (row) => onSelectStaff(selectedStaffId === row.id ? null : row) : undefined}
-        empty={{ icon: Users, title: 'Không có nhân viên phù hợp', description: 'Đổi từ khoá tìm kiếm hoặc bộ lọc phía trên.' }}
+        empty={{ icon: Users, title: 'Không có nhân viên phù hợp' }}
         mobileItem={(row) => (
           <div className="flex items-center gap-3">
             <Avatar name={staffName(row)} src={row.avatarUrl} />

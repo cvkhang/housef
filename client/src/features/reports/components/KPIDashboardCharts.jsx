@@ -40,7 +40,6 @@ export const KPIDashboardCharts = ({ data }) => {
       <Card className="flex flex-col gap-8">
         <div>
           <h3 className="text-lg font-semibold text-text">Khối lượng theo bộ phận</h3>
-          <p className="text-xs text-text-secondary">So sánh tổng việc & tỷ lệ hoàn thành</p>
         </div>
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
@@ -75,7 +74,7 @@ export const KPIDashboardCharts = ({ data }) => {
       <Card className="flex flex-col gap-8">
         <div>
           <h3 className="text-lg font-semibold text-text">Tỷ trọng năng suất</h3>
-          <p className="text-xs text-text-secondary">Đóng góp công việc theo khối kiến trúc</p>
+          <p className="text-xs text-text-secondary">Công việc hoàn thành theo phòng ban</p>
         </div>
         <div className="h-72 w-full flex items-center justify-center">
           {pieData.length > 0 ? (

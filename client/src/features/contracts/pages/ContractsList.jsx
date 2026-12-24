@@ -71,7 +71,7 @@ export default function ContractsList() {
 
   return (
     <div>
-      <PageHeader title="Hợp đồng" description="Hợp đồng của các dự án bạn được xem tài chính. Bấm vào một dòng để mở tab Hợp đồng của dự án." />
+      <PageHeader title="Hợp đồng" />
 
       <div className="mb-4 grid grid-cols-1 gap-3 md:flex md:items-end">
         <form key={search} role="search" onSubmit={submitSearch} className="md:w-80">
@@ -94,13 +94,13 @@ export default function ContractsList() {
         columns={columns}
         data={query.data?.contracts ?? []}
         loading={query.isLoading}
-        error={query.isError ? 'Không tải được danh sách hợp đồng. Kiểm tra kết nối rồi thử lại.' : null}
+        error={query.isError ? 'Không tải được danh sách hợp đồng' : null}
         onRetry={query.refetch}
         onRowClick={openContract}
         empty={
           search || status
-            ? { icon: FileText, title: 'Không có hợp đồng khớp bộ lọc', description: 'Thử bỏ bớt điều kiện lọc hoặc tìm theo số hợp đồng.' }
-            : { icon: FileText, title: 'Chưa có hợp đồng nào', description: 'Lập hợp đồng trong tab Hợp đồng của từng dự án.' }
+            ? { icon: FileText, title: 'Không có hợp đồng khớp bộ lọc' }
+            : { icon: FileText, title: 'Chưa có hợp đồng nào', description: 'Lập trong tab Hợp đồng của dự án' }
         }
         mobileItem={(c) => (
           <div className="flex items-start justify-between gap-3">

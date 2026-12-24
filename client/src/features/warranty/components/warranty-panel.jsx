@@ -45,7 +45,7 @@ export default function WarrantyPanel({ projectId, portal = false, members = [] 
         error={query.isError ? 'Chưa tải được yêu cầu bảo hành' : null} onRetry={() => query.refetch()}
         rowActions={(row) => <Button variant="ghost" icon={Eye} aria-label={'Xem yêu cầu ' + row.title} onClick={() => open(row)} />}
         empty={{ icon: ClipboardList, title: data?.handover ? 'Chưa có yêu cầu bảo hành' : 'Bảo hành chưa mở',
-          description: data?.handover ? undefined : 'Yêu cầu bảo hành được tiếp nhận sau khi dự án đã bàn giao.' }}
+          description: data?.handover ? undefined : 'Mở sau khi dự án bàn giao' }}
         mobileItem={(row) => (
           <button type="button" className="block min-h-11 w-full text-left" onClick={() => open(row)}>
             <span className="flex flex-wrap items-center justify-between gap-2">

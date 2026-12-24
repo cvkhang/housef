@@ -53,7 +53,7 @@ export const customerAuth = (req, res, next) => {
     return next(new AppError(403, 'Chỉ tài khoản khách hàng dùng được cổng này', 'FORBIDDEN'))
   }
   if (req.user.mustChangePassword) {
-    return next(new AppError(403, 'Vui lòng đổi mật khẩu tạm trước khi tiếp tục', 'PASSWORD_CHANGE_REQUIRED'))
+    return next(new AppError(403, 'Đổi mật khẩu tạm trước khi tiếp tục', 'PASSWORD_CHANGE_REQUIRED'))
   }
   next()
 }

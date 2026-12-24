@@ -36,7 +36,7 @@ export const uploadDrawing = multer({
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (DRAWING_TYPES.includes(file.mimetype)) cb(null, true)
-    else cb(new AppError(400, 'Bản thiết kế chỉ nhận JPG, PNG, WEBP hoặc PDF.', 'INVALID_FILE_TYPE'), false)
+    else cb(new AppError(400, 'Bản thiết kế chỉ nhận JPG, PNG, WEBP hoặc PDF', 'INVALID_FILE_TYPE'), false)
   },
 })
 
@@ -45,6 +45,6 @@ export const uploadProjectPhoto = multer({
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) cb(null, true)
-    else cb(new AppError(400, 'Chỉ nhận ảnh JPG, PNG hoặc WEBP.', 'INVALID_FILE_TYPE'), false)
+    else cb(new AppError(400, 'Chỉ nhận ảnh JPG, PNG hoặc WEBP', 'INVALID_FILE_TYPE'), false)
   },
 })

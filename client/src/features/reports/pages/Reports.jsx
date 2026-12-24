@@ -59,7 +59,7 @@ function LoadingCharts() {
 function LoadError({ onRetry }) {
   return (
     <Card className="flex flex-col items-start gap-3">
-      <p className="text-sm text-text">Không tải được số liệu báo cáo. Kiểm tra kết nối rồi thử lại.</p>
+      <p className="text-sm text-text">Không tải được số liệu báo cáo</p>
       <Button variant="secondary" onClick={onRetry}>Thử lại</Button>
     </Card>
   )
@@ -103,7 +103,7 @@ export const Reports = () => {
       toast.success('Đã tải tệp báo cáo', { id: toastId })
     } catch (error) {
       console.error('[Report export]', error)
-      toast.error('Không tạo được tệp báo cáo. Thử lại sau ít phút.', { id: toastId })
+      toast.error('Không tạo được tệp báo cáo, thử lại sau ít phút', { id: toastId })
     } finally {
       setExporting(false)
     }

@@ -44,7 +44,7 @@ export default function EvidenceUploadDrawer({ isOpen, onClose, taskId }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       queryClient.invalidateQueries({ queryKey: ['projects'] });
-      toast.success('Đã gửi minh chứng, công việc chuyển sang chờ duyệt');
+      toast.success('Đã gửi minh chứng, chờ duyệt');
       reset();
       onClose();
     },
@@ -89,7 +89,6 @@ export default function EvidenceUploadDrawer({ isOpen, onClose, taskId }) {
       open={isOpen}
       onClose={close}
       title="Gửi minh chứng"
-      description="Chụp ảnh hiện trường hoặc chọn ảnh có sẵn. Gửi xong quản lý sẽ duyệt."
       dirty={items.length > 0 && !submit.isPending}
       footer={
         <>

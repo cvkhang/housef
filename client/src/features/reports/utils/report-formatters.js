@@ -5,7 +5,7 @@ import {
   PROJECT_TYPE_LABELS,
 } from '@/lib/constants'
 
-export const KPI_SCORE_DESCRIPTION = 'Điểm 0-100: Được đánh giá theo chất lượng và tiến độ công việc.'
+export const KPI_SCORE_DESCRIPTION = 'Thang điểm 100, theo chất lượng và tiến độ'
 
 const VND_FORMATTER = new Intl.NumberFormat('vi-VN', {
   style: 'currency',

@@ -35,7 +35,7 @@ apiClient.interceptors.response.use(
     }
 
     const serverMessage = error.response?.data?.error?.message;
-    const message = serverMessage || error.message || 'Có lỗi xảy ra, vui lòng thử lại sau';
+    const message = serverMessage || error.message || 'Có lỗi xảy ra, thử lại sau';
     
     if (error.response?.status !== 401) {
        toast.error(message);

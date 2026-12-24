@@ -64,7 +64,7 @@ function MembersBody({ project }) {
           Đang tham gia <span className="font-normal text-text-secondary tabular-nums">({members.length})</span>
         </h3>
         {members.length === 0 ? (
-          <EmptyState icon={Users} title="Dự án chưa có thành viên" description="Thêm trưởng dự án và đội thi công ở phần dưới." />
+          <EmptyState icon={Users} title="Dự án chưa có thành viên" />
         ) : (
           <ul className="divide-y divide-border border-y border-border">
             {members.map((m) => (
@@ -112,7 +112,7 @@ function MembersBody({ project }) {
         {usersQuery.isLoading ? (
           <SkeletonText lines={4} />
         ) : available.length === 0 ? (
-          <p className="py-4 text-sm text-text-secondary">Không còn nhân sự nào khớp từ khoá, hoặc tất cả đã ở trong dự án.</p>
+          <p className="py-4 text-sm text-text-secondary">Không có nhân sự phù hợp</p>
         ) : (
           <ul className="divide-y divide-border border-y border-border">
             {available.map((u) => (

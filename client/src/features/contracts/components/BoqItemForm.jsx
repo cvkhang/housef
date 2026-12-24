@@ -107,7 +107,6 @@ function BoqItemFormBody({ item, groupNames, onSubmit, pending, onDirty }) {
       <fieldset disabled={pending} className="flex flex-col gap-4">
         <Input
           label="Nhóm"
-          hint="Dùng để gom hạng mục khi trình bày, ví dụ theo phòng."
           value={form.groupName}
           onChange={onText('groupName')}
           list={GROUP_LIST_ID}

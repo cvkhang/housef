@@ -16,7 +16,7 @@ const loginLimiter = rateLimit({
   legacyHeaders: false,
   message: {
     success: false,
-    error: { code: 'TOO_MANY_REQUESTS', message: 'Đăng nhập sai quá nhiều lần, vui lòng thử lại sau 15 phút.' },
+    error: { code: 'TOO_MANY_REQUESTS', message: 'Đăng nhập sai quá nhiều lần, thử lại sau 15 phút' },
   },
 })
 

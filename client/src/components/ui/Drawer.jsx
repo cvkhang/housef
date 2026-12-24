@@ -94,7 +94,6 @@ function DrawerPanel({ visible, onClose, title, description, status, size, foote
           onClose?.();
         }}
         title="Bỏ thay đổi chưa lưu?"
-        description="Các thay đổi trong panel này sẽ mất nếu đóng bây giờ."
         cancelLabel="Tiếp tục sửa"
         confirmLabel="Bỏ thay đổi"
         tone="danger"

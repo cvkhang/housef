@@ -54,7 +54,6 @@ export default function CustomersList() {
     <div>
       <PageHeader
         title="Khách hàng"
-        description="Bên ký hợp đồng. Một khách có thể có nhiều dự án."
         actions={canEdit && <Button icon={UserPlus} onClick={openCreate}>Thêm khách hàng</Button>}
       />
 
@@ -74,7 +73,7 @@ export default function CustomersList() {
         columns={columns}
         data={query.data?.customers ?? []}
         loading={query.isLoading}
-        error={query.isError ? 'Không tải được danh sách khách hàng. Kiểm tra kết nối rồi thử lại.' : null}
+        error={query.isError ? 'Không tải được danh sách khách hàng' : null}
         onRetry={query.refetch}
         onRowClick={canEdit ? (c) => setForm({ open: true, customer: c }) : undefined}
         rowActions={
@@ -93,11 +92,10 @@ export default function CustomersList() {
         }
         empty={
           search
-            ? { icon: Contact, title: 'Không có khách hàng khớp từ khoá', description: 'Thử tìm theo số điện thoại hoặc một phần của tên.' }
+            ? { icon: Contact, title: 'Không có khách hàng khớp từ khoá' }
             : {
                 icon: Contact,
                 title: 'Chưa có khách hàng nào',
-                description: 'Thêm khách hàng để gắn vào dự án và in lên hợp đồng.',
                 action: canEdit && <Button icon={UserPlus} onClick={openCreate}>Thêm khách hàng</Button>,
               }
         }
@@ -127,7 +125,7 @@ export default function CustomersList() {
         loading={deleteCustomer.isPending}
         tone="danger"
         title={`Xoá khách hàng "${deleting?.name ?? ''}"?`}
-        description="Chỉ xoá được khách chưa gắn với dự án nào. Khách đang có dự án thì hệ thống sẽ từ chối."
+        description="Chỉ xoá được khách chưa có dự án"
         confirmLabel="Xoá khách hàng"
       />
     </div>

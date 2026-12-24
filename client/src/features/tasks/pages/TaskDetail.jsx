@@ -36,11 +36,9 @@ const PRIORITY_OPTIONS = Object.entries(PRIORITY_LABELS).map(([value, label]) =>
 
 // Câu "ai phải làm gì tiếp" theo trạng thái (DESIGN.md mục 1).
 const NEXT_STEP = {
-  TODO: 'Người làm bấm "Bắt đầu thực hiện" khi nhận việc.',
-  IN_PROGRESS: 'Người làm gửi ảnh minh chứng khi xong để quản lý duyệt.',
-  PENDING_REVIEW: 'Quản lý xem minh chứng rồi duyệt hoặc yêu cầu làm lại.',
-  DONE: 'Công việc đã được duyệt, điểm đã tính vào KPI của người làm.',
-  CANCELLED: 'Công việc đã hủy.',
+  TODO: 'Người làm bắt đầu thực hiện',
+  IN_PROGRESS: 'Người làm gửi ảnh minh chứng',
+  PENDING_REVIEW: 'Quản lý duyệt hoặc yêu cầu làm lại',
 };
 
 const toDateInput = (value) => (value ? new Date(value).toISOString().slice(0, 10) : null);
@@ -129,7 +127,7 @@ export default function TaskDetail() {
         {isLoading ? (
           <SkeletonText lines={8} />
         ) : isError || !task ? (
-          <EmptyState title="Không tìm thấy công việc" description="Công việc có thể đã bị xóa, hoặc bạn không thuộc dự án này." />
+          <EmptyState title="Không tìm thấy công việc" description="Công việc đã bị xóa hoặc bạn không thuộc dự án này" />
         ) : isEditing ? (
           <TaskEditForm task={task} onDone={() => setIsEditing(false)} />
         ) : (
@@ -154,8 +152,8 @@ export default function TaskDetail() {
             loading={isDeleting || (isWarranty && isStarting)}
             tone="danger"
             title={isWarranty ? 'Hủy công việc bảo hành?' : `Xóa công việc "${task.title}"?`}
-            description={isWarranty ? 'Yêu cầu quay về chờ tiếp nhận để có thể giao lại.' :
-              'Minh chứng, tệp đính kèm và thảo luận của công việc này cũng bị xóa. Không thể hoàn tác.'}
+            description={isWarranty ? 'Yêu cầu bảo hành sẽ về trạng thái chờ tiếp nhận' :
+              'Minh chứng, tệp đính kèm và thảo luận cũng bị xóa, không thể hoàn tác'}
             confirmLabel={isWarranty ? 'Hủy công việc bảo hành' : 'Xóa công việc'}
           />
         </>
@@ -176,10 +174,12 @@ function InfoItem({ label, children }) {
 function TaskView({ task }) {
   return (
     <div className="flex flex-col gap-8">
-      <p className="rounded-md bg-subtle px-3 py-2 text-sm text-text">
-        <span className="font-medium">Bước tiếp theo: </span>
-        {NEXT_STEP[task.status]}
-      </p>
+      {NEXT_STEP[task.status] && (
+        <p className="rounded-md bg-subtle px-3 py-2 text-sm text-text">
+          <span className="font-medium">Bước tiếp theo: </span>
+          {NEXT_STEP[task.status]}
+        </p>
+      )}
 
       <dl className="grid grid-cols-2 gap-4">
         <InfoItem label="Người làm">
@@ -209,7 +209,7 @@ function TaskView({ task }) {
 
       <section>
         <h3 className="mb-2 text-sm font-semibold text-text">Mô tả</h3>
-        <p className="text-sm whitespace-pre-wrap text-text">{task.description || <span className="text-text-secondary">Chưa có mô tả.</span>}</p>
+        <p className="text-sm whitespace-pre-wrap text-text">{task.description || <span className="text-text-secondary">Chưa có mô tả</span>}</p>
       </section>
 
       {task.warranty?.fileUrl && (
@@ -254,7 +254,7 @@ function Attachments({ task }) {
         </label>
       </div>
       {attachments.length === 0 ? (
-        <p className="text-sm text-text-secondary">Chưa có tệp nào. Bản vẽ, báo giá… tải lên ở đây.</p>
+        <p className="text-sm text-text-secondary">Chưa có tệp nào</p>
       ) : (
         <ul className="divide-y divide-border border-y border-border">
           {attachments.map((att) => (
@@ -292,7 +292,7 @@ function Evidences({ task }) {
         Ảnh minh chứng <span className="font-normal text-text-secondary tabular-nums">({evidences.length})</span>
       </h3>
       {evidences.length === 0 ? (
-        <p className="text-sm text-text-secondary">Chưa có ảnh nào được gửi.</p>
+        <p className="text-sm text-text-secondary">Chưa có ảnh nào</p>
       ) : (
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {evidences.map((ev) => (

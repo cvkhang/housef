@@ -129,7 +129,6 @@ export default function ProjectsList() {
     <div>
       <PageHeader
         title="Dự án"
-        description="Các dự án thiết kế, thi công đang quản lý."
         actions={canCreate && <Button icon={Plus} onClick={() => setIsFormOpen(true)}>Tạo dự án</Button>}
       />
 
@@ -165,18 +164,17 @@ export default function ProjectsList() {
         columns={columns}
         data={projects}
         loading={query.isLoading}
-        error={query.isError ? 'Không tải được danh sách dự án. Kiểm tra kết nối rồi thử lại.' : null}
+        error={query.isError ? 'Không tải được danh sách dự án' : null}
         onRetry={query.refetch}
         sort={sort}
         onSortChange={(next) => setSortParam(next.direction === 'desc' ? `-${next.key}` : next.key)}
         onRowClick={(p) => navigate(`/projects/${p.id}`)}
         empty={
           filtered
-            ? { icon: FolderOpen, title: 'Không có dự án khớp bộ lọc', description: 'Thử bỏ bớt điều kiện lọc hoặc đổi từ khoá tìm kiếm.' }
+            ? { icon: FolderOpen, title: 'Không có dự án khớp bộ lọc' }
             : {
                 icon: FolderOpen,
                 title: 'Chưa có dự án',
-                description: 'Tạo dự án đầu tiên để bắt đầu phân công và theo dõi tiến độ.',
                 action: canCreate && <Button icon={Plus} onClick={() => setIsFormOpen(true)}>Tạo dự án</Button>,
               }
         }

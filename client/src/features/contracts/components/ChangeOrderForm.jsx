@@ -56,7 +56,7 @@ export default function ChangeOrderForm({ isOpen, onClose, contractId, boqItems,
       onClose={close}
       size="lg"
       title={order ? `Sửa phiếu ${order.code}` : 'Lập phiếu phát sinh'}
-      description="Phiếu nháp chưa ảnh hưởng hợp đồng. Khi khách duyệt, giá trị hợp đồng mới cộng thêm tổng phiếu."
+      description="Chỉ tính vào hợp đồng khi khách duyệt"
       dirty={dirty}
       footer={
         <>
@@ -210,7 +210,7 @@ function ChangeOrderFormBody({ order, boqItems, pending, onDirty, onSubmit }) {
                 </div>
                 <Select
                   label="Thay đổi hạng mục"
-                  hint="Chọn hạng mục trong dự toán nếu chỉ tăng/giảm khối lượng của nó."
+                  hint="Chọn hạng mục có sẵn nếu chỉ tăng, giảm khối lượng"
                   options={boqOptions}
                   value={line.boqItemId}
                   onChange={(e) => pickBoqItem(line.key, e.target.value)}

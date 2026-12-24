@@ -30,7 +30,7 @@ export default function ContractForm({ isOpen, onClose, projectId, contract = nu
       open={isOpen}
       onClose={close}
       title={isEdit ? 'Sửa hợp đồng' : 'Lập hợp đồng'}
-      description={isEdit ? undefined : 'Hợp đồng ở trạng thái nháp cho tới khi ký. Trong lúc nháp, dự toán sửa tự do.'}
+      description={isEdit ? undefined : 'Dự toán sửa được đến khi ký'}
       dirty={dirty}
       footer={
         <>
@@ -72,7 +72,7 @@ function ContractFormBody({ contract, onSubmit, pending, onDirty }) {
           required
           value={code}
           disabled={codeLocked}
-          hint={codeLocked ? 'Hợp đồng đã ký, không đổi số hợp đồng.' : undefined}
+          hint={codeLocked ? 'Không đổi được sau khi ký' : undefined}
           onChange={(e) => {
             setCode(e.target.value);
             setError(null);

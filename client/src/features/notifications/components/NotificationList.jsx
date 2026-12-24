@@ -54,11 +54,11 @@ export default function NotificationList({ onNavigate, maxHeight = '' }) {
         ) : isError ? (
           <EmptyState
             title="Không tải được thông báo"
-            description="Kiểm tra kết nối mạng rồi thử lại."
+            description="Kiểm tra kết nối mạng"
             action={<Button variant="secondary" onClick={() => refetch()}>Thử lại</Button>}
           />
         ) : notifications.length === 0 ? (
-          <EmptyState icon={BellOff} title="Chưa có thông báo" description="Khi có việc cần bạn xử lý, thông báo sẽ hiện ở đây." />
+          <EmptyState icon={BellOff} title="Chưa có thông báo" />
         ) : (
           <ul>
             {notifications.map((notif) => (

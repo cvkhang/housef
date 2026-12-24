@@ -135,7 +135,7 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
     return (
       <Card className="flex flex-col items-center justify-center gap-3 h-64">
         <span className="text-text-secondary text-xs font-semibold">
-          Chưa có công việc nào để hiển thị
+          Chưa có công việc nào
         </span>
       </Card>
     )
@@ -152,9 +152,6 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
             <h3 className="text-lg font-semibold text-text">
               Biểu đồ Gantt
             </h3>
-            <p className="text-xs text-text-secondary">
-              Timeline công việc, trạng thái và hạn chót theo ngày
-            </p>
           </div>
 
           <div className="flex items-center bg-subtle overflow-hidden">

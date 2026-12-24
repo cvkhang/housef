@@ -7,6 +7,7 @@ import { SkeletonText } from '../../../components/ui/Skeleton';
 import StatusLabel from '../../../components/ui/StatusLabel';
 import { PAYMENT_DUE_TYPE, PAYMENT_STATUS } from '../../../lib/constants';
 import { formatDateVN, formatMoney } from '../../../lib/format';
+import { PORTAL_PAYMENT_STATUS } from '../../portal/portal-labels';
 import useSearchParamState from '../../../lib/use-search-param-state';
 import { usePayments } from '../hooks/use-payments';
 import PaymentPlanForm from './payment-plan-form';
@@ -15,12 +16,15 @@ import PaymentReceipts from './payment-receipts';
 const summaryFields = [
   ['currentValue', 'Giá trị hợp đồng'], ['totalPaid', 'Đã thu'], ['remaining', 'Còn phải thu'], ['dueUnpaid', 'Đến hạn chưa thu'],
 ];
+const portalSummaryFields = [
+  ['currentValue', 'Giá trị hợp đồng'], ['totalPaid', 'Đã thanh toán'], ['remaining', 'Còn lại'], ['dueUnpaid', 'Đến hạn thanh toán'],
+];
 
-export function PaymentSummary({ summary }) {
+export function PaymentSummary({ summary, portal = false }) {
   return (
     <Card>
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {summaryFields.map(([field, label]) => (
+        {(portal ? portalSummaryFields : summaryFields).map(([field, label]) => (
           <div key={field}>
             <dt className="text-sm text-text-secondary">{label}</dt>
             <dd className="font-semibold tabular-nums">{formatMoney(summary[field])}</dd>
@@ -42,7 +46,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
   const { signed, summary, milestones, canEditPlan } = query.data;
   const selected = milestones.find(({ id }) => String(id) === selectedId);
   const canEdit = canManage && canEditPlan;
-  if (!signed) return <EmptyState title="Chưa có lịch thanh toán" description="Lịch thanh toán được lập sau khi hợp đồng đã ký." />;
+  if (!signed) return <EmptyState title="Chưa có lịch thanh toán" description={portal ? undefined : 'Cần ký hợp đồng trước'} />;
 
   return (
     <section className="space-y-4">
@@ -50,7 +54,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
         <h2 className="text-lg font-semibold">Đợt thanh toán</h2>
         {canEdit && milestones.length > 0 && <Button variant="secondary" onClick={() => setEditing(true)}>Sửa lịch thanh toán</Button>}
       </div>
-      <PaymentSummary summary={summary} />
+      <PaymentSummary summary={summary} portal={portal} />
       {milestones.length === 0 ? (
         <EmptyState title="Chưa có đợt thanh toán"
           action={canEdit && <Button variant="secondary" onClick={() => setEditing(true)}>Lập lịch thanh toán</Button>} />
@@ -58,7 +62,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
         <Card padded={false}>
           <ul className="divide-y divide-border">
             {milestones.map((item) => {
-              const { label, kind } = PAYMENT_STATUS[item.status];
+              const { label, kind } = (portal ? PORTAL_PAYMENT_STATUS : PAYMENT_STATUS)[item.status];
               return (
                 <li key={item.id} className="grid gap-1 px-4 py-3 sm:grid-cols-2 sm:items-center">
                   <div className="min-w-0">

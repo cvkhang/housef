@@ -20,16 +20,16 @@ export default function PortalPhotos() {
   return (
     <div>
       <h1 className="text-xl font-semibold text-text md:text-2xl">Ảnh công trình</h1>
-      <p className="mt-1 mb-4 text-text-secondary">Ảnh các hạng mục đã làm xong và được HouseF kiểm tra đạt, mới nhất ở trên.</p>
+      <p className="mt-1 mb-4 text-text-secondary">Hạng mục đã hoàn thành và kiểm tra đạt</p>
       {isLoading ? (
         <SkeletonText lines={4} />
       ) : isError ? (
         <Card>
-          <EmptyState icon={Camera} title="Chưa tải được ảnh" description="Kiểm tra kết nối mạng rồi tải lại trang." />
+          <EmptyState icon={Camera} title="Chưa tải được ảnh" description="Kiểm tra kết nối mạng rồi tải lại trang" />
         </Card>
       ) : photos.length === 0 ? (
         <Card>
-          <EmptyState icon={Camera} title="Chưa có ảnh" description="Ảnh hiện ở đây khi một hạng mục làm xong và được HouseF kiểm tra đạt." />
+          <EmptyState icon={Camera} title="Chưa có ảnh" />
         </Card>
       ) : (
         <PhotoGrid photos={photos} />

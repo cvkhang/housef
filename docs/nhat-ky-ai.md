@@ -6,6 +6,16 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 24/12/2026 · Rút gọn câu chữ trên toàn bộ giao diện
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Bỏ các câu mô tả nhắc lại tiêu đề, nhãn hoặc nút bên cạnh; rút hộp xác nhận, gợi ý, thông báo lỗi và toast còn một ý ngắn; bỏ dấu chấm cuối. Giữ câu nói về tiền, xóa, không thể hoàn tác và điều kiện cần có trước. Cổng khách hàng gọi các khoản tiền theo phía khách ("Đã thanh toán", "Còn lại") thay cho "Đã thu", "Còn phải thu"; phiếu nghiệm thu ghi "Chờ bạn xác nhận". Nhật ký hoạt động dịch các thao tác còn hiện mã tiếng Anh ("reject", "design"). Trang chi tiết công việc ẩn dòng "Bước tiếp theo" khi việc đã xong hoặc đã hủy.
+- **Vì sao:** Sinh viên nhận xét câu chữ thừa, văn phong AI và không rõ viết cho ai đọc.
+- **File chính:** các trang trong `client/src/features`, `client/src/lib/constants.js`, `client/src/features/portal/portal-labels.js`, vài thông báo lỗi trong `server/src`; quy tắc ghi ở `DESIGN.md` mục 6.3, 6.8 và 7.
+- **Nên hiểu:** Cùng một trạng thái trong CSDL có hai bộ nhãn, một cho nhân viên và một cho khách, vì hai bên nhìn khoản tiền từ hai phía. Mã trạng thái và API không đổi.
+- **Chưa làm:** Trang nội bộ `/dev/ui` và nội dung PDF giữ nguyên câu chữ. Quyển đồ án cần chụp lại các ảnh có chữ đã đổi.
+- **Kiểm tra:** `yarn lint`, `yarn build` ở client và `yarn lint`, `yarn test` ở server đạt (175 test). Mở 24 trang nội bộ và 8 trang cổng khách với CSDL mẫu cục bộ: không lỗi JavaScript, không còn câu giao diện kết thúc bằng dấu chấm.
+
 ## 24/12/2026 · Thu gọn tài khoản dùng thử thành ô chọn
 
 - **Agent thực hiện:** Claude Code.

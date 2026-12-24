@@ -34,7 +34,7 @@ export const ProjectStatusChart = ({ data = [] }) => {
             Tổng quan dự án
           </h3>
           <p className="text-xs text-text-secondary">
-            Phân bố trạng thái — {total} dự án
+            Theo trạng thái
           </p>
         </div>
         <span className="text-2xl font-normal text-text">{total}</span>

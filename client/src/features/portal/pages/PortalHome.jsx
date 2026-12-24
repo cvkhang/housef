@@ -15,7 +15,7 @@ export default function PortalHome() {
       <EmptyState
         icon={FolderOpen}
         title="Chưa tải được dự án"
-        description="Kiểm tra kết nối mạng rồi thử lại."
+        description="Kiểm tra kết nối mạng"
         action={<Button variant="secondary" onClick={() => refetch()}>Thử lại</Button>}
       />
     );
@@ -25,7 +25,6 @@ export default function PortalHome() {
       <EmptyState
         icon={FolderOpen}
         title="Chưa có dự án nào"
-        description="Khi HouseF gắn dự án vào tài khoản của bạn, tiến độ và ảnh công trình sẽ hiện ở đây."
       />
     );
   }

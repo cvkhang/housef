@@ -128,5 +128,5 @@ export const deleteUser = async (id, currentUser) => {
     await logActivity(currentUser.userId, 'DELETE', 'USER', id, { name })
   }
 
-  return { message: 'Đã xóa và khóa tài khoản thành công' }
+  return { message: 'Đã xóa tài khoản' }
 }

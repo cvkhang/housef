@@ -23,7 +23,7 @@ export const BurndownChart = ({ burndownData, isLoading = false }) => {
   if (!burndownData || !burndownData.data || burndownData.data.length === 0) {
     return (
       <Card className="flex flex-col items-center justify-center gap-3 h-64">
-        <span className="text-sm text-text-secondary">Chưa đủ dữ liệu để vẽ biểu đồ burndown.</span>
+        <span className="text-sm text-text-secondary">Chưa đủ dữ liệu</span>
         <span className="text-text-secondary text-xs opacity-50">
           Cần có ngày bắt đầu và kết thúc dự án
         </span>
@@ -53,7 +53,7 @@ export const BurndownChart = ({ burndownData, isLoading = false }) => {
             Biểu đồ burndown
           </h3>
           <p className="text-xs text-text-secondary">
-            Lý tưởng và thực tế — {totalTasks} công việc
+            {totalTasks} công việc
           </p>
         </div>
         <div className="flex items-center gap-4">

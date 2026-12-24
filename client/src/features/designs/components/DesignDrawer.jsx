@@ -43,7 +43,7 @@ async function copyPortalLink(design) {
     await navigator.clipboard.writeText(`Anh/chị xem và duyệt bản vẽ "${design.title}" tại: ${url}`);
     toast.success('Đã sao chép link, dán vào Zalo gửi khách');
   } catch {
-    toast.error('Trình duyệt không cho sao chép. Link: ' + url);
+    toast.error('Không sao chép được, link: ' + url);
   }
 }
 
@@ -172,7 +172,7 @@ export default function DesignDrawer({ designId, onClose }) {
         reasonLabel={dialog === 'changes' ? 'Khách muốn sửa gì, trả lời bằng cách nào' : 'Khách đồng ý bằng cách nào'}
         reasonPlaceholder="Ví dụ: Anh Tuấn nhắn Zalo 9h ngày 15/12…"
         title={dialog === 'changes' ? 'Ghi nhận khách yêu cầu sửa?' : `Ghi nhận khách duyệt v${latest?.versionNo ?? ''}?`}
-        description="Lịch sử sẽ ghi rõ bạn ghi nhận thay khách. Phiên bản đã duyệt thì khoá, muốn sửa phải tải phiên bản mới."
+        description="Lịch sử sẽ ghi rõ bạn thao tác thay khách"
         confirmLabel={dialog === 'changes' ? 'Ghi nhận yêu cầu sửa' : 'Ghi nhận khách duyệt'}
       >
         <EvidenceInput onChange={setEvidence} />

@@ -51,7 +51,7 @@ function AcceptanceDrawer({ projectId, id, canManage, onClose }) {
           <Button variant="secondary" onClick={() => query.refetch()}>Thử tải lại phiếu</Button>
         ) : <AcceptanceDetails record={record} />}
       </Drawer>
-      {sending && <ConfirmDialog open title="Gửi phiếu cho khách?" description="Khách sẽ thấy phạm vi nghiệm thu trên cổng."
+      {sending && <ConfirmDialog open title="Gửi phiếu cho khách?" description="Khách sẽ xem và xác nhận trên cổng khách hàng"
         confirmLabel="Gửi khách nghiệm thu" loading={submit.isPending} onClose={() => setSending(false)}
         onConfirm={() => submit.mutate(undefined, { onSuccess: () => setSending(false) })} />}
     </>
@@ -89,7 +89,7 @@ function AcceptanceForm({ projectId, record, onClose, onSaved }) {
             <Button variant="secondary" onClick={() => tasks.refetch()}>Thử tải lại công việc</Button>
           ) : (
             <>
-              {tasks.data.data.tasks.length === 0 && <p className="text-sm text-text-secondary">Chưa có công việc đã hoàn thành.</p>}
+              {tasks.data.data.tasks.length === 0 && <p className="text-sm text-text-secondary">Chưa có công việc hoàn thành</p>}
               {tasks.data.data.tasks.map((task) => {
                 const checked = selected.some(({ id }) => id === task.id);
                 return (

@@ -64,7 +64,7 @@ export default function ContractPanel({ projectId }) {
       <EmptyState
         icon={FileText}
         title="Không tải được hợp đồng"
-        description="Kiểm tra kết nối rồi thử lại."
+        description="Kiểm tra kết nối mạng"
         action={<Button variant="secondary" onClick={() => query.refetch()}>Thử lại</Button>}
       />
     );
@@ -79,9 +79,7 @@ export default function ContractPanel({ projectId }) {
           icon={FileText}
           title="Dự án chưa có hợp đồng"
           description={
-            permissions.canManage
-              ? 'Lập hợp đồng nháp rồi nhập dự toán. Khi ký, giá trị hợp đồng được chốt theo tổng dự toán.'
-              : 'Trưởng hoặc Phó dự án sẽ lập hợp đồng và dự toán.'
+            permissions.canManage ? undefined : 'Trưởng hoặc Phó dự án sẽ lập hợp đồng'
           }
           action={permissions.canManage && <Button icon={Plus} onClick={() => setContractFormOpen(true)}>Lập hợp đồng</Button>}
         />
@@ -150,7 +148,7 @@ function ContractDetail({ projectId, contract }) {
             </div>
             <p className="mt-1 text-sm text-text-secondary">
               {isDraft
-                ? 'Đang nháp: dự toán còn sửa được. Khi ký, giá trị hợp đồng được chốt theo tổng dự toán.'
+                ? 'Dự toán sửa được đến khi ký'
                 : `Ký ngày ${formatDateVN(contract.signedDate)}${contract.signer ? ` · ${contract.signer.fullName} ghi nhận` : ''}`}
             </p>
           </div>
@@ -196,7 +194,7 @@ function ContractDetail({ projectId, contract }) {
             {!isDraft && (
               <p className="mt-1 flex items-start gap-1 text-sm text-text-secondary">
                 <Lock size={14} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0" />
-                Dự toán lúc ký đã khoá. Thay đổi khối lượng hay đơn giá thì lập phiếu phát sinh.
+                Đã khoá sau khi ký, thay đổi bằng phiếu phát sinh
               </p>
             )}
           </div>
@@ -211,7 +209,6 @@ function ContractDetail({ projectId, contract }) {
           <EmptyState
             icon={FileText}
             title="Chưa có hạng mục nào"
-            description="Nhập từng hạng mục với đơn vị tính, khối lượng và đơn giá. Thành tiền tự tính."
             action={canEditItems && <Button icon={Plus} onClick={() => itemDrawer.open(NEW_ITEM)}>Thêm hạng mục</Button>}
           />
         ) : (
@@ -272,7 +269,7 @@ function ContractDetail({ projectId, contract }) {
         onConfirm={() => sign.mutate({ id: contract.id, signedDate }, { onSuccess: () => setSignOpen(false) })}
         loading={sign.isPending}
         title={`Ký hợp đồng ${contract.code}?`}
-        description={`Giá trị hợp đồng được chốt ở ${formatMoney(contract.estimateTotal)} theo ${contract.items.length} hạng mục. Sau khi ký, dự toán gốc bị khoá; mọi thay đổi phải lập phiếu phát sinh và được khách duyệt.`}
+        description={`Chốt ${contract.items.length} hạng mục, sau khi ký chỉ thay đổi được bằng phiếu phát sinh`}
         confirmLabel={`Ký hợp đồng ${formatMoney(contract.estimateTotal)}`}
       >
         <DateInput label="Ngày ký" required value={signedDate} onChange={setSignedDate} max={todayIso()} />
@@ -292,7 +289,6 @@ function ContractDetail({ projectId, contract }) {
         loading={deleteItem.isPending}
         tone="danger"
         title={`Xoá hạng mục "${deletingItem?.name ?? ''}"?`}
-        description="Hạng mục bị gỡ khỏi dự toán nháp, tổng dự toán tính lại ngay."
         confirmLabel="Xoá hạng mục"
       />
 
@@ -303,7 +299,7 @@ function ContractDetail({ projectId, contract }) {
         loading={deleteContract.isPending}
         tone="danger"
         title={`Xoá hợp đồng nháp ${contract.code}?`}
-        description={`Hợp đồng và ${contract.items.length} hạng mục dự toán bị xoá. Chỉ hợp đồng chưa ký mới xoá được.`}
+        description={`${contract.items.length} hạng mục dự toán cũng bị xoá`}
         confirmLabel="Xoá hợp đồng nháp"
       />
     </div>

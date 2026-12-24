@@ -14,10 +14,10 @@ import { fetchActivityLogs, fetchDashboardMetrics } from '../api/dashboardApi';
 import { buildActivitySentence } from '../utils/activityHelper';
 
 const ROLE_DESCRIPTIONS = {
-  ADMIN: 'Tình hình dự án và công việc toàn hệ thống.',
-  BOD: 'Tình hình dự án và công việc toàn công ty.',
-  MANAGER: 'Tiến độ các dự án và đội nhóm bạn quản lý.',
-  STAFF: 'Các dự án và công việc bạn đang tham gia.',
+  ADMIN: 'Tình hình dự án và công việc toàn hệ thống',
+  BOD: 'Tình hình dự án và công việc toàn công ty',
+  MANAGER: 'Tiến độ các dự án và đội nhóm bạn quản lý',
+  STAFF: 'Các dự án và công việc bạn đang tham gia',
 };
 
 // Một dòng số liệu gọn đặt ngay trên bảng dự án (DESIGN.md mục 10: không dùng lưới thẻ KPI).
@@ -116,10 +116,10 @@ export default function Dashboard() {
               columns={columns}
               data={projects}
               loading={metricsQuery.isLoading}
-              error={metricsQuery.isError ? 'Không tải được danh sách dự án.' : null}
+              error={metricsQuery.isError ? 'Không tải được danh sách dự án' : null}
               onRetry={metricsQuery.refetch}
               onRowClick={(p) => navigate(`/projects/${p.id}`)}
-              empty={{ icon: FolderOpen, title: 'Chưa có dự án nào đang chạy', description: 'Dự án chuyển sang "Đang tiến hành" sẽ hiện ở đây.' }}
+              empty={{ icon: FolderOpen, title: 'Chưa có dự án nào đang chạy' }}
               mobileItem={(p) => (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-3">
@@ -143,7 +143,7 @@ export default function Dashboard() {
                 <SkeletonText lines={2} />
               </div>
             ) : activities.length === 0 ? (
-              <EmptyState icon={Activity} title="Chưa có hoạt động" description="Thao tác trên dự án và công việc sẽ hiện ở đây." />
+              <EmptyState icon={Activity} title="Chưa có hoạt động" />
             ) : (
               <ul className="divide-y divide-border">
                 {activities.map((a) => (

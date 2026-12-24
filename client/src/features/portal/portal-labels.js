@@ -25,3 +25,16 @@ export const PORTAL_DESIGN_STATUS = {
   CHANGES_REQUESTED: { label: 'Đã yêu cầu sửa', kind: 'returned' },
   SUPERSEDED: { label: 'Đã có bản mới', kind: 'superseded' },
 };
+
+export const PORTAL_ACCEPTANCE_STATUS = {
+  PENDING_CUSTOMER: { label: 'Chờ bạn xác nhận', kind: 'waiting' },
+  CHANGES_REQUESTED: { label: 'Đã yêu cầu xử lý lại', kind: 'returned' },
+  CONFIRMED: { label: 'Đã nghiệm thu', kind: 'done' },
+};
+
+export const PORTAL_PAYMENT_STATUS = {
+  NOT_DUE: { label: 'Chưa đến hạn', kind: 'todo' },
+  DUE: { label: 'Đến hạn', kind: 'due' },
+  PARTIAL: { label: 'Đã trả một phần', kind: 'partial' },
+  PAID: { label: 'Đã thanh toán', kind: 'done' },
+};

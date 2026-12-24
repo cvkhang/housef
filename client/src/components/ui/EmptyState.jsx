@@ -1,4 +1,4 @@
-// DESIGN.md mục 6.8: icon 24 px, không đặt trong vòng tròn màu; một tiêu đề, một câu giải thích, một nút.
+// DESIGN.md mục 6.8: icon 24 px, không đặt trong vòng tròn màu; một tiêu đề, một nút, mô tả chỉ khi cần.
 export default function EmptyState({ icon: Icon, title, description, action, className = '' }) {
   return (
     <div className={`flex flex-col items-center justify-center gap-2 px-6 py-12 text-center ${className}`}>

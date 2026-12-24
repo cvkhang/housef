@@ -27,7 +27,7 @@ export default function PortalProgress() {
 
   if (isLoading) return <SkeletonText lines={6} />;
   if (isError || !project) {
-    return <EmptyState icon={FolderOpen} title="Không mở được dự án" description="Dự án không tồn tại hoặc không thuộc tài khoản của bạn." />;
+    return <EmptyState icon={FolderOpen} title="Không mở được dự án" description="Dự án không tồn tại hoặc không thuộc tài khoản của bạn" />;
   }
 
   const status = PORTAL_PROJECT_STATUS[project.status] ?? PORTAL_PROJECT_STATUS.PLANNING;
@@ -58,20 +58,19 @@ export default function PortalProgress() {
             ]
               .filter(Boolean)
               .join(', ')}
-            .
           </span>
           <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
         </Link>
       )}
 
-      {payments?.summary && <PaymentSummary summary={payments.summary} />}
+      {payments?.summary && <PaymentSummary summary={payments.summary} portal />}
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="md:col-span-2">
           <h2 className="text-lg font-semibold text-text">Tiến độ</h2>
           <ProgressBar value={percent} label="Tiến độ công trình" className="mt-3" />
           <p className="mt-2 text-text-secondary tabular-nums">
-            {total > 0 ? `Đã xong ${done}/${total} hạng mục công việc.` : 'Chưa có hạng mục công việc nào.'}
+            {total > 0 ? `Đã xong ${done}/${total} hạng mục` : 'Chưa có hạng mục nào'}
           </p>
           {(project.startDate || project.endDate) && (
             <dl className="mt-4 grid grid-cols-2 gap-4">
@@ -107,7 +106,7 @@ export default function PortalProgress() {
               )}
             </div>
           ) : (
-            <p className="mt-3 text-text-secondary">HouseF sẽ cập nhật người phụ trách sớm.</p>
+            <p className="mt-3 text-text-secondary">Chưa phân công</p>
           )}
         </Card>
       </div>
@@ -140,7 +139,6 @@ function LatestPhotos({ projectId }) {
           <EmptyState
             icon={Camera}
             title="Chưa có ảnh"
-            description="Ảnh hiện ở đây khi một hạng mục làm xong và được HouseF kiểm tra đạt."
           />
         </Card>
       ) : (
@@ -163,7 +161,7 @@ function TaskList({ projectId }) {
         {isLoading ? (
           <SkeletonText lines={4} className="p-4" />
         ) : tasks.length === 0 ? (
-          <p className="p-4 text-text-secondary">Chưa có hạng mục công việc nào.</p>
+          <p className="p-4 text-text-secondary">Chưa có hạng mục nào</p>
         ) : (
           <ul className="divide-y divide-border">
             {tasks.map((task) => {

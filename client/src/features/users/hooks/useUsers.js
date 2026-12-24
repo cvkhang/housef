@@ -16,7 +16,7 @@ export const useCreateUser = () => {
     mutationFn: createUser,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
-      toast.success('Đã tạo tài khoản người dùng thành công!');
+      toast.success('Đã tạo tài khoản');
     },
     onError: (err) => {
       toast.error(err.response?.data?.error?.message || 'Tạo người dùng thất bại');
@@ -30,7 +30,7 @@ export const useUpdateUser = () => {
     mutationFn: ({ id, data }) => updateUser(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
-      toast.success('Đã cập nhật thông tin thành công!');
+      toast.success('Đã lưu thay đổi');
     },
     onError: (err) => {
       toast.error(err.response?.data?.error?.message || 'Cập nhật thất bại');
@@ -44,7 +44,7 @@ export const useDeleteUser = () => {
     mutationFn: deleteUser,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
-      toast.success('Đã xóa tài khoản.');
+      toast.success('Đã xóa tài khoản');
     },
     onError: (err) => {
       toast.error(err.response?.data?.error?.message || 'Xóa thất bại');

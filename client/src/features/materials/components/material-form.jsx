@@ -38,7 +38,7 @@ export default function MaterialForm({ projectId, onClose, onSaved }) {
     setPhotoError(null);
     if (file && (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024)) {
       event.target.value = '';
-      setPhotoError('Chọn ảnh JPG, PNG hoặc WEBP tối đa 10 MB.');
+      setPhotoError('Chọn ảnh JPG, PNG hoặc WEBP tối đa 10 MB');
       setPhoto(null);
       setPreview(null);
       return;
@@ -74,7 +74,7 @@ export default function MaterialForm({ projectId, onClose, onSaved }) {
         </div>
         <DateInput label="Ngày cần" required value={fields.neededOn} onChange={(value) => change('neededOn', value)} />
         <Textarea label="Ghi chú" maxLength={2000} value={fields.note} onChange={(event) => change('note', event.target.value)} />
-        <Field label="Ảnh vật tư" hint="JPG, PNG hoặc WEBP, tối đa 10 MB." error={photoError}>
+        <Field label="Ảnh vật tư" hint="JPG, PNG hoặc WEBP, tối đa 10 MB" error={photoError}>
           {({ id, describedBy, invalid }) => (
             <input id={id} aria-describedby={describedBy} aria-invalid={invalid || undefined} type="file"
               accept="image/jpeg,image/png,image/webp" onChange={choosePhoto}

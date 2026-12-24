@@ -109,7 +109,6 @@ export default function UsersList() {
     <div>
       <PageHeader
         title="Người dùng"
-        description="Tài khoản đăng nhập của nhân viên và vai trò trong hệ thống."
         actions={<Button icon={UserPlus} onClick={openCreate}>Tạo tài khoản</Button>}
       />
 
@@ -152,7 +151,7 @@ export default function UsersList() {
         columns={columns}
         data={users}
         loading={query.isLoading}
-        error={query.isError ? 'Không tải được danh sách người dùng. Kiểm tra kết nối rồi thử lại.' : null}
+        error={query.isError ? 'Không tải được danh sách người dùng' : null}
         onRetry={query.refetch}
         sort={sort}
         onSortChange={(next) => setSortParam(next.direction === 'desc' ? `-${next.key}` : next.key)}
@@ -179,11 +178,10 @@ export default function UsersList() {
         )}
         empty={
           filtered
-            ? { icon: Users, title: 'Không có người dùng khớp bộ lọc', description: 'Thử bỏ bớt điều kiện lọc hoặc đổi từ khoá tìm kiếm.' }
+            ? { icon: Users, title: 'Không có người dùng khớp bộ lọc' }
             : {
                 icon: Users,
                 title: 'Chưa có tài khoản nào',
-                description: 'Tạo tài khoản để nhân viên đăng nhập và được phân công vào dự án.',
                 action: <Button icon={UserPlus} onClick={openCreate}>Tạo tài khoản</Button>,
               }
         }
@@ -222,7 +220,7 @@ export default function UsersList() {
         loading={deleteUser.isPending}
         tone="danger"
         title={`Xóa tài khoản "${deleting?.fullName ?? ''}"?`}
-        description="Người này sẽ không đăng nhập được nữa và bị gỡ khỏi danh sách. Muốn tạm ngừng thì khóa tài khoản thay vì xóa."
+        description="Người này sẽ không đăng nhập được nữa, nếu chỉ tạm ngừng hãy khóa tài khoản"
         confirmLabel="Xóa tài khoản"
       />
     </div>

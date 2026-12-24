@@ -40,10 +40,7 @@ export default function ChangeOrderSection({ contract }) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-base font-semibold text-text">Phát sinh</h2>
-          <p className="mt-1 text-sm text-text-secondary">Phiếu được khách duyệt thì cộng vào giá trị hợp đồng và thêm dòng vào dự toán.</p>
-        </div>
+        <h2 className="text-base font-semibold text-text">Phát sinh</h2>
         {permissions.canManage && (
           <Button variant="secondary" icon={FilePlus2} onClick={() => setFormOpen(true)}>
             Lập phiếu phát sinh
@@ -57,7 +54,6 @@ export default function ChangeOrderSection({ contract }) {
         <EmptyState
           icon={FileText}
           title="Chưa có phiếu phát sinh"
-          description="Khi khách muốn thêm, bớt hay đổi hạng mục, lập phiếu phát sinh rồi gửi khách duyệt."
         />
       ) : (
         <>

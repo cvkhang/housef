@@ -62,7 +62,7 @@ const DateInput = forwardRef(function DateInput(
       setLastValue(iso);
       onChange?.(iso);
     } else if (nextText.length === 10) {
-      setFormatError('Ngày không hợp lệ. Nhập theo dạng dd/mm/yyyy, ví dụ 24/12/2026.');
+      setFormatError('Nhập ngày theo dạng dd/mm/yyyy');
     }
   };
 

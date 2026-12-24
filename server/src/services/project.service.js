@@ -328,7 +328,7 @@ export const removeMember = async (projectId, userId, user) => {
       where: { projectId, roleInProject: 'LEAD' }
     })
     if (leadCount <= 1) {
-      throw new AppError(400, 'Không thể xóa Trưởng dự án duy nhất. Hãy chỉ định người khác làm Trưởng trước.', 'CANNOT_REMOVE_LAST_LEAD')
+      throw new AppError(400, 'Hãy chỉ định Trưởng dự án khác trước khi gỡ người này', 'CANNOT_REMOVE_LAST_LEAD')
     }
   }
 
@@ -371,7 +371,7 @@ export const updateMemberRole = async (projectId, userId, newRole, user) => {
       where: { projectId, roleInProject: 'LEAD' }
     })
     if (leadCount <= 1) {
-      throw new AppError(400, 'Phải có ít nhất 1 Trưởng dự án. Hãy chỉ định người khác làm Trưởng trước.', 'MUST_HAVE_LEAD')
+      throw new AppError(400, 'Hãy chỉ định Trưởng dự án khác trước khi đổi vai trò', 'MUST_HAVE_LEAD')
     }
   }
 

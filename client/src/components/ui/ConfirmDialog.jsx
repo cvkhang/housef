@@ -78,7 +78,7 @@ function DialogBody({
   const submit = (event) => {
     event.preventDefault();
     if (requireReason && !reason.trim()) {
-      setReasonError('Nhập lý do để bên kia biết cần sửa gì.');
+      setReasonError('Nhập lý do');
       return;
     }
     onConfirm?.(requireReason ? reason.trim() : undefined);

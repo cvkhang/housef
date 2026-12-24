@@ -30,7 +30,7 @@ export default function WarrantyHandover({ projectId, onClose }) {
           <Button variant="secondary" onClick={() => query.refetch()}>Thử tải lại phiếu nghiệm thu</Button>
         ) : query.data.total === 0 ? (
           <EmptyState title="Chưa có phiếu nghiệm thu đã xác nhận"
-            description="Khách cần xác nhận phiếu bàn giao trước khi mở bảo hành." />
+            description="Khách cần xác nhận phiếu bàn giao trước" />
         ) : (
           <div className="space-y-3">
             <Select label="Phiếu nghiệm thu bàn giao" required placeholder="Chọn phiếu đã xác nhận"
@@ -42,7 +42,7 @@ export default function WarrantyHandover({ projectId, onClose }) {
       </Drawer>
       {confirming && (
         <ConfirmDialog open title="Mở bảo hành cho dự án?"
-          description={'Khách sẽ gửi được yêu cầu bảo hành theo mốc ' + selected.label + '.'}
+          description={'Mốc bàn giao: ' + selected.label}
           confirmLabel="Mở bảo hành" loading={open.isPending} onClose={() => setConfirming(false)}
           onConfirm={() => open.mutate(undefined, { onSuccess: onClose, onError: (error) => {
             if (error.response?.status === 409) onClose();
