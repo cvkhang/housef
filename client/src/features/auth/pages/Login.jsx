@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import Button from '../../../components/ui/Button';
 import Input from '../../../components/ui/Input';
+import Select from '../../../components/ui/Select';
 import useAuthStore from '../../../stores/useAuthStore';
 import { DEMO_ACCOUNTS } from '../demo-accounts';
 import { homePath } from '../home-path';
@@ -22,7 +23,10 @@ export default function Login() {
     if (success) navigate(homePath(useAuthStore.getState().user));
   };
 
-  const fillDemoAccount = (account) => {
+  const demoAccount = DEMO_ACCOUNTS.find((account) => account.email === email);
+
+  const handleDemoAccountChange = (e) => {
+    const account = DEMO_ACCOUNTS.find((item) => item.email === e.target.value);
     setEmail(account.email);
     setPassword(account.password);
     clearError();
@@ -42,6 +46,16 @@ export default function Login() {
               {error}
             </p>
           )}
+
+          <Select
+            label="Tài khoản dùng thử"
+            placeholder="Chọn vai trò…"
+            hint={demoAccount ? `Mật khẩu: ${demoAccount.password}` : 'Chọn để điền sẵn email và mật khẩu.'}
+            options={DEMO_ACCOUNTS.map(({ role, email: value }) => ({ value, label: role }))}
+            value={demoAccount?.email ?? ''}
+            onChange={handleDemoAccountChange}
+            className="mt-6 border-b border-border pb-6"
+          />
 
           <div className="mt-6 flex flex-col gap-4">
             <Input
@@ -67,31 +81,6 @@ export default function Login() {
             Đăng nhập
           </Button>
         </form>
-
-        <section aria-labelledby="demo-accounts-title" className="mt-6 rounded-md border border-border bg-surface">
-          <div className="px-6 py-4">
-            <h2 id="demo-accounts-title" className="text-sm font-semibold text-text">Tài khoản dùng thử</h2>
-            <p className="mt-1 text-sm text-text-secondary">Chọn một vai trò để điền sẵn, rồi bấm Đăng nhập.</p>
-          </div>
-          <ul className="divide-y divide-border border-t border-border">
-            {DEMO_ACCOUNTS.map((account) => (
-              <li key={account.email} className="flex items-center justify-between gap-3 px-6 py-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-text">{account.role}</p>
-                  <p className="text-xs break-all text-text-secondary">{account.email}</p>
-                  <p className="text-xs break-all text-text-secondary">{account.password}</p>
-                </div>
-                <Button
-                  variant="secondary"
-                  aria-label={`Điền tài khoản ${account.role}`}
-                  onClick={() => fillDemoAccount(account)}
-                >
-                  Điền
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
     </div>
   );

@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 24/12/2026 · Thu gọn tài khoản dùng thử thành ô chọn
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Thay danh sách tài khoản dưới form đăng nhập bằng ô chọn "Tài khoản dùng thử" trong khung. Chọn vai trò thì email và mật khẩu được điền sẵn, mật khẩu hiện ở dòng gợi ý dưới ô chọn.
+- **Vì sao:** Sinh viên nhận xét danh sách làm trang đăng nhập bị vướng.
+- **File chính:** `client/src/features/auth/pages/Login.jsx`.
+- **Nên hiểu:** Vai trò đang chọn được tính từ email khi render, không lưu state riêng, nên sửa email bằng tay thì ô chọn tự về trống.
+- **Kiểm tra:** `yarn lint` và `yarn build` ở client đạt. Mở bằng trình duyệt ở 1280 px và 375 px, giao diện sáng và tối: cả 5 vai trò điền và gửi đúng email, mật khẩu (API giả lập).
+
 ## 24/12/2026 · Tài khoản dùng thử trên trang đăng nhập
 
 - **Agent thực hiện:** Claude Code.
