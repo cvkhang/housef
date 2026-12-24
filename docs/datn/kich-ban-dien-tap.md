@@ -5,8 +5,8 @@ Chạy ngày 16/12/2026 trên bản web Vercel, API Render và Supabase demo. M�
 ## Bản chạy và dữ liệu
 
 - Kịch bản Căn hộ B2 đã chạy xong trong lần diễn tập đầu. Bản dữ liệu đang dùng cho buổi demo có ID mới ở mục bên dưới.
-- [CI #61](https://github.com/cvkhang/housef-gr2/actions/runs/49581106924) xanh trên `1313ba8`. Job `client` cài từ lockfile, lint và build. Job `server-test` cài từ lockfile, lint và test trên PostgreSQL 17.
-- Khi đối chiếu dashboard, domain `housef.vercel.app` trỏ tới deployment **Production · Current** của `0e628b0`. Commit này chỉ cập nhật tài liệu sau lần chạy thử. Trình duyệt tải bản public, đăng nhập và gọi đúng API Render trên desktop và ở kích thước iPhone 13, gồm mở trực tiếp và tải lại đường dẫn sâu. [Deployment Vercel](https://vercel.com/cvkhangs-projects/housef/61b5HXEMbxrSGWzJvtKnY38K5R8t) · [CI của commit bàn giao](https://github.com/cvkhang/housef-gr2/actions/runs/49787708684)
+- [CI #61](https://github.com/cvkhang/housef/actions/runs/49581106924) xanh trên `1313ba8`. Job `client` cài từ lockfile, lint và build. Job `server-test` cài từ lockfile, lint và test trên PostgreSQL 17.
+- Khi đối chiếu dashboard, domain `housef.vercel.app` trỏ tới deployment **Production · Current** của `0e628b0`. Commit này chỉ cập nhật tài liệu sau lần chạy thử. Trình duyệt tải bản public, đăng nhập và gọi đúng API Render trên desktop và ở kích thước iPhone 13, gồm mở trực tiếp và tải lại đường dẫn sâu. [Deployment Vercel](https://vercel.com/cvkhangs-projects/housef/61b5HXEMbxrSGWzJvtKnY38K5R8t) · [CI của commit bàn giao](https://github.com/cvkhang/housef/actions/runs/49787708684)
 - Render hiển thị `1313ba8` là commit triển khai thành công gần nhất. API health trả HTTP 200 và Phó dự án mang vai trò hệ thống `STAFF` duyệt được bảo hành trên bản chạy. [Deployment Render](https://dashboard.render.com/web/srv-d7ghvi0sfn5c738ouepg/deploys/dep-dcgm3abtqb8s73b39njg) · [API health](https://housef.onrender.com/api/v1/health)
 - Supabase demo có migration đến `015_warranty.sql`. Đã sao lưu 23 bảng trước khi tạo dữ liệu diễn tập. Kiểm tra tải ảnh qua URL ký và hai PDF sinh trên Render.
 

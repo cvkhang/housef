@@ -16,7 +16,7 @@ Mục lục và quy ước của thư mục `docs/` ở `docs/README.md`; thêm,
 
 ## 2. Bối cảnh
 
-HouseF là hệ thống web quản lý dự án thiết kế - thi công nội thất, làm từ học phần GR2, nay mở rộng thành đồ án tốt nghiệp (ĐATN) HUST 2026.1. Bản GR2 (tag `gr2-final`) mới quản lý công việc nội bộ: dự án, nhiệm vụ, minh chứng, duyệt và chấm điểm, KPI. ĐATN mở rộng thành quản lý trọn vòng đời dự án, có khách hàng tham gia.
+HouseF là hệ thống web quản lý dự án thiết kế - thi công nội thất, làm từ học phần GR2, nay mở rộng thành đồ án tốt nghiệp (ĐATN) HUST 2026.1. Bản GR2 (commit `8e421c4` ngày 12/06/2026) mới quản lý công việc nội bộ: dự án, nhiệm vụ, minh chứng, duyệt và chấm điểm, KPI. ĐATN mở rộng thành quản lý trọn vòng đời dự án, có khách hàng tham gia.
 
 Phạm vi ĐATN, làm theo đúng thứ tự:
 

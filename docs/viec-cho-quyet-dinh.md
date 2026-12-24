@@ -60,7 +60,7 @@ Mới nhất ở trên.
 | 15/12/2026 | QĐ-22 · Mỗi khách có mấy tài khoản | Một tài khoản cho mỗi khách hàng; khách có nhiều dự án thì chọn dự án trong cổng. Sinh viên chốt | Chat với Claude trên claude.ai, 15/12/2026; `docs/datn/quyet-dinh.md` mục 15/12 |
 | 14/12/2026 | Ai ghi nhận khách duyệt phát sinh khi chưa có cổng khách hàng | Trưởng và Phó dự án ghi nhận thay khách, bắt buộc ghi khách trả lời bằng cách nào, ảnh bằng chứng tuỳ chọn | Thread phân hệ 1; `docs/datn/quyet-dinh.md` mục 14/12 |
 | 13/12/2026 | Tài khoản bị khoá vẫn dùng token cũ đến khi hết hạn (1 ngày) | Giữ nguyên | Thread "Dọn tech debt và đặt chuẩn code" |
-| 13/12/2026 | Bộ lọc dự án theo chi nhánh cho MANAGER/BOD không chạy | Sửa (commit `40ea89e`) | Thread "Dọn tech debt và đặt chuẩn code" |
+| 13/12/2026 | Bộ lọc dự án theo chi nhánh cho MANAGER/BOD không chạy | Sửa (commit `6e50eb3`) | Thread "Dọn tech debt và đặt chuẩn code" |
 | 13/12/2026 | Đưa DESIGN.md lên repo | Đồng ý | Thread "Làm lại nền frontend" |
 | 11/12/2026 | Token trùng tên, font trang cũ, sửa `Reports.jsx` và `router.jsx` | Làm theo đề xuất cả 3 điểm | Thread "Làm lại token và component UI" |
 | 11/12/2026 | Quy trình push | Xong mỗi bước (lint/test đạt) thì push thẳng `master`, không force push | AGENTS.md mục 10 |

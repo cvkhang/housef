@@ -2,7 +2,7 @@
 
 Lập ngày 01/12/2026. Bản gốc trên claude.ai, chép vào repo ngày 11/12/2026.
 
-> **Cập nhật 11/12/2026:** đã tạo repo `DATN/housef` từ `cvkhang/housef-gr2`, gắn tag `gr2-final` cho bản nộp GR2, thêm `.env` vào `.gitignore` (commit `2cc8735`). Chưa có code cho phân hệ nào. Hôm nay đang ở giữa tuần 2 của kế hoạch. Chưa xác nhận: đã mail thầy chưa, Render/Supabase đã khôi phục chưa (hỏi sinh viên).
+> **Cập nhật 11/12/2026:** đã tạo repo `DATN/housef` từ `cvkhang/housef-gr2`, gắn tag `gr2-final` cho bản nộp GR2, thêm `.env` vào `.gitignore` (commit `78b496a`). Chưa có code cho phân hệ nào. Hôm nay đang ở giữa tuần 2 của kế hoạch. Chưa xác nhận: đã mail thầy chưa, Render/Supabase đã khôi phục chưa (hỏi sinh viên).
 
 ## Tóm tắt
 
@@ -69,7 +69,7 @@ Code GR2 không có lỗi nào chặn việc làm tiếp. Dưới đây là nh�
 | File component quá dài | `TaskDetail.jsx` 754 dòng, `Reports.jsx` 534 dòng | Tách nhỏ khi redesign các trang này | Tính vào redesign |
 | Giao diện điện thoại yếu | Cả client chỉ có \~39 dòng dùng class responsive (`sm:`/`md:`), sidebar cố định | Làm lại theo hướng ưu tiên điện thoại cho thợ và khách hàng | Tính vào redesign |
 | `.gitignore` chưa chặn `.env` | Chỉ có `.env.local`; may là trong lịch sử git chưa commit `.env` nào | Thêm dòng `.env` trước khi push repo mới | 1 phút |
-| Link trong báo cáo GR2 lệch với repo thật | Báo cáo ghi sai link, repo thật là `cvkhang/housef-gr2` | Dùng đúng link trong quyển ĐATN | — |
+| Link trong báo cáo GR2 lệch với repo thật | Báo cáo ghi sai link, repo thật là `cvkhang/housef-gr2` | Dùng [repo HouseF hiện tại](https://github.com/cvkhang/housef) trong quyển ĐATN | — |
 
 ## Kế hoạch theo tuần đến bảo vệ
 

@@ -44,7 +44,7 @@ Tài liệu của học phần GR2 (tháng 4–6/2026), giữ lại để tham k
 | [gr2/kiem-thu-thu-cong.md](gr2/kiem-thu-thu-cong.md) | Kế hoạch kiểm thử thủ công toàn hệ thống GR2 | Dùng lại được cho phần GR2 |
 | `gr2/hinh/` | ERD, lược đồ quan hệ, schema Supabase, sơ đồ IFD (`ifd/so-do-ifd.drawio` là file gốc) | Theo GR2 |
 
-Các file GR2 đã bỏ vì hết dùng (kế hoạch, theo dõi tiến độ GR2, hướng dẫn UI cũ đã thay bằng `DESIGN.md`, bản HTML trùng với `thiet-ke-csdl.md`) vẫn xem được ở tag `gr2-final`: `git show gr2-final:docs/<tên file cũ>`.
+Các file GR2 đã bỏ vì hết dùng (kế hoạch, theo dõi tiến độ GR2, hướng dẫn UI cũ đã thay bằng `DESIGN.md`, bản HTML trùng với `thiet-ke-csdl.md`) vẫn xem được ở commit cuối GR2 ngày 12/06/2026 bằng `git show 8e421c4:docs/<tên file cũ>`.
 
 ## Quy ước
 

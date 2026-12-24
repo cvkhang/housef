@@ -5,7 +5,7 @@ Tóm tắt các cuộc trao đổi với Claude trên claude.ai (07/10 – 11/12
 ## Thông tin chung
 
 - Sinh viên, giảng viên hướng dẫn, email: xem `CLAUDE.local.md` (chỉ có trên máy sinh viên). Hệ Cử nhân, kỳ 2026.1.
-- Repo: https://github.com/cvkhang/housef-gr2.
+- Repo hiện tại ở https://github.com/cvkhang/housef (tên trước đây là `housef-gr2`).
 - Thầy dặn trong mail nhóm: tên đề tài phải cụ thể (ví dụ của thầy: "Xây dựng CSDL quản lý hồ sơ Đảng viên xã ABC tỉnh Hà Nam"); khi trả lời thầy thì Reply đúng mail đó, không gửi thư mới.
 
 ## Phạm vi đề tài đã thay đổi thế nào
