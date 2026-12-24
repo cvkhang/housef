@@ -6,6 +6,16 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 24/12/2026 · Tài khoản dùng thử trên trang đăng nhập
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Dưới form đăng nhập có danh sách tài khoản dùng thử theo vai trò (Ban giám đốc, Trưởng dự án, Phó dự án, Thợ thi công, Khách hàng), hiện email và mật khẩu. Nút "Điền" đưa cặp đó vào form. Không hiện tài khoản quản trị.
+- **Vì sao:** Sinh viên yêu cầu, để người xem đồ án tự đăng nhập theo từng vai trò trên bản public.
+- **File chính:** `client/src/features/auth/demo-accounts.js`, `client/src/features/auth/pages/Login.jsx`.
+- **Nên hiểu:** Mọi thứ trong mã client đều công khai, nên chỉ đặt ở đây tài khoản của dữ liệu mô phỏng. Quyền vẫn do server kiểm tra theo vai trò.
+- **Chưa làm:** Người vào bằng tài khoản dùng thử vẫn đổi được mật khẩu và sửa dữ liệu demo theo quyền của vai trò đó.
+- **Kiểm tra:** `yarn lint` và `yarn build` ở client đạt. Mở bằng trình duyệt ở 1280 px và 375 px, giao diện sáng và tối: nút "Điền" đưa đúng email, mật khẩu vào form và form gửi đúng cặp đó (API giả lập).
+
 ## 24/12/2026 · Màu hoàn thành dùng chung xanh rêu với thương hiệu
 
 - **Agent thực hiện:** Claude Code.
