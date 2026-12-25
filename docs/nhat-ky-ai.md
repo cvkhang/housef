@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 25/12/2026 · Sửa hai chỗ lệch dòng sau khi rút gọn câu chữ
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Trên cổng khách, đợt đã trả hết ghi "Đã trả đủ" thay cho "Đã thanh toán" để vừa một dòng trên điện thoại. Ở tab Hợp đồng, phần tiêu đề hợp đồng nháp chiếm hết chỗ trống để các nút dồn về bên phải trên một hàng (khung hẹp thì trạng thái "Nháp" vẫn xuống dưới số hợp đồng).
+- **Vì sao:** Phát hiện khi chụp lại ảnh giao diện cho quyển: nhãn dài hơn và câu mô tả ngắn hơn làm hai chỗ này xuống dòng.
+- **File chính:** `client/src/features/portal/portal-labels.js`, `client/src/features/contracts/components/ContractPanel.jsx`.
+- **Nên hiểu:** Trong flexbox, cột không có `flex-1` chỉ rộng bằng nội dung của nó, nên đổi câu chữ có thể làm lệch bố cục.
+- **Kiểm tra:** `yarn lint`, `yarn build` ở client đạt; mở lại hai màn ở khung 1080 px và 390 px.
+
 ## 24/12/2026 · Rút gọn câu chữ trên toàn bộ giao diện
 
 - **Agent thực hiện:** Claude Code.

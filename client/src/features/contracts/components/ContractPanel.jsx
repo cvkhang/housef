@@ -141,7 +141,7 @@ function ContractDetail({ projectId, contract }) {
     <div className="flex flex-col gap-6">
       <section className="rounded-md border border-border bg-surface p-4 md:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div className="min-w-0">
+          <div className="min-w-0 md:flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold text-text">Hợp đồng {contract.code}</h2>
               <StatusLabel kind={CONTRACT_STATUS_KINDS[contract.status]}>{CONTRACT_STATUS_LABELS[contract.status]}</StatusLabel>

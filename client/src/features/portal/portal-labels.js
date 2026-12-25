@@ -36,5 +36,5 @@ export const PORTAL_PAYMENT_STATUS = {
   NOT_DUE: { label: 'Chưa đến hạn', kind: 'todo' },
   DUE: { label: 'Đến hạn', kind: 'due' },
   PARTIAL: { label: 'Đã trả một phần', kind: 'partial' },
-  PAID: { label: 'Đã thanh toán', kind: 'done' },
+  PAID: { label: 'Đã trả đủ', kind: 'done' },
 };
