@@ -1,21 +1,19 @@
 import ChartTooltipContent from '@/components/ui/chart-tooltip-content'
 import { TASK_STATUS_LABELS } from '@/lib/constants'
+import { formatDateTimeVN, formatDateVN } from '@/lib/format'
 
-const formatDate = (date) => {
-  if (!date) return '—'
-  return new Date(date).toLocaleDateString('vi-VN')
-}
+const MAX_CHANGES = 6
 
-export default function GanttTooltip({ statusStyle, task, x, y }) {
-  if (!task) return null
+const statusLabel = (status) => TASK_STATUS_LABELS[status] || status
 
-  const statusColor = statusStyle[task.status]?.bg
+export default function GanttTooltip({ statusStyle, task, changes, x, y }) {
+  const hiddenCount = Math.max(0, changes.length - MAX_CHANGES)
   const payload = [
     {
-      color: statusColor,
+      color: statusStyle[task.status]?.bg,
       dataKey: 'status',
       name: 'Trạng thái',
-      value: TASK_STATUS_LABELS[task.status] || task.status,
+      value: statusLabel(task.status),
     },
     {
       dataKey: 'assignee',
@@ -25,16 +23,19 @@ export default function GanttTooltip({ statusStyle, task, x, y }) {
     {
       dataKey: 'dueDate',
       name: 'Hạn chót',
-      value: formatDate(task.dueDate),
+      value: task.dueDate ? formatDateVN(task.dueDate) : '—',
     },
   ]
+
+  const isLowerHalf = y > window.innerHeight / 2
 
   return (
     <div
       className="fixed z-[9999] pointer-events-none"
       style={{
-        top: y + 16,
-        left: x + 16 > window.innerWidth - 320 ? x - 320 : x + 16,
+        top: isLowerHalf ? undefined : y + 16,
+        bottom: isLowerHalf ? window.innerHeight - y + 16 : undefined,
+        left: Math.max(8, x + 16 > window.innerWidth - 320 ? x - 320 : x + 16),
       }}
     >
       <ChartTooltipContent
@@ -42,7 +43,22 @@ export default function GanttTooltip({ statusStyle, task, x, y }) {
         payload={payload}
         title={task.title}
         valueFormatter={(value) => value}
-      />
+      >
+        {changes.length > 0 && (
+          <div className="mt-2 border-t border-border pt-2 text-xs">
+            <p className="font-medium text-text-secondary">Đổi trạng thái ({changes.length} lần)</p>
+            {hiddenCount > 0 && <p className="mt-1 text-text-secondary">{hiddenCount} lần trước đó</p>}
+            <ol className="mt-1 flex flex-col gap-1">
+              {changes.slice(-MAX_CHANGES).map((change) => (
+                <li key={change.id}>
+                  <span className="text-text-secondary tabular-nums">{formatDateTimeVN(change.atMs)}</span>
+                  <span className="block text-text">{statusLabel(change.from)} → {statusLabel(change.to)}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </ChartTooltipContent>
     </div>
   )
 }

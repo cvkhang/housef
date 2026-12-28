@@ -7,6 +7,7 @@ const formatDefaultValue = (value) => {
 
 export default function ChartTooltipContent({
   active,
+  children,
   payload = [],
   label,
   labelFormatter,
@@ -45,6 +46,7 @@ export default function ChartTooltipContent({
           )
         })}
       </dl>
+      {children}
     </div>
   )
 }

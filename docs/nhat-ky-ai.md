@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 28/12/2026 · Gantt vẽ trạng thái đúng giờ, gộp các lần đổi sát nhau
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Mỗi đoạn trạng thái dài đúng bằng thời gian thật. Các lần đổi quá sát nhau trên màn hình gộp thành một mốc ghi số lần, rê chuột vào thì hiện từng lần kèm ngày giờ. Thanh của việc đã xong hoặc đã hủy dừng ở lúc kết thúc, có một vạch màu trạng thái ở cuối. Sọc quá hạn chỉ phủ phần trễ, không phủ đoạn hoàn thành.
+- **Vì sao:** Trước đây mỗi đoạn bị ép dài ít nhất 4 giờ và đẩy các đoạn sau lùi theo, nên vài lần đổi trong một buổi chiều bị vẽ tràn sang ngày hôm sau. Sinh viên chọn cách "giờ thật, gộp cụm".
+- **File chính:** `client/src/features/projects/components/gantt-timeline.js` (tính đoạn và gộp cụm), `GanttChart.jsx`, `gantt-tooltip.jsx` cùng thư mục, `client/src/components/ui/chart-tooltip-content.jsx`.
+- **Nên hiểu:** Vị trí trên thanh tính theo thời gian, còn việc gộp tính theo pixel: hai lần đổi cách nhau dưới 20 px thì vào một cụm, nên phóng to thì cụm tự tách. Ở mức phóng lớn nhất trên máy tính, hai lần đổi cách nhau khoảng một giờ trở lên mới tách. Nhật ký `STATUS_CHANGE` đã có sẵn giờ thật nên không phải sửa server.
+- **Kiểm tra:** `yarn lint`, `yarn build` ở client đạt; kiểm tra hàm tính đoạn bằng script chạy một lần với dữ liệu giống ảnh sinh viên gửi. Mở trang ở 1280 px (sáng, tối) và 390 px với API giả lập: không lỗi JavaScript, không tràn ngang. Không chạy test server vì không đổi server.
+
 ## 28/12/2026 · Phiếu nghiệm thu trên cổng khách có đủ thông tin để xác nhận
 
 - **Agent thực hiện:** Claude Code.

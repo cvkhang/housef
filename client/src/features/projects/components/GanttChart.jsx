@@ -3,6 +3,7 @@ import { TASK_STATUS_LABELS } from '@/lib/constants'
 import { CHART_THEME } from '@/components/ui/chart-coordinate'
 import Card from '@/components/ui/Card'
 import GanttTooltip from './gantt-tooltip'
+import { DAY_MS, buildTaskTimeline, getDeadlineMs, groupCloseChanges, isClosedStatus } from './gantt-timeline'
 import { ZoomIn, ZoomOut } from 'lucide-react'
 
 
@@ -19,17 +20,15 @@ const HATCH_PATTERN = `repeating-linear-gradient(45deg, ${CHART_THEME.error}, ${
 const OVERDUE_OVERLAY = `repeating-linear-gradient(45deg, rgba(238, 125, 119, 0.5), rgba(238, 125, 119, 0.5) 6px, transparent 6px, transparent 12px)`
 
 
-const parseDateLocal = (dateStr) => {
-  const [y, m, d] = dateStr.split('-').map(Number)
-  return new Date(y, m - 1, d)
-}
-
+// Kích thước tính bằng px, không theo giờ, nên mốc luôn nhìn thấy mà không làm sai độ dài các đoạn.
+const CLUSTER_PX = 20
+const CLOSED_CAP_PX = 6
 
 export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
   const scrollRef = useRef(null)
   const [scale, setScale] = useState(1)
   const [baseWidth, setBaseWidth] = useState(28)
-  const [tooltip, setTooltip] = useState({ visible: false, x: 0, y: 0, task: null })
+  const [tooltip, setTooltip] = useState({ visible: false, x: 0, y: 0, task: null, changes: [] })
   const [currentTime, setCurrentTime] = useState(new Date())
 
   useEffect(() => {
@@ -112,19 +111,8 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
     })
   }, [tasks])
 
-  const getBarPosition = (task) => {
-    const taskStart = task.createdAt ? new Date(task.createdAt) : new Date(startDate)
-    const colStart = Math.max(0, Math.floor((taskStart - startDate) / (1000 * 60 * 60 * 24)))
-    return { colStart }
-  }
-
-  const isOverdue = (t) => {
-    if (t.status === 'DONE' || t.status === 'CANCELLED') return false
-    if (!t.dueDate) return false
-    // Overdue = current time is past the end of the deadline day (local time)
-    const deadlineEnd = parseDateLocal(t.dueDate).getTime() + 86400000
-    return new Date().getTime() >= deadlineEnd
-  }
+  const isOverdue = (t) =>
+    !!t.dueDate && !isClosedStatus(t.status) && currentTime.getTime() >= getDeadlineMs(t.dueDate)
 
   const formatDay = (d) => d.getDate()
 
@@ -237,81 +225,17 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
 
             {/* Task bar rows */}
             {sortedTasks.map((task) => {
-              const { colStart } = getBarPosition(task)
               const overdue = isOverdue(task)
+              const { startMs, endMs, deadlineMs, segments, changes } = buildTaskTimeline(task, currentTime.getTime())
 
-              const dStart = new Date(task.createdAt || startDate.getTime())
-              dStart.setHours(0, 0, 0, 0)
-              const taskStartMs = dStart.getTime()
-              const taskEndMs = task.dueDate ? parseDateLocal(task.dueDate).getTime() + 86400000 : taskStartMs + 7 * 24 * 3600 * 1000
+              const toPx = (ms) => Math.min(gridW, Math.max(0, ((ms - startDate.getTime()) / DAY_MS) * colWidth))
+              const startPx = toPx(startMs)
+              const barPx = Math.max(12, toPx(endMs) - startPx)
+              const isClosed = isClosedStatus(task.status)
+              const clusterMaxLeft = barPx - CLUSTER_PX - (isClosed ? CLOSED_CAP_PX : 0)
 
-              const logs = (task.activityLogs || [])
-                .filter(log => log.action === 'STATUS_CHANGE')
-                .slice().sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-              const segments = []
-              let currentStatus = logs.length > 0 ? (logs[0].details?.from || 'TODO') : task.status
-              let currentStartMs = taskStartMs
-
-              const MIN_VISUAL_DURATION = 4 * 3600 * 1000 // 4 hours minimum
-
-              logs.forEach(log => {
-                let logTime = Math.max(new Date(log.createdAt).getTime(), taskStartMs)
-                if (logTime - currentStartMs < MIN_VISUAL_DURATION) {
-                  logTime = currentStartMs + MIN_VISUAL_DURATION
-                }
-                if (logTime > currentStartMs) {
-                  segments.push({ status: currentStatus, startMs: currentStartMs, endMs: logTime })
-                }
-                currentStatus = log.details?.to || task.status
-                currentStartMs = logTime
-              })
-
-              const isDone = task.status === 'DONE' || task.status === 'CANCELLED'
-              const completedMs = task.completedAt ? new Date(task.completedAt).getTime() : 0
-              let actualEndMs
-              if (isDone && completedMs > 0 && completedMs < taskEndMs) {
-                actualEndMs = taskEndMs
-              } else {
-                const todayNoonMs = overdue
-                  ? new Date(currentTime.getFullYear(), currentTime.getMonth(), currentTime.getDate(), 12).getTime()
-                  : 0
-                actualEndMs = Math.max(
-                  taskEndMs,
-                  overdue ? Math.max(currentTime.getTime(), todayNoonMs) : 0,
-                  completedMs,
-                  currentStartMs
-                )
-              }
-
-              if (actualEndMs - currentStartMs < MIN_VISUAL_DURATION) {
-                if (actualEndMs !== taskEndMs) {
-                  actualEndMs = currentStartMs + (task.status === 'DONE' ? MIN_VISUAL_DURATION * 2 : MIN_VISUAL_DURATION)
-                } else if (currentStartMs > actualEndMs) {
-                  actualEndMs = currentStartMs
-                }
-              }
-
-              if (currentStartMs < actualEndMs) {
-                segments.push({ status: currentStatus, startMs: currentStartMs, endMs: Math.max(currentStartMs, actualEndMs) })
-              }
-              if (segments.length === 0) segments.push({ status: task.status, startMs: taskStartMs, endMs: actualEndMs })
-
-              const hasOverduePortion = !!task.dueDate && actualEndMs > taskEndMs
-
-              const renderSegments = segments.map(seg => {
-                const s = Math.max(0, (seg.startMs - startDate.getTime()) / (1000 * 60 * 60 * 24))
-                const e = Math.min(totalDays, (seg.endMs - startDate.getTime()) / (1000 * 60 * 60 * 24))
-                return { status: seg.status, s, e }
-              })
-
-              const firstSeg = renderSegments[0] || { s: 0, e: 0 }
-              const lastSeg = renderSegments[renderSegments.length - 1] || firstSeg
-              
-              const startPx = firstSeg.s * colWidth
-              const endPx = lastSeg.e * colWidth
-              const totalBarPx = Math.max(12, endPx - startPx)
-              
-              const overdueStartPx = Math.max(0, (taskEndMs - startDate.getTime()) / 86400000 * colWidth) - startPx
+              const showTooltip = (e, shownChanges) =>
+                setTooltip({ visible: true, x: e.clientX, y: e.clientY, task, changes: shownChanges })
 
               return (
                 <div key={task.id} className="h-9 relative border-b border-border group">
@@ -338,45 +262,58 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
 
                   {/* Bar container with tooltip */}
                   <div
-                    className={`absolute top-1.5 h-6 z-20 transition-all cursor-default ${overdue ? 'animate-pulse' : ''}`}
-                    style={{ left: `${startPx}px`, width: `${totalBarPx}px`, minWidth: '12px' }}
-                    onMouseMove={(e) => setTooltip({ visible: true, x: e.clientX, y: e.clientY, task })}
+                    className={`absolute top-1.5 h-6 z-20 cursor-default ${overdue ? 'animate-pulse' : ''}`}
+                    style={{ left: `${startPx}px`, width: `${barPx}px` }}
+                    onMouseMove={(e) => showTooltip(e, changes)}
                     onMouseLeave={() => setTooltip(prev => ({ ...prev, visible: false }))}
                   >
-                    {/* Multi-colored status segments */}
-                    <div className="absolute inset-0 flex flex-row overflow-hidden">
-                      {renderSegments.map((seg) => {
-                        const segPx = (seg.e - seg.s) * colWidth
-                        const segStyle = STATUS_STYLE[seg.status] || STATUS_STYLE.TODO
-                        if (segPx <= 0) return null
-                        return (
-                          <div
-                            key={`${seg.status}-${seg.s}-${seg.e}`}
-                            className="h-full border-r border-border last:border-0"
-                            style={{ width: `${segPx}px`, backgroundColor: segStyle.bg }}
-                          />
-                        )
-                      })}
-
-                      {/* Overdue hatch pattern overlay */}
-                      {hasOverduePortion && (
+                    {segments.map((seg) => {
+                      const left = toPx(seg.startMs) - startPx
+                      const width = toPx(seg.endMs) - startPx - left
+                      const lateLeft = deadlineMs ? Math.max(0, toPx(deadlineMs) - startPx - left) : width
+                      return (
                         <div
-                          className="absolute top-0 bottom-0 pointer-events-none"
-                          style={{
-                            background: OVERDUE_OVERLAY,
-                            left: `${overdueStartPx}px`,
-                            right: 0,
-                            zIndex: 30
+                          key={seg.startMs}
+                          className="absolute inset-y-0 overflow-hidden"
+                          style={{ left: `${left}px`, width: `${width}px`, backgroundColor: (STATUS_STYLE[seg.status] || STATUS_STYLE.TODO).bg }}
+                        >
+                          {lateLeft < width && !isClosedStatus(seg.status) && (
+                            <div className="absolute inset-y-0 right-0" style={{ left: `${lateLeft}px`, background: OVERDUE_OVERLAY }} />
+                          )}
+                        </div>
+                      )
+                    })}
+
+                    {isClosed && (
+                      <div
+                        className="absolute inset-y-0 right-0 border-l border-surface"
+                        style={{ width: `${CLOSED_CAP_PX}px`, backgroundColor: STATUS_STYLE[task.status].bg }}
+                      />
+                    )}
+
+                    {groupCloseChanges(changes, colWidth, CLUSTER_PX).map((group) => {
+                      const middlePx = (toPx(group[0].atMs) + toPx(group.at(-1).atMs)) / 2 - startPx
+                      const left = Math.max(0, Math.min(middlePx - CLUSTER_PX / 2, clusterMaxLeft))
+                      return (
+                        <div
+                          key={group[0].id}
+                          className="absolute inset-y-0.5 flex items-center justify-center rounded border border-border-strong bg-surface text-xs font-semibold text-text tabular-nums"
+                          style={{ left: `${left}px`, width: `${CLUSTER_PX}px` }}
+                          onMouseMove={(e) => {
+                            e.stopPropagation()
+                            showTooltip(e, group)
                           }}
-                        />
-                      )}
-                    </div>
+                        >
+                          {group.length}
+                        </div>
+                      )
+                    })}
                   </div>
 
                   {/* External label — appears to the right of the bar */}
                   <div
                     className="absolute top-1.5 h-6 flex items-center pointer-events-none transition-opacity opacity-50 group-hover:opacity-100 z-10"
-                    style={{ left: `${colStart * colWidth + totalBarPx + 8}px` }}
+                    style={{ left: `${startPx + barPx + 8}px` }}
                   >
                     <span className="text-xs text-text-secondary font-medium whitespace-nowrap">{task.title}</span>
                   </div>
@@ -391,6 +328,7 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
         <GanttTooltip
           statusStyle={STATUS_STYLE}
           task={tooltip.task}
+          changes={tooltip.changes}
           x={tooltip.x}
           y={tooltip.y}
         />
