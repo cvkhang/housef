@@ -1,4 +1,5 @@
 import { ACTIVITY_ACTION_LABELS, ENTITY_TYPE_LABELS, PROJECT_STATUS_LABELS, TASK_STATUS_LABELS } from '../../../lib/constants';
+import { formatMoney } from '../../../lib/format';
 
 const quoted = (text) => <span className="font-medium text-text">“{text}”</span>;
 
@@ -29,6 +30,12 @@ export function buildActivitySentence(activity) {
 
     case 'DELETE':
       return name ? <>đã xóa {entityLabel} {quoted(name)}</> : <>đã xóa {entityLabel} #{activity.entityId}</>;
+
+    case 'CANCEL':
+      if (activity.entityType === 'PAYMENT') {
+        return <>đã hủy {entityLabel} {formatMoney(activity.details?.amount)}, lý do {quoted(activity.details?.reason)}</>;
+      }
+      return <>đã hủy {entityLabel} {name ? quoted(name) : `#${activity.entityId}`}</>;
 
     case 'STATUS_CHANGE':
       return from && to ? (

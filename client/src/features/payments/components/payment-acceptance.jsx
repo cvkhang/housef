@@ -6,7 +6,7 @@ import { useAcceptances } from '../../acceptances/hooks/use-acceptances';
 import { linkAcceptance } from '../api/payment-api';
 import { usePaymentMutation } from '../hooks/use-payments';
 
-export default function PaymentAcceptance({ projectId, milestone }) {
+export default function PaymentAcceptance({ projectId, milestone, usedIds }) {
   const [acceptanceId, setAcceptanceId] = useState(milestone.acceptanceId ?? '');
   const acceptances = useAcceptances(projectId, false, { page: 1, limit: 100 });
   const link = usePaymentMutation(projectId, (id) => linkAcceptance(projectId, milestone.id, id));
@@ -15,10 +15,10 @@ export default function PaymentAcceptance({ projectId, milestone }) {
   if (acceptances.isError) {
     return <Button variant="secondary" onClick={() => acceptances.refetch()}>Thử tải lại phiếu nghiệm thu</Button>;
   }
-  if (acceptances.data.total === 0) {
-    return <p className="text-sm text-text-secondary">Chưa có phiếu nghiệm thu</p>;
+  if (acceptances.data.acceptances.every(({ id }) => usedIds.includes(id))) {
+    return <p className="text-sm text-text-secondary">Chưa có phiếu nghiệm thu để gắn</p>;
   }
-  const options = acceptances.data.acceptances.map(({ id, title }) => ({ value: String(id), label: title }));
+  const options = acceptances.data.acceptances.filter(({ id }) => !usedIds.includes(id)).map(({ id, title }) => ({ value: String(id), label: title }));
   if (acceptanceId && !options.some(({ value }) => value === String(acceptanceId))) {
     options.unshift({ value: String(acceptanceId), label: 'Phiếu NT-' + acceptanceId });
   }

@@ -162,6 +162,85 @@ describe('Nghiệm thu và thanh toán', () => {
     expect(log.details.previous).toHaveLength(3)
   })
 
+  it('đợt quyết toán là đợt cuối, sau nó chỉ có một khoản giữ lại; ngày đến hạn đúng thứ tự', async () => {
+    const path = base() + '/payments'
+    const [deposit, settlement, retention] = plan(null)
+    const save = async (milestones) => (await api('put', path, lead).send({ milestones })).body
+    const extra = { ...deposit, title: 'Xong phần thô', percentage: '10' }
+    const small = { ...settlement, percentage: '55' }
+    const afterSettlement = { ...settlement, title: 'Nghiệm thu thô', percentage: '10', isSettlement: false }
+    for (const rows of [
+      [deposit, small, extra, retention], [deposit, small, afterSettlement, retention],
+      [deposit, retention, settlement], [deposit, small, { ...retention, percentage: '10' }, retention],
+    ]) expect((await save(rows)).error.code).toBe('INVALID_SETTLEMENT_ORDER')
+
+    expect((await save([{ ...deposit, dueDate: '2025-12-31' }, settlement, retention])).error.code).toBe('INVALID_PAYMENT_DATE')
+    expect((await save([{ ...deposit, dueDate: '2026-03-01' }, { ...extra, dueDate: '2026-02-01' }, small, retention])).error.code).toBe('INVALID_PAYMENT_DATE_ORDER')
+    expect((await save([deposit, extra, small, retention])).success).toBe(true)
+  })
+
+  it('mỗi phiếu nghiệm thu chỉ gắn một đợt và phiếu đã xác nhận không bị gỡ khỏi lịch', async () => {
+    const { id } = (await create()).body.data
+    const path = base() + '/payments'
+    const [deposit, settlement, retention] = plan(null)
+    const stage = { ...settlement, title: 'Xong phần thô', percentage: '20', acceptanceId: id, isSettlement: false }
+    const last = { ...settlement, percentage: '45' }
+    const save = (milestones) => api('put', path, lead).send({ milestones })
+    expect((await save([deposit, stage, { ...last, acceptanceId: id }, retention])).body.error.code).toBe('PAYMENT_ACCEPTANCE_USED')
+    const saved = await save([deposit, stage, last, retention])
+    expect(saved.status).toBe(200)
+    const link = await api('put', path + '/' + saved.body.data.milestones[2].id + '/acceptance', lead).send({ acceptanceId: id })
+    expect(link.body.error.code).toBe('PAYMENT_ACCEPTANCE_USED')
+
+    await send(id)
+    await decide(id, 'confirm', { round: 1 })
+    expect((await save([deposit, { ...stage, acceptanceId: null }, last, retention])).body.error.code).toBe('PAYMENT_ACCEPTANCE_CONFIRMED')
+    expect((await save([deposit, settlement, retention])).body.error.code).toBe('PAYMENT_ACCEPTANCE_CONFIRMED')
+    expect((await save([deposit, { ...stage, title: 'Nghiệm thu thô' }, last, retention])).status).toBe(200)
+  })
+
+  it('thu tiền lần lượt từng đợt, hủy khoản thu ghi nhầm từ đợt sau về trước', async () => {
+    const { path, receipts, receipt } = await setupPlan()
+    const next = path + '/' + (await api('get', path, lead)).body.data.milestones[1].id + '/receipts'
+    const second = { ...receipt, requestId: 'd0a08c1a-a21e-4d87-8228-a56a8840f282' }
+    expect((await api('post', next, lead).send(second)).body.error.code).toBe('PAYMENT_ORDER')
+    const first = await api('post', receipts, lead).send({ ...receipt, amount: '300000' })
+    const later = await api('post', next, lead).send(second)
+    expect(later.status).toBe(201)
+
+    const cancel = (url, id, user = lead, reason = 'Ghi nhầm số tiền') => api('post', url + '/' + id + '/cancel', user).send({ reason })
+    const [firstId, laterId] = [first.body.data.id, later.body.data.id]
+    expect((await cancel(next, laterId, worker)).status).toBe(403)
+    expect((await cancel(next, laterId, customer)).status).toBe(403)
+    expect((await cancel(next, laterId, lead, ' ')).status).toBe(400)
+    expect((await cancel(next, firstId)).status).toBe(404)
+    expect((await cancel(receipts, firstId)).body.error.code).toBe('PAYMENT_ORDER')
+    expect((await cancel(next, laterId)).status).toBe(200)
+    expect((await cancel(next, laterId)).status).toBe(404)
+    expect((await cancel(receipts, firstId)).status).toBe(200)
+    expect((await api('get', path, lead)).body.data.summary.totalPaid).toBe('0')
+    const log = await ActivityLog.findOne({ where: { entityType: 'PAYMENT', action: 'CANCEL' }, order: [['id', 'ASC']] })
+    expect(log.details).toMatchObject({ amount: '100000', reason: 'Ghi nhầm số tiền' })
+  })
+
+  it('phát sinh giảm không vượt số còn lại của đợt quyết toán', async () => {
+    const { path, schedule } = await setupPlan()
+    const order = async (unitPrice) => (await api('post', '/contracts/' + contract.id + '/change-orders', lead).send({
+      title: 'Bỏ tủ', reason: 'Khách đổi ý', items: [{ name: 'Bỏ tủ', unit: 'bộ', quantity: '-1', unitPrice }],
+    })).body.data.id
+    const act = (id, action) => api('post', '/change-orders/' + id + '/' + action, lead).send({ note: 'Khách đồng ý qua Zalo' })
+    expect((await act(await order(650001), 'submit')).body.error.code).toBe('SETTLEMENT_NOT_ENOUGH')
+    const [first, second] = [await order(400000), await order(400000)]
+    for (const id of [first, second]) expect((await act(id, 'submit')).status).toBe(200)
+    expect((await act(first, 'approve')).status).toBe(200)
+    expect((await act(second, 'approve')).body.error.code).toBe('SETTLEMENT_NOT_ENOUGH')
+    expect((await api('get', path, lead)).body.data.milestones.map(({ amount }) => amount)).toEqual(['300000', '250000', '50000'])
+
+    const [deposit, settlement, retention] = schedule.milestones
+    const smaller = [{ ...deposit, percentage: '75' }, { ...settlement, percentage: '20' }, retention]
+    expect((await api('put', path, lead).send({ milestones: smaller })).body.error.code).toBe('SETTLEMENT_NOT_ENOUGH')
+  })
+
   it('giữ lịch sử khi gửi lại và chỉ phiên bản hiện tại được xác nhận', async () => {
     const created = await create()
     expect(created.status).toBe(201)

@@ -26,6 +26,11 @@ export const listPayments = async (req, res) => {
   res.json({ success: true, data })
 }
 
+export const cancel = async (req, res) => {
+  const data = await service.cancelPayment(req.params.projectId, req.params.id, req.params.receiptId, validatedBody(req), req.user)
+  res.json({ success: true, data })
+}
+
 export const record = async (req, res) => {
   const data = await service.recordPayment(req.params.projectId, req.params.id, validatedBody(req), req.user)
   res.status(201).json({ success: true, data })

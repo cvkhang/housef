@@ -4,6 +4,7 @@ import {
   assertCanViewProject, assertCanManageFinance, assertCustomerOwnsProject, canViewFinance, getProjectManagerIds,
 } from '../utils/project-auth.js'
 import { logActivity } from './activity.service.js'
+import { assertSettlementCovers } from './payment.service.js'
 import { removeFile, signPaths, uploadFile } from './storage.service.js'
 
 const ITEM_MONEY_FIELDS = ['unitPrice', 'amount']
@@ -184,10 +185,11 @@ export const updateChangeOrder = async (id, { items, ...data }, user) => {
 }
 
 export const submitChangeOrder = async (id, user) => {
-  const order = await withOrder(id, user, ['DRAFT'], 'Phiếu đã được gửi trước đó', async (draft, _, transaction) => {
+  const order = await withOrder(id, user, ['DRAFT'], 'Phiếu đã được gửi trước đó', async (draft, contract, transaction) => {
     if (!(await ChangeOrderItem.count({ where: { changeOrderId: draft.id }, transaction }))) {
       throw new AppError(400, 'Phiếu cần ít nhất một dòng phát sinh', 'CHANGE_ORDER_EMPTY')
     }
+    await assertSettlementCovers(contract, draft.totalAmount, transaction)
     return draft.update({ status: 'PENDING_CUSTOMER', submittedAt: new Date(), submittedBy: user.userId }, { transaction })
   })
   await logActivity(user.userId, 'SUBMIT', 'CHANGE_ORDER', order.id, { code: order.code, totalAmount: order.totalAmount })
@@ -209,6 +211,8 @@ const uploadEvidence = async (id, file) => (file ? uploadFile(`change-orders/${i
 // Duyệt phiếu: thêm dòng phát sinh vào dự toán và cộng giá trị hợp đồng. Dùng chung cho
 // quản lý ghi nhận thay khách và khách tự duyệt trên cổng.
 const applyApproval = async (pending, contract, decision, transaction) => {
+  // Kiểm tra lại vì tiền có thể đã được thu thêm sau khi gửi phiếu.
+  await assertSettlementCovers(contract, pending.totalAmount, transaction)
   await pending.update({ status: 'APPROVED', decidedAt: new Date(), ...decision }, { transaction })
 
   // Thêm các dòng phát sinh vào dự toán, đánh dấu thuộc phiếu này qua change_order_id; dự toán gốc giữ nguyên.

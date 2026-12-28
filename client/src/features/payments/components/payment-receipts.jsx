@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { X } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import DateInput from '../../../components/ui/DateInput';
@@ -9,45 +10,60 @@ import Pagination from '../../../components/ui/Pagination';
 import { SkeletonText } from '../../../components/ui/Skeleton';
 import Textarea from '../../../components/ui/Textarea';
 import { formatDateVN, formatMoney } from '../../../lib/format';
-import { recordReceipt } from '../api/payment-api';
+import { cancelReceipt, recordReceipt } from '../api/payment-api';
 import PaymentAcceptance from './payment-acceptance';
 import { usePaymentMutation, useReceipts } from '../hooks/use-payments';
 
-export default function PaymentReceipts({ projectId, milestone, portal, canManage, onClose }) {
+export default function PaymentReceipts({ projectId, milestone, milestones, portal, canManage, onClose }) {
   const [page, setPage] = useState(1);
   const [recording, setRecording] = useState(false);
+  const [cancelling, setCancelling] = useState(null);
+  const cancel = usePaymentMutation(projectId, (reason) => cancelReceipt(projectId, milestone.id, cancelling.id, reason));
+  const unpaid = milestones.find(({ remainingAmount }) => Number(remainingAmount) > 0);
+  const isLaterUnpaid = Number(milestone.remainingAmount) > 0 && unpaid.id !== milestone.id;
+  const usedAcceptanceIds = milestones.filter(({ id }) => id !== milestone.id).map(({ acceptanceId }) => acceptanceId);
   const query = useReceipts(projectId, milestone.id, portal, { page, limit: 20 });
   if (recording && canManage) {
     return <ReceiptForm projectId={projectId} milestone={milestone} onClose={() => setRecording(false)} />;
   }
   return (
-    <Drawer open onClose={onClose} title={milestone.title}
-      description={(portal ? 'Còn lại ' : 'Còn phải thu ') + formatMoney(milestone.remainingAmount)}
-      footer={canManage && Number(milestone.remainingAmount) > 0 && <Button onClick={() => setRecording(true)}>Ghi nhận khoản thu</Button>}>
-      {canManage && milestone.dueType === 'ACCEPTANCE' && !milestone.effectiveDueDate && (
-        <div className="mb-6"><PaymentAcceptance projectId={projectId} milestone={milestone} /></div>
-      )}
-      <h3 className="mb-3 font-semibold">{portal ? 'Các lần thanh toán' : 'Các lần thu'}</h3>
-      {query.isPending ? <SkeletonText lines={3} /> : query.isError ? (
-        <Button variant="secondary" onClick={() => query.refetch()}>Thử tải lại</Button>
-      ) : query.data.payments.length === 0 ? (
-        <p className="text-sm text-text-secondary">{portal ? 'Chưa có lần thanh toán nào' : 'Chưa có khoản thu'}</p>
-      ) : (
-        <ul className="divide-y divide-border">
-          {query.data.payments.map((receipt) => (
-            <li key={receipt.id} className="py-3">
-              <div className="flex justify-between gap-3 tabular-nums">
-                <time dateTime={receipt.receivedOn}>{formatDateVN(receipt.receivedOn)}</time>
-                <span className="font-medium">{formatMoney(receipt.amount)}</span>
-              </div>
-              {receipt.receiver && <p className="text-sm text-text-secondary">Người ghi nhận {receipt.receiver.fullName}</p>}
-              {receipt.note && <p className="wrap-break-word whitespace-pre-wrap text-sm text-text-secondary">{receipt.note}</p>}
-            </li>
-          ))}
-        </ul>
-      )}
-      <Pagination page={page} totalPages={query.data?.totalPages} total={query.data?.total} onChange={setPage} />
-    </Drawer>
+    <>
+      <Drawer open onClose={onClose} title={milestone.title}
+        description={(portal ? 'Còn lại ' : 'Còn phải thu ') + formatMoney(milestone.remainingAmount)}
+        footer={canManage && Number(milestone.remainingAmount) > 0 && (isLaterUnpaid
+          ? <p className="wrap-break-word text-sm text-text-secondary">Cần thu đủ đợt “{unpaid.title}” trước</p>
+          : <Button onClick={() => setRecording(true)}>Ghi nhận khoản thu</Button>)}>
+        {canManage && milestone.dueType === 'ACCEPTANCE' && !milestone.effectiveDueDate && (
+          <div className="mb-6"><PaymentAcceptance projectId={projectId} milestone={milestone} usedIds={usedAcceptanceIds} /></div>
+        )}
+        <h3 className="mb-3 font-semibold">{portal ? 'Các lần thanh toán' : 'Các lần thu'}</h3>
+        {query.isPending ? <SkeletonText lines={3} /> : query.isError ? (
+          <Button variant="secondary" onClick={() => query.refetch()}>Thử tải lại</Button>
+        ) : query.data.payments.length === 0 ? (
+          <p className="text-sm text-text-secondary">{portal ? 'Chưa có lần thanh toán nào' : 'Chưa có khoản thu'}</p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {query.data.payments.map((receipt) => (
+              <li key={receipt.id} className="py-3">
+                <div className="flex items-center gap-3 tabular-nums">
+                  <time className="mr-auto" dateTime={receipt.receivedOn}>{formatDateVN(receipt.receivedOn)}</time>
+                  <span className="font-medium">{formatMoney(receipt.amount)}</span>
+                  {canManage && <Button variant="ghost" size="sm" icon={X} title="Hủy khoản thu"
+                    aria-label={'Hủy khoản thu ' + formatMoney(receipt.amount)} onClick={() => setCancelling(receipt)} />}
+                </div>
+                {receipt.receiver && <p className="text-sm text-text-secondary">Người ghi nhận {receipt.receiver.fullName}</p>}
+                {receipt.note && <p className="wrap-break-word whitespace-pre-wrap text-sm text-text-secondary">{receipt.note}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Pagination page={page} totalPages={query.data?.totalPages} total={query.data?.total} onChange={setPage} />
+      </Drawer>
+      {cancelling && <ConfirmDialog open tone="danger" title={'Hủy khoản thu ' + formatMoney(cancelling.amount) + '?'}
+        confirmLabel="Hủy khoản thu" cancelLabel="Đóng" requireReason reasonPlaceholder="Ví dụ: Ghi nhầm số tiền"
+        loading={cancel.isPending} onClose={() => setCancelling(null)}
+        onConfirm={(reason) => cancel.mutate(reason, { onSuccess: () => setCancelling(null) })} />}
+    </>
   );
 }
 

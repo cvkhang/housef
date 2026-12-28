@@ -88,7 +88,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
         </Card>
       )}
       {editing && canEdit && <PaymentPlanForm projectId={projectId} summary={summary} milestones={milestones} onClose={() => setEditing(false)} />}
-      {selected && <PaymentReceipts key={selected.id} projectId={projectId} milestone={selected} portal={portal}
+      {selected && <PaymentReceipts key={selected.id} projectId={projectId} milestone={selected} milestones={milestones} portal={portal}
         canManage={canManage} onClose={() => setSelectedId(null)} />}
     </section>
   );

@@ -90,6 +90,12 @@ Tất cả là **quyết định của sinh viên**, chi tiết kỹ thuật ở
 - **Khoản giữ lại bảo hành:** quản lý nhập ngày hết hạn bảo hành trong lịch thanh toán để hệ thống xác định ngày đến hạn của khoản giữ lại.
 - **Gắn phiếu nghiệm thu vào đợt (chốt 28/12/2026):** đợt đến hạn sau nghiệm thu được để trống phiếu khi lập lịch lúc ký hợp đồng. Khi có phiếu, Trưởng hoặc Phó gắn vào đợt, kể cả sau khi đã thu tiền. Không đổi phiếu khi khách đã xác nhận.
 - **Điều chỉnh lịch thanh toán (chốt 28/12/2026):** tương ứng phụ lục hợp đồng ngoài đời. Đợt đã có khoản thu giữ nguyên, các đợt chưa thu được dời ngày, chèn, bỏ, chia lại tỷ lệ; đợt mới chỉ thêm sau đợt đã thu cuối cùng. Tổng vẫn 100% và đúng một đợt quyết toán, bắt buộc ghi lý do.
+- **Quy tắc lịch thanh toán (28/12/2026, sinh viên yêu cầu làm theo nghiệp vụ phổ biến):**
+  - Thứ tự: các đợt theo tiến độ → quyết toán (đến hạn khi khách xác nhận nghiệm thu bàn giao) → tối đa một khoản giữ lại đến hết bảo hành. Phát sinh cộng hoặc trừ vào đợt quyết toán.
+  - Ngày đến hạn từ ngày ký trở đi và theo thứ tự; mỗi phiếu nghiệm thu gắn một đợt; thu đủ đợt trước mới thu đợt sau; khoản thu ghi nhầm được hủy kèm lý do.
+  - Phát sinh giảm không vượt số còn lại của đợt quyết toán; muốn giảm nhiều hơn thì tăng tỷ lệ đợt quyết toán trước.
+  - Hệ thống không giới hạn tỷ lệ tạm ứng và tỷ lệ giữ lại, vì các nguồn cho mức khác nhau và hai bên tự thỏa thuận.
+  - Nguồn: [mẫu hợp đồng 40/40/20 và 50/40/10](https://luatduonggia.vn/phap-luat/mau-hop-dong-thiet-ke-thi-cong-va-lap-dat-do-noi-that/), [mẫu tạm ứng 30%, thanh toán 97% khi quyết toán, giữ 3% bảo hành](https://mocongty.net/hop-dong-thi-cong-noi-that/), [chia đợt và giữ lại 1–3%](https://www.daibau.vn/bai-viet/323/nhung_djieu_gia_chu_can_biet_khi_lam_hop_djong_thi_cong_noi_that). Quy tắc thứ tự ngày, thu lần lượt và chặn phần giảm là suy ra từ các nguyên tắc trên, không trích từ nguồn.
 
 ## Quyết định ngày 15/12/2026 (vật tư, phân hệ 4)
 

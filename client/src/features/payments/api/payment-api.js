@@ -23,6 +23,11 @@ export async function fetchReceipts(projectId, id, portal, params) {
   return data.data;
 }
 
+export async function cancelReceipt(projectId, id, receiptId, reason) {
+  const { data } = await apiClient.post(path(projectId) + '/' + id + '/receipts/' + receiptId + '/cancel', { reason });
+  return data.data;
+}
+
 export async function recordReceipt(projectId, id, fields) {
   const { data } = await apiClient.post(path(projectId) + '/' + id + '/receipts', fields);
   return data.data;

@@ -47,6 +47,10 @@ projectPaymentRouter.put('/:id/acceptance', [
 ], asyncHandler(controller.linkAcceptance))
 projectPaymentRouter.get('/:id/receipts', [projectId, id, ...paging, validate], asyncHandler(controller.listPayments))
 projectPaymentRouter.post('/:id/receipts', [projectId, id, ...receipt, validate], asyncHandler(controller.record))
+projectPaymentRouter.post('/:id/receipts/:receiptId/cancel', [
+  projectId, id, param('receiptId').isInt({ min: 1, max: 2147483647 }).toInt(),
+  body('reason').isString().bail().trim().isLength({ min: 1, max: 2000 }), validate,
+], asyncHandler(controller.cancel))
 
 export const portalPaymentRouter = Router({ mergeParams: true })
 portalPaymentRouter.use(customerAuth)

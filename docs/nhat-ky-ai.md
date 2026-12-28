@@ -6,6 +6,21 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 28/12/2026 · Siết quy tắc lịch thanh toán theo hợp đồng thực tế
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:**
+  - Lịch có thứ tự cố định: các đợt theo tiến độ, đợt quyết toán, rồi tối đa một khoản giữ lại bảo hành. Form bỏ ô chọn đợt quyết toán; lịch cũ sai thứ tự được xếp lại khi mở form.
+  - Ngày đến hạn không trước ngày ký hợp đồng, đợt sau không sớm hơn đợt trước (chỉ xét đợt chưa thu).
+  - Mỗi phiếu nghiệm thu gắn với một đợt. Phiếu khách đã xác nhận thì không đổi phiếu hay bỏ đợt.
+  - Thu tiền lần lượt: đợt trước đủ mới thu đợt sau. Hủy được khoản thu ghi nhầm, bắt buộc lý do, từ đợt sau về trước.
+  - Phiếu phát sinh giảm bị chặn khi gửi và khi duyệt nếu lớn hơn số còn lại của đợt quyết toán.
+- **Vì sao:** Sinh viên chọn được đợt quyết toán nằm giữa lịch và yêu cầu làm chặt theo nghiệp vụ phổ biến. Nguồn đối chiếu ở `docs/datn/quyet-dinh.md`.
+- **File chính:** `server/src/services/payment.service.js`, `change-order.service.js`, `client/src/features/payments/components/payment-plan-form.jsx`, `payment-receipts.jsx`.
+- **Nên hiểu:** Quyết toán là chốt tổng giá trị cuối cùng nên phải đứng sau mọi đợt theo tiến độ; khoản giữ lại bảo hành trả sau khi hết bảo hành nên đứng sau quyết toán. Khoản thu ghi nhầm được xóa mềm và ghi nhật ký chứ không sửa tại chỗ, để còn lưu vết. Mọi thao tác đều khóa dòng hợp đồng nên thu tiền và duyệt phát sinh cùng lúc không làm sai số.
+- **Chưa làm:** Khách chưa duyệt điều chỉnh lịch trên cổng. Hệ thống không tự biết phiếu gắn với đợt quyết toán đã bao gồm toàn bộ công trình hay chưa. Chưa có hoàn tiền, lãi chậm trả và thanh lý hợp đồng.
+- **Kiểm tra:** `yarn lint`, `yarn test` ở server đạt (182 test, thêm 4 test); `yarn lint`, `yarn build` ở client đạt. Thử bằng trình duyệt với server thật trên CSDL cục bộ: mở lịch có quyết toán nằm giữa, thêm khoản giữ lại, lưu, hủy khoản thu; xem form ở 375 px.
+
 ## 28/12/2026 · Chặn chèn đợt trước đợt đã thu, hiện số tiền từng đợt
 
 - **Agent thực hiện:** Claude Code.
