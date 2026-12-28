@@ -10,6 +10,7 @@ import { SkeletonText } from '../../../components/ui/Skeleton';
 import Textarea from '../../../components/ui/Textarea';
 import { formatDateVN, formatMoney } from '../../../lib/format';
 import { recordReceipt } from '../api/payment-api';
+import PaymentAcceptance from './payment-acceptance';
 import { usePaymentMutation, useReceipts } from '../hooks/use-payments';
 
 export default function PaymentReceipts({ projectId, milestone, portal, canManage, onClose }) {
@@ -23,6 +24,9 @@ export default function PaymentReceipts({ projectId, milestone, portal, canManag
     <Drawer open onClose={onClose} title={milestone.title}
       description={(portal ? 'Còn lại ' : 'Còn phải thu ') + formatMoney(milestone.remainingAmount)}
       footer={canManage && Number(milestone.remainingAmount) > 0 && <Button onClick={() => setRecording(true)}>Ghi nhận khoản thu</Button>}>
+      {canManage && milestone.dueType === 'ACCEPTANCE' && !milestone.effectiveDueDate && (
+        <div className="mb-6"><PaymentAcceptance projectId={projectId} milestone={milestone} /></div>
+      )}
       <h3 className="mb-3 font-semibold">{portal ? 'Các lần thanh toán' : 'Các lần thu'}</h3>
       {query.isPending ? <SkeletonText lines={3} /> : query.isError ? (
         <Button variant="secondary" onClick={() => query.refetch()}>Thử tải lại</Button>

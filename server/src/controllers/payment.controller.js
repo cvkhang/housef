@@ -15,6 +15,12 @@ export const savePlan = async (req, res) => {
   res.json({ success: true, data })
 }
 
+export const linkAcceptance = async (req, res) => {
+  const { acceptanceId } = validatedBody(req)
+  const data = await service.linkAcceptance(req.params.projectId, req.params.id, acceptanceId, req.user)
+  res.json({ success: true, data })
+}
+
 export const listPayments = async (req, res) => {
   const data = await service.listPayments(req.params.projectId, req.params.id, req.query, req.user)
   res.json({ success: true, data })

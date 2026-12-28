@@ -18,7 +18,7 @@ const plan = [
   body('milestones').isArray({ min: 1, max: 20 }).bail().custom((milestones) => milestones.every((row) =>
     row && typeof row === 'object' && !Array.isArray(row)
     && (row.dueType === PAYMENT_DUE_TYPE.ACCEPTANCE
-      ? row.acceptanceId != null && row.dueDate == null
+      ? row.dueDate == null
       : row.acceptanceId == null && row.dueDate != null))),
   body('milestones.*.title').isString().bail().trim().isLength({ min: 1, max: 200 }),
   body('milestones.*.percentage').custom((value) => ['number', 'string'].includes(typeof value)
@@ -40,6 +40,9 @@ export const projectPaymentRouter = Router({ mergeParams: true })
 projectPaymentRouter.use(authMiddleware)
 projectPaymentRouter.get('/', [projectId, validate], asyncHandler(controller.get))
 projectPaymentRouter.put('/', [projectId, ...plan, validate], asyncHandler(controller.savePlan))
+projectPaymentRouter.put('/:id/acceptance', [
+  projectId, id, body('acceptanceId').isInt({ min: 1, max: 2147483647 }).toInt(), validate,
+], asyncHandler(controller.linkAcceptance))
 projectPaymentRouter.get('/:id/receipts', [projectId, id, ...paging, validate], asyncHandler(controller.listPayments))
 projectPaymentRouter.post('/:id/receipts', [projectId, id, ...receipt, validate], asyncHandler(controller.record))
 

@@ -14,7 +14,7 @@ jest.unstable_mockModule('../../src/config/supabase.js', () => ({
 }))
 
 const { default: app } = await import('../../src/app.js')
-const { Contract, Customer, Payment, TaskEvidence } = await import('../../src/models/index.js')
+const { Acceptance, Contract, Customer, Payment, TaskEvidence } = await import('../../src/models/index.js')
 const { addMember, closeDb, createProject, createTask, createUser, tokenFor, truncateAll } = await import('../helpers/db.js')
 
 const api = (method, url, user) => request(app)[method]('/api/v1' + url).set('Authorization', 'Bearer ' + tokenFor(user))
@@ -94,6 +94,37 @@ describe('Nghiệm thu và thanh toán', () => {
     const saved = await api('get', path, lead)
     expect(saved.body.data.milestones[0].title).toBe('Đặt cọc')
     expect(saved.body.data.summary.totalPaid).toBe('100000')
+  })
+
+  it('lập lịch và thu cọc khi chưa có phiếu, gắn phiếu vào đợt quyết toán sau', async () => {
+    const path = base() + '/payments'
+    const saved = await api('put', path, lead).send({ milestones: plan(null) })
+    expect(saved.status).toBe(200)
+    const [deposit, settlement] = saved.body.data.milestones
+    expect(settlement).toMatchObject({ acceptanceId: null, status: 'NOT_DUE' })
+    const receipt = { amount: '100000', receivedOn: '2026-01-01', requestId: '1668847d-a494-4c12-88e6-4d70382760e5' }
+    expect((await api('post', path + '/' + deposit.id + '/receipts', lead).send(receipt)).status).toBe(201)
+
+    const { id } = (await create()).body.data
+    const link = (milestoneId, acceptanceId, user = lead) =>
+      api('put', path + '/' + milestoneId + '/acceptance', user).send({ acceptanceId })
+    expect((await link(settlement.id, id, worker)).status).toBe(403)
+    expect((await link(settlement.id, id, customer)).status).toBe(403)
+    expect((await link(settlement.id, null)).status).toBe(400)
+    expect((await link(deposit.id, id)).status).toBe(422)
+    const foreignProject = await createProject()
+    const foreignContract = await Contract.create({ projectId: foreignProject.id, code: 'HD-02', status: 'SIGNED', signedDate: '2026-01-01', originalValue: 1, currentValue: 1, createdBy: lead.id })
+    const foreign = await Acceptance.create({ contractId: foreignContract.id, title: 'Phiếu dự án khác', tasks: [], createdBy: lead.id })
+    expect((await link(settlement.id, foreign.id)).status).toBe(422)
+
+    const linked = await link(settlement.id, id)
+    expect(linked.status).toBe(200)
+    expect(linked.body.data.milestones[1]).toMatchObject({ acceptanceId: id, status: 'NOT_DUE', amount: settlement.amount })
+    await send(id)
+    await decide(id, 'confirm', { round: 1 })
+    expect((await api('get', path, lead)).body.data.milestones[1].status).toBe('DUE')
+    const other = (await create()).body.data
+    expect((await link(settlement.id, other.id)).status).toBe(409)
   })
 
   it('giữ lịch sử khi gửi lại và chỉ phiên bản hiện tại được xác nhận', async () => {

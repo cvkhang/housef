@@ -39,11 +39,11 @@ export default function PaymentPlanForm({ projectId, milestones, onClose }) {
   const submit = (event) => {
     event.preventDefault();
     if (!rows.some(({ isSettlement }) => isSettlement)) {
-      setError('Chọn một đợt quyết toán gắn với nghiệm thu bàn giao');
+      setError('Cần một đợt đến hạn "Sau nghiệm thu" được đánh dấu là đợt quyết toán');
       return;
     }
-    if (rows.some((row) => row.dueType === 'ACCEPTANCE' ? !row.acceptanceId : !row.dueDate)) {
-      setError('Điền ngày hoặc phiếu nghiệm thu cho từng đợt');
+    if (rows.some((row) => row.dueType !== 'ACCEPTANCE' && !row.dueDate)) {
+      setError('Điền ngày đến hạn cho từng đợt');
       return;
     }
     save.mutate(rows.map(({ title, percentage, dueType, dueDate, acceptanceId, isSettlement }) => ({
@@ -60,7 +60,7 @@ export default function PaymentPlanForm({ projectId, milestones, onClose }) {
           <div className="space-y-2">
             {acceptances.isPending ? <SkeletonText lines={2} /> : acceptances.isError ? (
               <Button variant="secondary" onClick={() => acceptances.refetch()}>Thử tải lại phiếu nghiệm thu</Button>
-            ) : acceptances.data.total === 0 ? <p className="text-sm text-text-secondary">Cần lập phiếu nghiệm thu trước</p> : (
+            ) : (
               <Pagination page={page} totalPages={acceptances.data.totalPages} total={acceptances.data.total} onChange={setPage} />
             )}
           </div>
@@ -70,6 +70,7 @@ export default function PaymentPlanForm({ projectId, milestones, onClose }) {
           if (row.acceptanceId && !options.some(({ value }) => value === String(row.acceptanceId))) {
             options.unshift({ value: String(row.acceptanceId), label: row.acceptanceTitle ?? 'Phiếu NT-' + row.acceptanceId });
           }
+          options.unshift({ value: '', label: 'Gắn sau khi có phiếu' });
           return (
             <fieldset key={row.key} className="space-y-3 border-b border-border pb-4">
               <legend className="mb-1 font-semibold">Đợt {index + 1}</legend>
@@ -82,9 +83,9 @@ export default function PaymentPlanForm({ projectId, milestones, onClose }) {
               </div>
               {row.dueType === 'ACCEPTANCE' ? (
                 <>
-                  <Select label="Phiếu nghiệm thu" required placeholder="Chọn phiếu" options={options} value={row.acceptanceId ?? ''}
+                  <Select label="Phiếu nghiệm thu" options={options} value={row.acceptanceId ?? ''}
                     onChange={(event) => update(row.key, {
-                      acceptanceId: Number(event.target.value), acceptanceTitle: event.target.selectedOptions[0].label,
+                      acceptanceId: Number(event.target.value) || null, acceptanceTitle: event.target.selectedOptions[0].label,
                     })} />
                   <label className="flex min-h-11 items-center gap-3 text-sm">
                     <input type="checkbox" className="size-4 accent-brand" checked={row.isSettlement}

@@ -6,6 +6,16 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 28/12/2026 · Lập lịch thanh toán khi chưa có phiếu nghiệm thu
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Đợt "Sau nghiệm thu" lưu được khi chưa chọn phiếu. Khi có phiếu, Trưởng hoặc Phó dự án mở đợt đó và bấm "Gắn phiếu", kể cả khi lịch đã khóa vì có khoản thu. Khách xác nhận phiếu của đợt rồi thì không đổi phiếu được nữa. Câu báo thiếu đợt quyết toán nói rõ cần làm gì.
+- **Vì sao:** Lịch thanh toán chốt lúc ký hợp đồng, nhưng hệ thống bắt chọn phiếu có sẵn. Phiếu chỉ lập được khi đã có công việc hoàn thành, nên không lập được lịch để thu cọc. Sinh viên phát hiện và chọn sửa.
+- **File chính:** `database/migrations/016_payment_acceptance_optional.sql`, `server/src/services/payment.service.js`, `client/src/features/payments/components/payment-acceptance.jsx`, `payment-plan-form.jsx`.
+- **Nên hiểu:** Điều kiện đến hạn là "sau nghiệm thu", còn phiếu nào thì xác định sau. Đợt chưa gắn phiếu không có ngày đến hạn nên trạng thái là chưa đến hạn. Gắn phiếu không đổi tỷ lệ hay số tiền, nên không vi phạm việc khóa lịch.
+- **Chưa làm:** Hệ thống không nhắc khi gửi phiếu cho khách mà đợt quyết toán chưa gắn phiếu, chỉ ghi "Chưa gắn phiếu" ở danh sách đợt.
+- **Kiểm tra:** `yarn lint`, `yarn test` ở server đạt (177 test, thêm 1 test cho luồng này, có chặn quyền và phiếu khác dự án); `yarn lint`, `yarn build` ở client đạt. Chạy migration và seed trên CSDL trống, rồi lập lịch và gắn phiếu bằng trình duyệt với server thật.
+
 ## 28/12/2026 · Gantt vẽ trạng thái đúng giờ, gộp các lần đổi sát nhau
 
 - **Agent thực hiện:** Claude Code.

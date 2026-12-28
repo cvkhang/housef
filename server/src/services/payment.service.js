@@ -3,7 +3,7 @@ import { QueryTypes } from 'sequelize'
 import { Acceptance, Contract, Payment, PaymentMilestone, User, sequelize } from '../models/index.js'
 import { logActivity } from './activity.service.js'
 import { assertCanManageFinance, assertCanViewProject, assertCustomerOwnsProject, canViewFinance } from '../utils/project-auth.js'
-import { PAYMENT_DUE_TYPE, USER_ROLE } from '../utils/constants.js'
+import { ACCEPTANCE_STATUS, PAYMENT_DUE_TYPE, USER_ROLE } from '../utils/constants.js'
 import AppError from '../utils/app-error.js'
 
 const contractFields = ['id', 'originalValue', 'currentValue', 'status']
@@ -124,9 +124,35 @@ export const savePaymentPlan = async (projectId, milestones, user) => {
 }
 
 const findMilestone = async (contractId, id, transaction) => {
-  const milestone = await PaymentMilestone.findOne({ where: { contractId, id }, attributes: ['id'], transaction })
+  const milestone = await PaymentMilestone.findOne({ where: { contractId, id }, attributes: ['id', 'dueType', 'acceptanceId'], transaction })
   if (!milestone) throw new AppError(404, 'Không tìm thấy đợt thanh toán', 'MILESTONE_NOT_FOUND')
   return milestone
+}
+
+// Gắn được cả khi lịch đã khóa vì có khoản thu: thao tác này không đổi tỷ lệ hay số tiền của đợt.
+export const linkAcceptance = async (projectId, id, acceptanceId, user) => {
+  await assertCanManageFinance(projectId, user)
+  await sequelize.transaction(async (transaction) => {
+    const contract = await signedContract(projectId, transaction)
+    const milestone = await findMilestone(contract.id, id, transaction)
+    if (milestone.dueType !== PAYMENT_DUE_TYPE.ACCEPTANCE) {
+      throw new AppError(422, 'Chỉ gắn phiếu vào đợt đến hạn sau nghiệm thu', 'INVALID_PAYMENT_ACCEPTANCE')
+    }
+    const acceptances = await Acceptance.findAll({
+      where: { id: [acceptanceId, milestone.acceptanceId].filter(Boolean), contractId: contract.id },
+      attributes: ['id', 'status'], transaction, lock: transaction.LOCK.UPDATE,
+    })
+    if (!acceptances.some((item) => item.id === acceptanceId)) {
+      throw new AppError(422, 'Phiếu nghiệm thu phải thuộc cùng hợp đồng', 'INVALID_PAYMENT_ACCEPTANCE')
+    }
+    const current = acceptances.find((item) => item.id === milestone.acceptanceId)
+    if (current?.status === ACCEPTANCE_STATUS.CONFIRMED) {
+      throw new AppError(409, 'Khách đã xác nhận phiếu của đợt này nên không thể đổi phiếu', 'PAYMENT_ACCEPTANCE_CONFIRMED')
+    }
+    await milestone.update({ acceptanceId }, { transaction })
+    await logActivity(user.userId, 'UPDATE', 'PAYMENT_PLAN', contract.id, { projectId, milestoneId: id, acceptanceId }, transaction)
+  })
+  return getPaymentSummary(projectId, user)
 }
 
 export const listPayments = async (projectId, id, { page = 1, limit = 20 }, user) => {

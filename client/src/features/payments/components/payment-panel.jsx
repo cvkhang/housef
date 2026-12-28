@@ -72,6 +72,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
                     <p className="wrap-break-word text-sm text-text-secondary">
                       {item.effectiveDueDate ? formatDateVN(item.effectiveDueDate) : PAYMENT_DUE_TYPE[item.dueType]}
                       {item.acceptanceTitle && ' · ' + item.acceptanceTitle}
+                      {!portal && item.dueType === 'ACCEPTANCE' && !item.acceptanceId && ' · Chưa gắn phiếu'}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 tabular-nums sm:justify-end">
