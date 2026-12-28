@@ -19,17 +19,10 @@ const dueTypes = ['DATE', 'ACCEPTANCE'].map((value) => ({ value, label: PAYMENT_
 const newMilestone = (fields) => ({
   key: crypto.randomUUID(), title: '', percentage: '', dueType: 'DATE', dueDate: null, acceptanceId: null, isSettlement: false, ...fields,
 });
-// Thứ tự cố định: các đợt theo tiến độ, đợt quyết toán, rồi khoản giữ lại bảo hành.
 const initialRows = (milestones) => {
   if (!milestones.length) return [newMilestone(), newMilestone({ title: 'Quyết toán', dueType: 'ACCEPTANCE', isSettlement: true })];
-  const rows = milestones.map((row) => ({ ...row, key: row.id, percentage: String(Number(row.percentage)),
+  return milestones.map((row) => ({ ...row, key: row.id, percentage: String(Number(row.percentage)),
     acceptanceId: row.isSettlement ? null : row.acceptanceId }));
-  const isRetention = (row) => row.dueType === 'WARRANTY_END';
-  return [
-    ...rows.filter((row) => !row.isSettlement && !isRetention(row)),
-    ...rows.filter((row) => row.isSettlement),
-    ...rows.filter(isRetention),
-  ];
 };
 // Khoản thu gắn với đợt nên đợt đã thu phải giữ nguyên.
 const isLocked = (row) => Number(row.paidAmount ?? 0) > 0;

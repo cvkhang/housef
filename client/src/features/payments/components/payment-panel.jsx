@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import Badge from '../../../components/ui/Badge';
 import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -69,9 +70,12 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
               return (
                 <li key={item.id} className="grid gap-1 px-4 py-3 sm:grid-cols-2 sm:items-center">
                   <div className="min-w-0">
-                    <Button variant="ghost" className="max-w-full" title={item.title} onClick={() => setSelectedId(String(item.id))}>
-                      <span className="truncate">{item.title}</span>
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" className="min-w-0" title={item.title} onClick={() => setSelectedId(String(item.id))}>
+                        <span className="truncate">{item.title}</span>
+                      </Button>
+                      {item.isSettlement && <Badge>Quyết toán</Badge>}
+                    </div>
                     <p className="wrap-break-word text-sm text-text-secondary">
                       {item.effectiveDueDate ? formatDateVN(item.effectiveDueDate) : PAYMENT_DUE_TYPE[item.dueType]}
                       {item.acceptanceTitle && ' · ' + item.acceptanceTitle}

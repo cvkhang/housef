@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 28/12/2026 · Bỏ đoạn tự xếp lại lịch cũ trong form
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** sửa lịch căn hộ A8 trên CSDL demo để đợt quyết toán nằm cuối. Form lịch thanh toán bỏ đoạn tự xếp lại khi mở. Danh sách đợt hiện nhãn "Quyết toán".
+- **Vì sao:** quy tắc quyết toán ở cuối chỉ kiểm tra lúc lưu, lịch A8 lưu trước đó vẫn để quyết toán ở giữa. Form tự xếp lại nên trông khác danh sách và che mất dữ liệu sai.
+- **File chính:** `client/src/features/payments/components/payment-plan-form.jsx`, `payment-panel.jsx`.
+- **Nên hiểu:** thêm quy tắc mới thì phải kiểm tra và sửa cả dữ liệu đã lưu, không chỉ chặn lần lưu sau.
+- **Kiểm tra:** client lint, build đạt; server 185/185 test đạt.
+
 ## 28/12/2026 · Phiếu giai đoạn, phiếu bàn giao và khách duyệt điều chỉnh lịch thanh toán
 
 - **Agent thực hiện:** Claude Code.
