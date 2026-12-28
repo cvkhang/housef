@@ -129,7 +129,7 @@ Mọi màn hình chỉ dùng component trong `client/src/components/ui`. Thiếu
 
 ### 6.2. Ô nhập (Input, Select, Textarea, MoneyInput, DateInput)
 
-- Nhãn luôn nằm phía trên ô (`text-sm`, 500). Đánh dấu bắt buộc bằng chữ "(bắt buộc)", không dùng dấu `*` đỏ.
+- Nhãn luôn nằm phía trên ô (`text-sm`, 500). Đánh dấu bắt buộc bằng chữ "(bắt buộc)", không dùng dấu `*` đỏ. Form lặp nhiều dòng mà ô nào cũng phải điền (lịch thanh toán) thì không ghi, thiếu ô nào báo lỗi ngay dưới ô đó khi lưu.
 - Ô cao 36 px trên máy tính, 44 px trên điện thoại; viền `border-input`; khi focus thì viền `brand` và có vòng focus.
 - Placeholder chỉ là ví dụ, dùng màu `text-tertiary`, kết thúc bằng dấu `…`: "Ví dụ: Tủ bếp trên…".
 - Lỗi: viền `danger` và dòng chữ lỗi `text-xs` `danger` ngay dưới ô, nói cách sửa ("Đơn giá phải lớn hơn 0").
@@ -205,6 +205,7 @@ Mọi phiếu có luồng duyệt (phát sinh, nghiệm thu, đợt thanh toán,
 - **Lời văn:** tiếng Việt, càng ngắn càng tốt, viết hoa chữ đầu câu. Thông báo lỗi nói cách khắc phục; đã có nút "Thử lại" thì không cần nhắc lại bằng chữ.
   - Không đặt dấu chấm cuối ở mô tả, gợi ý, toast, thông báo lỗi, trạng thái rỗng và hộp xác nhận. Cần hai ý thì nối bằng dấu phẩy.
   - Không viết câu giải thích lại tiêu đề, nhãn hay nút ngay cạnh nó, và không hướng dẫn thao tác hiển nhiên ("Bấm vào một dòng để mở").
+  - Số liệu hoặc điều kiện cần theo dõi khi nhập (tổng tỷ lệ) đặt cạnh nút lưu, không viết thành mô tả dưới tiêu đề. Hệ thống tự suy ra được thì không bắt người dùng chọn.
   - Giữ lại câu nói về hậu quả (tiền, xóa, không thể hoàn tác), điều kiện cần có trước và định dạng tệp.
 - **Dữ liệu mẫu** (seed, ảnh chụp màn hình cho quyển) phải nghe như thật: "Căn hộ 3PN Vinhomes Ocean Park – anh Tuấn", "Tủ bếp acrylic", "Trần thạch cao phòng khách". Không dùng "Test", "Dự án 1", "Lorem ipsum".
 

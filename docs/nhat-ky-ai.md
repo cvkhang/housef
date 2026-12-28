@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 28/12/2026 · Rút gọn form lịch thanh toán
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Bỏ câu mô tả dưới tiêu đề, chữ "(bắt buộc)" lặp ở mọi ô, câu "không sửa được" và gợi ý dưới ô lý do. Tổng tỷ lệ chuyển xuống cạnh nút "Lưu lịch", sai thì đổi màu đỏ. Tỷ lệ, điều kiện và ngày (hoặc phiếu) nằm trên một hàng; nút chèn và bỏ đợt là icon ở góc từng đợt. Chỉ có một đợt sau nghiệm thu thì hệ thống tự coi là đợt quyết toán và gắn nhãn "Quyết toán", có từ hai đợt mới hiện ô chọn. Ô gắn phiếu trong chi tiết đợt cũng gọn lại một hàng.
+- **Vì sao:** Sinh viên nhận xét form nhiều chữ, mô tả đặt sai chỗ.
+- **File chính:** `client/src/features/payments/components/payment-plan-form.jsx`, `payment-acceptance.jsx`; quy tắc ở `DESIGN.md` mục 6.2 và 7.
+- **Nên hiểu:** Lỗi của từng ô được tính lại khi render từ dữ liệu đang nhập, chỉ hiện sau lần bấm lưu đầu tiên, nên sửa xong ô nào thì lỗi ô đó tự mất. Server vẫn kiểm tra lại toàn bộ.
+- **Kiểm tra:** `yarn lint`, `yarn build` ở client đạt. Thử bằng trình duyệt với server thật trên CSDL cục bộ: báo lỗi khi thiếu ô, chèn đợt rồi lưu, xem ở 1280 px và 375 px.
+
 ## 28/12/2026 · Điều chỉnh lịch thanh toán sau khi đã thu tiền
 
 - **Agent thực hiện:** Claude Code.

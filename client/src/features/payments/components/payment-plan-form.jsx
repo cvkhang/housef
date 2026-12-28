@@ -1,14 +1,15 @@
 
 import { useState } from 'react';
+import { Plus, X } from 'lucide-react';
+import Badge from '../../../components/ui/Badge';
 import Button from '../../../components/ui/Button';
 import DateInput from '../../../components/ui/DateInput';
 import Drawer from '../../../components/ui/Drawer';
 import Input from '../../../components/ui/Input';
-import Pagination from '../../../components/ui/Pagination';
 import Select from '../../../components/ui/Select';
 import Textarea from '../../../components/ui/Textarea';
-import { SkeletonText } from '../../../components/ui/Skeleton';
-import { PAYMENT_DUE_TYPE } from '../../../lib/constants';
+import StatusLabel from '../../../components/ui/StatusLabel';
+import { PAYMENT_DUE_TYPE, PAYMENT_STATUS } from '../../../lib/constants';
 import { formatDateVN, formatMoney } from '../../../lib/format';
 import { useAcceptances } from '../../acceptances/hooks/use-acceptances';
 import { savePlan } from '../api/payment-api';
@@ -27,17 +28,18 @@ export default function PaymentPlanForm({ projectId, milestones, onClose }) {
   const [rows, setRows] = useState(() => milestones.length ? milestones.map((row) => ({ ...row, key: row.id, percentage: String(Number(row.percentage)) })) : [newMilestone()]);
   const [reason, setReason] = useState('');
   const [dirty, setDirty] = useState(false);
-  const [error, setError] = useState(null);
-  const [page, setPage] = useState(1);
+  const [submitted, setSubmitted] = useState(false);
   const hasLocked = rows.some(isLocked);
-  const lockedSettlement = rows.some((row) => isLocked(row) && row.isSettlement);
-  const needsAcceptance = rows.some((row) => !isLocked(row) && row.dueType === 'ACCEPTANCE');
-  const acceptances = useAcceptances(projectId, false, { page, limit: 20 }, needsAcceptance);
+  const lockedSettlement = rows.find((row) => isLocked(row) && row.isSettlement);
+  const candidates = lockedSettlement ? [lockedSettlement] : rows.filter((row) => !isLocked(row) && row.dueType === 'ACCEPTANCE');
+  // Chỉ có một đợt sau nghiệm thu thì đó là đợt quyết toán, không bắt người dùng chọn.
+  const settlement = candidates.length === 1 ? candidates[0] : candidates.find((row) => row.isSettlement);
+  const total = totalUnits(rows);
+  const acceptances = useAcceptances(projectId, false, { page: 1, limit: 100 }, candidates.length > 0);
   const save = usePaymentMutation(projectId, (fields) => savePlan(projectId, fields));
 
   const update = (key, fields) => {
     setDirty(true);
-    setError(null);
     setRows((previous) => previous.map((row) => {
       if (row.key === key) return { ...row, ...fields };
       if (fields.isSettlement) return { ...row, isSettlement: false };
@@ -47,110 +49,117 @@ export default function PaymentPlanForm({ projectId, milestones, onClose }) {
 
   const insertAt = (index) => {
     setDirty(true);
-    setError(null);
     setRows((previous) => previous.toSpliced(index, 0, newMilestone()));
   };
 
+  const errorsOf = (row) => ({
+    title: !row.title.trim() && 'Nhập tên đợt',
+    percentage: !(Number(row.percentage) > 0 && /^\d+(\.\d{1,2})?$/.test(row.percentage)) && 'Lớn hơn 0, tối đa 2 số lẻ',
+    dueDate: row.dueType !== 'ACCEPTANCE' && !row.dueDate && 'Chọn ngày',
+  });
+
   const submit = (event) => {
     event.preventDefault();
-    if (!rows.some(({ isSettlement }) => isSettlement)) {
-      setError('Cần một đợt đến hạn "Sau nghiệm thu" được đánh dấu là đợt quyết toán');
-      return;
-    }
-    if (rows.some((row) => row.dueType !== 'ACCEPTANCE' && !row.dueDate)) {
-      setError('Điền ngày đến hạn cho từng đợt');
-      return;
-    }
-    if (totalUnits(rows) !== 10000) {
-      setError('Tổng tỷ lệ các đợt phải bằng 100 %');
-      return;
-    }
-    save.mutate({ reason, milestones: rows.map(({ id, title, percentage, dueType, dueDate, acceptanceId, isSettlement }) => ({
-      id, title, percentage: String(percentage), dueType, dueDate, acceptanceId, isSettlement,
+    setSubmitted(true);
+    const invalid = rows.some((row) => Object.values(errorsOf(row)).some(Boolean));
+    if (invalid || !settlement || total !== 10000 || (hasLocked && !reason.trim())) return;
+    save.mutate({ reason, milestones: rows.map(({ id, key, title, percentage, dueType, dueDate, acceptanceId }) => ({
+      id, title, percentage: String(percentage), dueType, dueDate, acceptanceId, isSettlement: key === settlement.key,
     })) }, { onSuccess: onClose });
   };
 
   return (
     <Drawer open onClose={onClose} dirty={dirty} size="lg" title="Lịch thanh toán"
-      description="Tổng tỷ lệ phải bằng 100 %, chênh lệch phát sinh tính vào đợt quyết toán"
-      footer={<Button type="submit" form="payment-plan" loading={save.isPending}>Lưu lịch thanh toán</Button>}>
-      <form id="payment-plan" className="space-y-5" onSubmit={submit}>
-        {needsAcceptance && (
-          <div className="space-y-2">
-            {acceptances.isPending ? <SkeletonText lines={2} /> : acceptances.isError ? (
-              <Button variant="secondary" onClick={() => acceptances.refetch()}>Thử tải lại phiếu nghiệm thu</Button>
-            ) : (
-              <Pagination page={page} totalPages={acceptances.data.totalPages} total={acceptances.data.total} onChange={setPage} />
-            )}
-          </div>
-        )}
+      footer={(
+        <>
+          <p aria-live="polite" className={'order-1 text-sm tabular-nums sm:order-none sm:mr-auto sm:self-center ' + (total === 10000 ? 'text-text-secondary' : 'text-danger')}>
+            Tổng {(total / 100).toLocaleString('vi-VN')}{total !== 10000 && ' / 100'} %
+          </p>
+          <Button type="submit" form="payment-plan" loading={save.isPending}>Lưu lịch</Button>
+        </>
+      )}>
+      <form id="payment-plan" className="space-y-5" onSubmit={submit} noValidate>
         {rows.map((row, index) => {
+          const heading = (
+            <div className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 md:min-h-8">
+              <h3 className="font-semibold">Đợt {index + 1}</h3>
+              {row.key === settlement?.key && <Badge>Quyết toán</Badge>}
+            </div>
+          );
           const insertButton = index < rows.length - 1 && rows.length < 20 && (
-            <Button variant="ghost" onClick={() => insertAt(index + 1)}>Chèn đợt sau đợt {index + 1}</Button>
+            <Button variant="ghost" size="sm" icon={Plus} aria-label={'Chèn đợt sau đợt ' + (index + 1)} title="Chèn đợt phía sau"
+              onClick={() => insertAt(index + 1)} />
           );
           if (isLocked(row)) {
             return (
-              <section key={row.key} className="space-y-1 border-b border-border pb-4">
-                <h3 className="font-semibold">Đợt {index + 1}</h3>
+              <section key={row.key} className="border-b border-border pb-4">
+                <div className="flex items-start gap-2">{heading}{insertButton}</div>
                 <p className="wrap-break-word">{row.title}</p>
-                <p className="text-sm tabular-nums text-text-secondary">
-                  {row.percentage.replace('.', ',')} % · {row.effectiveDueDate ? formatDateVN(row.effectiveDueDate) : PAYMENT_DUE_TYPE[row.dueType]}
-                </p>
-                <p className="text-sm tabular-nums text-text-secondary">Đã thu {formatMoney(row.paidAmount)}, không sửa được</p>
-                {insertButton}
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm tabular-nums">
+                  <p className="text-text-secondary">
+                    {row.percentage.replace('.', ',')} % · {row.effectiveDueDate ? formatDateVN(row.effectiveDueDate) : PAYMENT_DUE_TYPE[row.dueType]}
+                  </p>
+                  <StatusLabel kind={PAYMENT_STATUS[row.status].kind}>Đã thu {formatMoney(row.paidAmount)}</StatusLabel>
+                </div>
               </section>
             );
           }
+          const errors = submitted ? errorsOf(row) : {};
           const options = (acceptances.data?.acceptances ?? []).map(({ id, title }) => ({ value: String(id), label: title }));
           if (row.acceptanceId && !options.some(({ value }) => value === String(row.acceptanceId))) {
             options.unshift({ value: String(row.acceptanceId), label: row.acceptanceTitle ?? 'Phiếu NT-' + row.acceptanceId });
           }
-          options.unshift({ value: '', label: 'Gắn sau khi có phiếu' });
+          options.unshift({ value: '', label: 'Chọn sau' });
           return (
-            <fieldset key={row.key} className="space-y-3 border-b border-border pb-4">
-              <legend className="mb-1 font-semibold">Đợt {index + 1}</legend>
-              <Input label="Tên đợt" required maxLength={200} value={row.title} onChange={(event) => update(row.key, { title: event.target.value })} />
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Input label="Tỷ lệ (%)" type="number" required min="0.01" max="100" step="0.01" value={row.percentage}
-                  onChange={(event) => update(row.key, { percentage: event.target.value })} />
-                <Select label="Điều kiện đến hạn" options={dueTypes} value={row.dueType}
-                  onChange={(event) => update(row.key, { dueType: event.target.value, dueDate: null, acceptanceId: null, isSettlement: false })} />
+            <section key={row.key} className="space-y-3 border-b border-border pb-5">
+              <div className="flex items-start gap-2">
+                {heading}
+                {insertButton}
+                {rows.length > 1 && <Button variant="ghost" size="sm" icon={X} aria-label={'Bỏ đợt ' + (index + 1)} title="Bỏ đợt" onClick={() => {
+                  setDirty(true);
+                  setRows((previous) => previous.filter(({ key }) => key !== row.key));
+                }} />}
               </div>
-              {row.dueType === 'ACCEPTANCE' ? (
-                <>
-                  <Select label="Phiếu nghiệm thu" options={options} value={row.acceptanceId ?? ''}
+              <Input label="Tên đợt" maxLength={200} value={row.title} error={errors.title}
+                onChange={(event) => update(row.key, { title: event.target.value })} />
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <Input label="Tỷ lệ (%)" type="number" min="0.01" max="100" step="0.01" value={row.percentage} error={errors.percentage}
+                  onChange={(event) => update(row.key, { percentage: event.target.value })} />
+                <Select label="Đến hạn" options={dueTypes} value={row.dueType}
+                  onChange={(event) => update(row.key, { dueType: event.target.value, dueDate: null, acceptanceId: null, isSettlement: false })} />
+                {row.dueType === 'ACCEPTANCE' ? (
+                  <Select className="col-span-2 sm:col-span-1" label="Phiếu nghiệm thu" options={options} value={row.acceptanceId ?? ''}
+                    error={acceptances.isError && 'Chưa tải được phiếu'}
                     onChange={(event) => update(row.key, {
                       acceptanceId: Number(event.target.value) || null, acceptanceTitle: event.target.selectedOptions[0].label,
                     })} />
-                  {!lockedSettlement && <label className="flex min-h-11 items-center gap-3 text-sm">
-                    <input type="checkbox" className="size-4 accent-brand" checked={row.isSettlement}
-                      onChange={(event) => update(row.key, { isSettlement: event.target.checked })} />
-                    Đợt quyết toán sau nghiệm thu bàn giao
-                  </label>}
-                </>
-              ) : (
-                <DateInput label={row.dueType === 'WARRANTY_END' ? 'Ngày hết hạn bảo hành' : 'Ngày đến hạn'}
-                  required value={row.dueDate} onChange={(dueDate) => update(row.key, { dueDate })} />
+                ) : (
+                  <DateInput className="col-span-2 sm:col-span-1" label={row.dueType === 'WARRANTY_END' ? 'Ngày hết hạn' : 'Ngày'}
+                    value={row.dueDate} error={errors.dueDate} onChange={(dueDate) => update(row.key, { dueDate })} />
+                )}
+              </div>
+              {candidates.length > 1 && row.dueType === 'ACCEPTANCE' && (
+                <label className="flex min-h-11 items-center gap-3 text-sm md:min-h-9">
+                  <input type="checkbox" className="size-4 accent-brand" checked={row.isSettlement}
+                    onChange={(event) => update(row.key, { isSettlement: event.target.checked })} />
+                  Đợt quyết toán
+                </label>
               )}
-              {insertButton}
-              {rows.length > 1 && <Button variant="ghost" onClick={() => {
-                setDirty(true);
-                setError(null);
-                setRows((previous) => previous.filter(({ key }) => key !== row.key));
-              }}>Bỏ đợt {index + 1}</Button>}
-            </fieldset>
+            </section>
           );
         })}
-        <p className="text-sm tabular-nums text-text-secondary">
-          Tổng tỷ lệ {(totalUnits(rows) / 100).toLocaleString('vi-VN')} %
-        </p>
+        {submitted && !settlement && (
+          <p role="alert" className="text-sm text-danger">
+            {candidates.length > 1 ? 'Chọn đợt quyết toán' : 'Cần một đợt đến hạn sau nghiệm thu'}
+          </p>
+        )}
+        <Button variant="secondary" icon={Plus} disabled={rows.length >= 20} onClick={() => insertAt(rows.length)}>Thêm đợt</Button>
         {hasLocked && (
-          <Textarea label="Lý do điều chỉnh" required maxLength={2000} rows={3} value={reason}
-            hint="Ghi cả cách khách đã đồng ý, ví dụ qua Zalo ngày 28/12"
+          <Textarea label="Lý do điều chỉnh" maxLength={2000} rows={2} value={reason}
+            placeholder="Ví dụ: Khách đề nghị chia nhỏ đợt cuối, đồng ý qua Zalo…"
+            error={submitted && !reason.trim() && 'Nhập lý do'}
             onChange={(event) => { setDirty(true); setReason(event.target.value); }} />
         )}
-        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        <Button variant="secondary" disabled={rows.length >= 20} onClick={() => insertAt(rows.length)}>Thêm đợt thanh toán</Button>
       </form>
     </Drawer>
   );
