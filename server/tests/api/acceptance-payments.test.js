@@ -6,8 +6,15 @@ jest.unstable_mockModule('../../src/services/pdf.service.js', () => ({
   renderPdf: async (definition) => Buffer.from('%PDF-1.4 ' + JSON.stringify(definition)),
 }))
 
+// Storage giả: ký URL không gọi Supabase thật.
+jest.unstable_mockModule('../../src/config/supabase.js', () => ({
+  supabase: { storage: { from: () => ({
+    createSignedUrls: async (paths) => ({ data: paths.map((path) => ({ path, signedUrl: 'https://signed.test/' + path })), error: null }),
+  }) } },
+}))
+
 const { default: app } = await import('../../src/app.js')
-const { Contract, Customer, Payment } = await import('../../src/models/index.js')
+const { Contract, Customer, Payment, TaskEvidence } = await import('../../src/models/index.js')
 const { addMember, closeDb, createProject, createTask, createUser, tokenFor, truncateAll } = await import('../helpers/db.js')
 
 const api = (method, url, user) => request(app)[method]('/api/v1' + url).set('Authorization', 'Bearer ' + tokenFor(user))
@@ -113,6 +120,38 @@ describe('Nghiệm thu và thanh toán', () => {
     expect(pdf.status).toBe(200)
     expect(pdf.body.toString()).toContain('HouseF (giả định)')
     expect(pdf.headers['content-type']).toMatch(/application\/pdf/)
+  })
+
+  it('phiếu trên cổng khách có ngày hoàn thành và chỉ có ảnh khách được xem', async () => {
+    await task.update({ rejectionCount: 1, completedAt: '2026-02-01T03:00:00Z' })
+    const noPhoto = await createTask(project, { title: 'Lắp đèn tủ', status: 'DONE' })
+    const notInRecord = await createTask(project, { title: 'Việc ngoài phiếu', status: 'DONE' })
+    const evidence = (target, fileName, attrs = {}) => TaskEvidence.create({
+      taskId: target.id, filePath: 'tasks/' + fileName, fileName, fileType: 'image/jpeg', fileSize: 1000,
+      uploadedBy: worker.id, submissionRound: 2, ...attrs,
+    })
+    await Promise.all([
+      evidence(task, 'duoc-duyet.jpg'),
+      evidence(task, 'bi-tra-lai.jpg', { submissionRound: 1 }),
+      evidence(task, 'bi-an.jpg', { hiddenFromCustomer: true }),
+      evidence(task, 'ho-so.pdf', { fileType: 'application/pdf' }),
+      evidence(notInRecord, 'ngoai-phieu.jpg', { submissionRound: 1 }),
+    ])
+    const { id } = (await api('post', base() + '/acceptances', lead).send({ title: 'Bàn giao', taskIds: [task.id, noPhoto.id] })).body.data
+    await send(id)
+
+    const portal = await api('get', base(true) + '/acceptances/' + id, customer)
+    expect(portal.status).toBe(200)
+    const [first, second] = portal.body.data.tasks
+    expect(first.completedAt).toBe('2026-02-01T03:00:00.000Z')
+    expect(first.photos.map(({ fileUrl }) => fileUrl)).toEqual(['https://signed.test/tasks/duoc-duyet.jpg'])
+    expect(second).toMatchObject({ title: 'Lắp đèn tủ', photos: [] })
+    expect(JSON.stringify(portal.body.data)).not.toMatch(/filePath|uploadedBy|rejectionCount/)
+
+    await decide(id, 'request-changes', { round: 1, note: 'Kiểm tra lại đèn' })
+    const returned = await api('get', base(true) + '/acceptances/' + id, customer)
+    expect(returned.body.data.tasks[0].photos).toHaveLength(1)
+    expect((await api('get', base() + '/acceptances/' + id, lead)).body.data.tasks[0].photos).toHaveLength(1)
   })
 
   it('chặn khách khác truy cập phiếu, chặn thợ lập phiếu và chặn công việc ngoài dự án', async () => {

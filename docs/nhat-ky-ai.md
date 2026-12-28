@@ -6,6 +6,16 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 28/12/2026 · Phiếu nghiệm thu trên cổng khách có đủ thông tin để xác nhận
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Mỗi công việc trong phiếu hiện thêm ngày hoàn thành và ảnh đã duyệt, bấm vào để phóng to; công việc không có ảnh ghi "Chưa có ảnh". Phiếu đang chờ khách hiện thêm đợt thanh toán và số tiền đến hạn sau khi xác nhận. Quản lý mở phiếu thấy cùng bộ ảnh trước khi gửi. Ô "Nội dung nghiệm thu" có ví dụ để quản lý ghi rõ hạng mục và điểm cần kiểm tra.
+- **Vì sao:** Sinh viên nhận xét phiếu chỉ liệt kê tên công việc, khách không có căn cứ để nghiệm thu.
+- **File chính:** `server/src/services/acceptance.service.js`, `server/src/services/portal.service.js`, `client/src/features/acceptances/components/acceptance-details.jsx`, `client/src/features/portal/pages/portal-acceptance.jsx`.
+- **Nên hiểu:** Phiếu lưu bản chụp tên công việc lúc gửi, còn ngày xong và ảnh được đọc từ công việc khi mở phiếu. Ảnh dùng chung điều kiện với trang Ảnh công trình: đúng vòng nộp được duyệt và không bị quản lý ẩn.
+- **Chưa làm:** Phiếu nghiệm thu theo công việc, chưa liên kết với hạng mục hợp đồng; sinh viên chọn giữ nguyên và ghi thành hạn chế. Biên bản PDF chưa kèm ảnh.
+- **Kiểm tra:** `yarn lint`, `yarn test` ở server đạt (176 test, thêm 1 test về ảnh và ngày hoàn thành); `yarn lint`, `yarn build` ở client đạt. Mở trang ở 1280 px và 390 px với API giả lập: không lỗi JavaScript, không tràn ngang.
+
 ## 25/12/2026 · Sửa hai chỗ lệch dòng sau khi rút gọn câu chữ
 
 - **Agent thực hiện:** Claude Code.

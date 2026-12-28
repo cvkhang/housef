@@ -82,7 +82,8 @@ function AcceptanceForm({ projectId, record, onClose, onSaved }) {
         save.mutate({ title, description, taskIds: selected.map(({ id }) => id) }, { onSuccess: onSaved });
       }}>
         <Input label="Tên phiếu" required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} />
-        <Textarea label="Nội dung nghiệm thu" maxLength={4000} value={description} onChange={(event) => setDescription(event.target.value)} />
+        <Textarea label="Nội dung nghiệm thu" maxLength={4000}
+          placeholder="Ví dụ: Tủ bếp acrylic dài 3,2 m, kiểm tra bề mặt cánh, ray trượt và đèn tủ…" value={description} onChange={(event) => setDescription(event.target.value)} />
         <fieldset>
           <legend className="mb-2 text-sm font-medium">Công việc đã hoàn thành · đã chọn {selected.length}</legend>
           {tasks.isPending ? <SkeletonText lines={3} /> : tasks.isError ? (

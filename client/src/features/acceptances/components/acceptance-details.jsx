@@ -5,6 +5,8 @@ import ApprovalTimeline from '../../../components/ui/ApprovalTimeline';
 import Button from '../../../components/ui/Button';
 import StatusLabel from '../../../components/ui/StatusLabel';
 import { ACCEPTANCE_STATUS } from '../../../lib/constants';
+import { formatDateVN } from '../../../lib/format';
+import PhotoGrid from '../../portal/components/PhotoGrid';
 import { PORTAL_ACCEPTANCE_STATUS } from '../../portal/portal-labels';
 import { saveBlob } from '../../../lib/utils';
 import { fetchAcceptancePdf } from '../api/acceptance-api';
@@ -25,11 +27,26 @@ export function AcceptancePdfButton({ projectId, id, portal }) {
 export function AcceptanceDetails({ record }) {
   return (
     <div className="space-y-5">
-      {record.description && <p className="wrap-break-word whitespace-pre-wrap">{record.description}</p>}
+      {record.description && (
+        <section>
+          <h3 className="font-semibold">Nội dung nghiệm thu</h3>
+          <p className="mt-2 wrap-break-word whitespace-pre-wrap">{record.description}</p>
+        </section>
+      )}
       <section>
         <h3 className="font-semibold">Công việc nghiệm thu</h3>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          {record.tasks.map(({ id, title }) => <li key={id} className="wrap-break-word">{title}</li>)}
+        <ul className="mt-2 divide-y divide-border">
+          {record.tasks.map(({ id, title, completedAt, photos }) => (
+            <li key={id} className="space-y-2 py-3 first:pt-0 last:pb-0">
+              <div>
+                <p className="font-medium wrap-break-word">{title}</p>
+                <p className="text-sm text-text-secondary">
+                  {[completedAt && 'Hoàn thành ngày ' + formatDateVN(completedAt), photos.length === 0 && 'Chưa có ảnh'].filter(Boolean).join(' · ')}
+                </p>
+              </div>
+              {photos.length > 0 && <PhotoGrid photos={photos} showTitles={false} />}
+            </li>
+          ))}
         </ul>
       </section>
       <ApprovalTimeline title="Lịch sử nghiệm thu" items={record.history.map((event) => ({

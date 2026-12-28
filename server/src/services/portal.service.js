@@ -87,26 +87,36 @@ export const listTasks = async (projectId, user, { page = 1, limit = 50 }) => {
 
 // QĐ-18: chỉ ảnh jpg, png của công việc đã duyệt, đúng vòng nộp được duyệt
 // (vòng = số lần bị trả lại + 1), trừ ảnh quản lý đã ẩn.
+const visiblePhotos = (taskWhere) => ({
+  where: {
+    fileType: ['image/jpeg', 'image/png'],
+    hiddenFromCustomer: false,
+    [Op.and]: sequelize.where(
+      sequelize.col('TaskEvidence.submission_round'),
+      Op.eq,
+      sequelize.literal('"task"."rejection_count" + 1'),
+    ),
+  },
+  attributes: ['id', 'filePath', 'fileName', 'createdAt'],
+  include: [{
+    model: Task,
+    as: 'task',
+    attributes: ['id', 'title', 'completedAt'],
+    where: { ...taskWhere, status: 'DONE', warrantyRequestId: null },
+  }],
+  order: [[{ model: Task, as: 'task' }, 'completedAt', 'DESC'], ['id', 'ASC']],
+})
+
+// Không kiểm tra quyền: nơi gọi đã kiểm tra người dùng được xem dự án.
+export const findTaskPhotos = async (projectId, taskIds) => {
+  const rows = await TaskEvidence.findAll(visiblePhotos({ projectId, id: taskIds }))
+  return withSignedUrls(rows.map((r) => r.toJSON()))
+}
+
 export const listPhotos = async (projectId, user, { page = 1, limit = 24 }) => {
   await assertCustomerOwnsProject(projectId, user)
   const { count, rows } = await TaskEvidence.findAndCountAll({
-    where: {
-      fileType: ['image/jpeg', 'image/png'],
-      hiddenFromCustomer: false,
-      [Op.and]: sequelize.where(
-        sequelize.col('TaskEvidence.submission_round'),
-        Op.eq,
-        sequelize.literal('"task"."rejection_count" + 1'),
-      ),
-    },
-    attributes: ['id', 'filePath', 'fileName', 'createdAt'],
-    include: [{
-      model: Task,
-      as: 'task',
-      attributes: ['id', 'title', 'completedAt'],
-      where: { projectId, status: 'DONE', warrantyRequestId: null },
-    }],
-    order: [[{ model: Task, as: 'task' }, 'completedAt', 'DESC'], ['id', 'ASC']],
+    ...visiblePhotos({ projectId }),
     limit,
     offset: (page - 1) * limit,
   })

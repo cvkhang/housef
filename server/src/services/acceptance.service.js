@@ -3,6 +3,7 @@ import { Op } from 'sequelize'
 import { Acceptance, Contract, Customer, Project, Task, User, sequelize } from '../models/index.js'
 import { logActivity } from './activity.service.js'
 import { renderPdf } from './pdf.service.js'
+import { findTaskPhotos } from './portal.service.js'
 import AppError from '../utils/app-error.js'
 import { ACCEPTANCE_STATUS as STATUS, TASK_STATUS, USER_ROLE } from '../utils/constants.js'
 import { assertCanManageProject, assertCanViewProject, assertCustomerOwnsProject } from '../utils/project-auth.js'
@@ -49,13 +50,30 @@ const findAcceptance = async (projectId, id, user, transaction) => {
   return { acceptance, contract }
 }
 
+// Tên công việc lấy từ bản chụp trong phiếu; ngày xong và ảnh lấy từ công việc hiện tại.
+// Nội bộ và khách nhận cùng bộ ảnh, để quản lý thấy đúng những gì khách sẽ thấy trước khi gửi.
+const withTaskResults = async (projectId, tasks) => {
+  const taskIds = tasks.map(({ id }) => id)
+  const [completed, photos] = await Promise.all([
+    Task.findAll({ where: { projectId, id: taskIds, status: TASK_STATUS.DONE }, attributes: ['id', 'completedAt'] }),
+    findTaskPhotos(projectId, taskIds),
+  ])
+  const completedAt = new Map(completed.map((task) => [task.id, task.completedAt]))
+  return tasks.map(({ id, title }) => ({
+    id, title,
+    completedAt: completedAt.get(id) ?? null,
+    photos: photos.filter(({ task }) => task.id === id),
+  }))
+}
+
 export const getAcceptance = async (projectId, id, user) => {
   const { acceptance } = await findAcceptance(projectId, id, user)
+  const record = acceptance.toJSON()
   if (user.role === USER_ROLE.CUSTOMER && acceptance.status === STATUS.CHANGES_REQUESTED) {
     const { title, description, tasks } = acceptance.history.at(-2)
-    return { ...acceptance.toJSON(), title, description, tasks }
+    Object.assign(record, { title, description, tasks })
   }
-  return acceptance
+  return { ...record, tasks: await withTaskResults(projectId, record.tasks) }
 }
 
 const completedTasks = async (projectId, taskIds, transaction) => {

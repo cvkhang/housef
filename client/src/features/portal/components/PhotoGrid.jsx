@@ -6,7 +6,8 @@ const caption = (photo) =>
   [photo.task?.title, photo.task?.completedAt && `xong ngày ${formatDateVN(photo.task.completedAt)}`].filter(Boolean).join(', ');
 
 // DESIGN.md mục 5.4: lưới 2 cột trên điện thoại, 3–4 cột trên máy tính, bấm thì phóng to.
-export default function PhotoGrid({ photos }) {
+// showTitles={false} khi ảnh đã nằm dưới tên công việc của nó.
+export default function PhotoGrid({ photos, showTitles = true }) {
   const [viewing, setViewing] = useState(null);
   const images = photos.map((p) => ({ src: p.fileUrl, alt: caption(p) || p.fileName, caption: caption(p) }));
 
@@ -23,7 +24,7 @@ export default function PhotoGrid({ photos }) {
             >
               <img src={photo.fileUrl} alt="" loading="lazy" className="aspect-4/3 w-full bg-subtle object-cover" />
             </button>
-            <p className="mt-1 truncate text-sm text-text-secondary">{photo.task?.title}</p>
+            {showTitles && <p className="mt-1 truncate text-sm text-text-secondary">{photo.task?.title}</p>}
           </li>
         ))}
       </ul>
