@@ -2,7 +2,7 @@
 
 Agent mới đọc file này thay vì đọc lại lịch sử chat. Cập nhật khi xong một phân hệ hoặc khi trạng thái môi trường đổi. Chi tiết từng thay đổi ở `nhat-ky-ai.md`.
 
-Cập nhật ngày 16/12/2026, sau khi chạy diễn tập phần 6.
+Cập nhật ngày 28/12/2026, sau khi chạy migration 016.
 
 ## Đã xong
 
@@ -34,8 +34,8 @@ Cập nhật ngày 16/12/2026, sau khi chạy diễn tập phần 6.
 
 ## Môi trường
 
-- **Supabase** (dùng chung dev và demo): đã sao lưu dữ liệu và chạy migration 001–015. Không chạy `db:seed`/`db:reset`. Migration 015 tạo bảng bảo hành có RLS, mốc bàn giao và liên kết với công việc.
-- **Dữ liệu demo trên Supabase** được dựng lại từ hai kịch bản mô phỏng. Dùng A8 (ID 29) để thao tác và B2 (ID 28) để mở kết quả cuối luồng. Server giữ nguyên 15 migration. Dùng bộ tài khoản mới trong [kịch bản diễn tập](datn/kich-ban-dien-tap.md#dữ-liệu-cho-demo-2412).
+- **Supabase** (dùng chung dev và demo): đã sao lưu dữ liệu và chạy migration 001–016. Không chạy `db:seed`/`db:reset`. Migration 015 tạo bảng bảo hành có RLS, mốc bàn giao và liên kết với công việc.
+- **Dữ liệu demo trên Supabase** được dựng lại từ hai kịch bản mô phỏng. Dùng A8 (ID 29) để thao tác và B2 (ID 28) để mở kết quả cuối luồng. Dùng bộ tài khoản mới trong [kịch bản diễn tập](datn/kich-ban-dien-tap.md#dữ-liệu-cho-demo-2412).
 - **Storage:** 25/53 tệp cũ đã chép sang `housef-private`; 28 tệp còn lại vốn không tồn tại (URL seed). Bucket cũ `evidences` giữ đến sau demo 24/12 (sinh viên chốt 15/12), sau đó hỏi lại rồi mới xoá.
 - **Máy sinh viên:** repo ở `D:\STUDY\HUST\Subject\DATN\housef`. Việc cần Supabase thật (migrate, storage) chạy ở đó; sao lưu trước mỗi lần vào `D:\STUDY\HUST\Subject\DATN\backup-supabase\`.
 - **Render/Vercel** đã thử luồng demo trên bản public, gồm đăng nhập, ảnh riêng tư và hai PDF. Khi đối chiếu dashboard, Render chạy `1313ba8` và Vercel phục vụ `housef.vercel.app` từ `0e628b0`. Commit `0e628b0` chỉ thay đổi tài liệu.
