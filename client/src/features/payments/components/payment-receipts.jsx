@@ -33,7 +33,7 @@ export default function PaymentReceipts({ projectId, milestone, milestones, port
         footer={canManage && Number(milestone.remainingAmount) > 0 && (isLaterUnpaid
           ? <p className="wrap-break-word text-sm text-text-secondary">Cần thu đủ đợt “{unpaid.title}” trước</p>
           : <Button onClick={() => setRecording(true)}>Ghi nhận khoản thu</Button>)}>
-        {canManage && milestone.dueType === 'ACCEPTANCE' && !milestone.effectiveDueDate && (
+        {canManage && milestone.dueType === 'ACCEPTANCE' && !milestone.isSettlement && !milestone.effectiveDueDate && (
           <div className="mb-6"><PaymentAcceptance projectId={projectId} milestone={milestone} usedIds={usedAcceptanceIds} /></div>
         )}
         <h3 className="mb-3 font-semibold">{portal ? 'Các lần thanh toán' : 'Các lần thu'}</h3>

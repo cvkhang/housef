@@ -1,6 +1,7 @@
 
 import { ClipboardCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Badge from '../../../components/ui/Badge';
 import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -46,7 +47,10 @@ export default function AcceptanceList({ projectId, portal = false, onOpen, onCr
                       <span className="truncate">{item.title}</span>
                     </Button>
                   )}
-                  <StatusLabel kind={kind}>{label}</StatusLabel>
+                  <div className="flex items-center gap-3">
+                    {item.isHandover && <Badge>Bàn giao</Badge>}
+                    <StatusLabel kind={kind}>{label}</StatusLabel>
+                  </div>
                 </li>
               );
             })}

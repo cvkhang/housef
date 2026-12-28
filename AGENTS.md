@@ -42,6 +42,7 @@ Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 1
 - 28/12: lịch thanh toán lập được khi chưa có phiếu nghiệm thu, gắn phiếu vào đợt sau (migration 016); 177 test đạt.
 - 28/12: sau khi đã thu tiền vẫn điều chỉnh được các đợt chưa thu, bắt buộc ghi lý do; đợt đã thu giữ nguyên, đợt mới chỉ thêm sau đợt đã thu cuối cùng; 178 test đạt.
 - 28/12: siết lịch thanh toán: quyết toán luôn là đợt cuối (sau nó chỉ có một khoản giữ lại bảo hành), thu lần lượt từng đợt, hủy được khoản thu ghi nhầm; 182 test đạt. Quy tắc và nguồn ở `docs/datn/quyet-dinh.md`.
+- 28/12: phiếu nghiệm thu chia giai đoạn và bàn giao; quyết toán và bảo hành tự theo phiếu bàn giao; sau khi thu tiền, đổi lịch phải được khách duyệt; khóa công việc trong phiếu đã gửi khách (QĐ-26); 185 test đạt. Migration 017, 018.
 - Đã chốt giữ nguyên (13/12): tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày).
 
 ## 4. Stack và lệnh

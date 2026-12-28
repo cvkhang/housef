@@ -13,7 +13,8 @@ export default function PortalShell() {
   const currentId = projectId ?? (projects[0] ? String(projects[0].id) : null);
   const current = projects.find((p) => String(p.id) === currentId);
   const { data: overview } = usePortalProject(currentId);
-  const pending = (overview?.pendingChangeOrders ?? 0) + (overview?.pendingDesigns ?? 0) + (overview?.pendingAcceptances ?? 0);
+  const pending = (overview?.pendingChangeOrders ?? 0) + (overview?.pendingDesigns ?? 0) + (overview?.pendingAcceptances ?? 0)
+    + (overview?.pendingPaymentRevisions ?? 0);
 
   const nav = [
     currentId && { to: `/portal/p/${currentId}`, label: 'Tiến độ', icon: ClipboardList, end: true },

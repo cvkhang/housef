@@ -5,14 +5,19 @@ import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import Drawer from '../../../components/ui/Drawer';
 import Input from '../../../components/ui/Input';
 import Pagination from '../../../components/ui/Pagination';
+import Select from '../../../components/ui/Select';
 import { SkeletonText } from '../../../components/ui/Skeleton';
 import Textarea from '../../../components/ui/Textarea';
 import useSearchParamState from '../../../lib/use-search-param-state';
-import { useProjectTasks } from '../../tasks/hooks/useTasks';
-import { saveAcceptance, submitAcceptance } from '../api/acceptance-api';
-import { useAcceptance, useAcceptanceMutation } from '../hooks/use-acceptances';
+import { deleteAcceptance, saveAcceptance, submitAcceptance } from '../api/acceptance-api';
+import { useAcceptableTasks, useAcceptance, useAcceptanceMutation } from '../hooks/use-acceptances';
 import { AcceptanceStatus, AcceptanceDetails, AcceptancePdfButton } from './acceptance-details';
 import AcceptanceList from './acceptance-list';
+
+const kinds = [
+  { value: 'STAGE', label: 'Giai đoạn' },
+  { value: 'HANDOVER', label: 'Bàn giao toàn công trình' },
+];
 
 export default function AcceptancePanel({ projectId, canManage }) {
   const [id, setId] = useSearchParamState('acceptance');
@@ -29,8 +34,10 @@ export default function AcceptancePanel({ projectId, canManage }) {
 function AcceptanceDrawer({ projectId, id, canManage, onClose }) {
   const [editing, setEditing] = useState(false);
   const [sending, setSending] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const query = useAcceptance(projectId, id, false);
   const submit = useAcceptanceMutation(projectId, () => submitAcceptance(projectId, id));
+  const remove = useAcceptanceMutation(projectId, () => deleteAcceptance(projectId, id));
   const record = query.data;
   const editable = canManage && ['DRAFT', 'CHANGES_REQUESTED'].includes(record?.status);
   if (editing && editable) {
@@ -43,6 +50,7 @@ function AcceptanceDrawer({ projectId, id, canManage, onClose }) {
         status={record && <AcceptanceStatus status={record.status} />}
         footer={editable ? (
           <>
+            {record.status === 'DRAFT' && <Button variant="ghost" onClick={() => setDeleting(true)}>Xóa phiếu</Button>}
             <Button variant="secondary" onClick={() => setEditing(true)}>Sửa phiếu</Button>
             <Button onClick={() => setSending(true)}>Gửi khách nghiệm thu</Button>
           </>
@@ -54,18 +62,21 @@ function AcceptanceDrawer({ projectId, id, canManage, onClose }) {
       {sending && <ConfirmDialog open title="Gửi phiếu cho khách?" description="Khách sẽ xem và xác nhận trên cổng khách hàng"
         confirmLabel="Gửi khách nghiệm thu" loading={submit.isPending} onClose={() => setSending(false)}
         onConfirm={() => submit.mutate(undefined, { onSuccess: () => setSending(false) })} />}
+      {deleting && <ConfirmDialog open tone="danger" title="Xóa phiếu nháp?" confirmLabel="Xóa phiếu" loading={remove.isPending}
+        onClose={() => setDeleting(false)} onConfirm={() => remove.mutate(undefined, { onSuccess: onClose })} />}
     </>
   );
 }
 
 function AcceptanceForm({ projectId, record, onClose, onSaved }) {
+  const [isHandover, setIsHandover] = useState(record?.isHandover ?? false);
   const [title, setTitle] = useState(record?.title ?? '');
   const [description, setDescription] = useState(record?.description ?? '');
   const [selected, setSelected] = useState(record?.tasks ?? []);
   const [page, setPage] = useState(1);
-  const tasks = useProjectTasks(projectId, { page, limit: 20, status: 'DONE' });
+  const tasks = useAcceptableTasks(projectId, { page, limit: 20, acceptanceId: record?.id }, !isHandover);
   const save = useAcceptanceMutation(projectId, (fields) => saveAcceptance(projectId, record?.id, fields));
-  const changed = title !== (record?.title ?? '') || description !== (record?.description ?? '')
+  const changed = isHandover !== (record?.isHandover ?? false) || title !== (record?.title ?? '') || description !== (record?.description ?? '')
     || selected.map(({ id }) => id).sort().join(',') !== (record?.tasks ?? []).map(({ id }) => id).sort().join(',');
 
   const toggle = (task) => {
@@ -76,22 +87,24 @@ function AcceptanceForm({ projectId, record, onClose, onSaved }) {
 
   return (
     <Drawer open onClose={onClose} dirty={changed} title={record ? 'Sửa phiếu nghiệm thu' : 'Lập phiếu nghiệm thu'}
-      footer={<Button type="submit" form="acceptance-form" disabled={selected.length === 0} loading={save.isPending}>Lưu phiếu</Button>}>
+      footer={<Button type="submit" form="acceptance-form" disabled={!isHandover && selected.length === 0} loading={save.isPending}>Lưu phiếu</Button>}>
       <form id="acceptance-form" className="space-y-4" onSubmit={(event) => {
         event.preventDefault();
-        save.mutate({ title, description, taskIds: selected.map(({ id }) => id) }, { onSuccess: onSaved });
+        save.mutate({ title, description, isHandover, taskIds: isHandover ? [] : selected.map(({ id }) => id) }, { onSuccess: onSaved });
       }}>
+        {!record && <Select label="Loại phiếu" options={kinds} value={isHandover ? 'HANDOVER' : 'STAGE'}
+          onChange={(event) => setIsHandover(event.target.value === 'HANDOVER')} />}
         <Input label="Tên phiếu" required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} />
         <Textarea label="Nội dung nghiệm thu" maxLength={4000}
           placeholder="Ví dụ: Tủ bếp acrylic dài 3,2 m, kiểm tra bề mặt cánh, ray trượt và đèn tủ…" value={description} onChange={(event) => setDescription(event.target.value)} />
-        <fieldset>
+        {isHandover ? <p className="text-sm text-text-secondary">Gồm mọi công việc của dự án</p> : <fieldset>
           <legend className="mb-2 text-sm font-medium">Công việc đã hoàn thành · đã chọn {selected.length}</legend>
           {tasks.isPending ? <SkeletonText lines={3} /> : tasks.isError ? (
             <Button variant="secondary" onClick={() => tasks.refetch()}>Thử tải lại công việc</Button>
           ) : (
             <>
-              {tasks.data.data.tasks.length === 0 && <p className="text-sm text-text-secondary">Chưa có công việc hoàn thành</p>}
-              {tasks.data.data.tasks.map((task) => {
+              {tasks.data.tasks.length === 0 && <p className="text-sm text-text-secondary">Không còn công việc hoàn thành chưa nghiệm thu</p>}
+              {tasks.data.tasks.map((task) => {
                 const checked = selected.some(({ id }) => id === task.id);
                 return (
                   <label key={task.id} className="flex min-h-11 items-center gap-3 border-b border-border text-sm">
@@ -101,11 +114,11 @@ function AcceptanceForm({ projectId, record, onClose, onSaved }) {
                   </label>
                 );
               })}
-              <Pagination page={page} totalPages={tasks.data.data.totalPages} total={tasks.data.data.total} onChange={setPage} />
+              <Pagination page={page} totalPages={tasks.data.totalPages} total={tasks.data.total} onChange={setPage} />
             </>
           )}
-        </fieldset>
-        {selected.length > 0 && (
+        </fieldset>}
+        {!isHandover && selected.length > 0 && (
           <ul className="space-y-1">
             {selected.map((task) => <li key={task.id}>
               <Button variant="ghost" className="max-w-full" title={task.title} onClick={() => toggle(task)}>

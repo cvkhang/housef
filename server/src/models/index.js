@@ -19,6 +19,7 @@ import DesignVersion from './design-version.js'
 import Acceptance from './acceptance.js'
 import PaymentMilestone from './payment-milestone.js'
 import Payment from './payment.js'
+import PaymentPlanRevision from './payment-plan-revision.js'
 import MaterialRequest from './material-request.js'
 import WarrantyRequest from './warranty-request.js'
 
@@ -156,12 +157,12 @@ PaymentMilestone.belongsTo(Acceptance, { foreignKey: 'acceptance_id', as: 'accep
 PaymentMilestone.hasMany(Payment, { foreignKey: 'milestone_id', as: 'payments' })
 Payment.belongsTo(PaymentMilestone, { foreignKey: 'milestone_id', as: 'milestone' })
 Payment.belongsTo(User, { foreignKey: 'received_by', as: 'receiver' })
+PaymentPlanRevision.belongsTo(Contract, { foreignKey: 'contract_id', as: 'contract' })
 
 MaterialRequest.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
 MaterialRequest.belongsTo(BoqItem, { foreignKey: 'boq_item_id', as: 'item' })
 MaterialRequest.belongsTo(User, { foreignKey: 'requested_by', as: 'requester' })
 
-Project.belongsTo(Acceptance, { foreignKey: 'warranty_acceptance_id', as: 'warrantyAcceptance' })
 WarrantyRequest.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
 WarrantyRequest.belongsTo(User, { foreignKey: 'requested_by', as: 'requester' })
 WarrantyRequest.hasOne(Task, { foreignKey: 'warranty_request_id', as: 'activeTask' })
@@ -173,6 +174,7 @@ export {
   Acceptance,
   PaymentMilestone,
   Payment,
+  PaymentPlanRevision,
   sequelize,
   User,
   Project,

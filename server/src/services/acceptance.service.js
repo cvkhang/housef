@@ -1,6 +1,6 @@
 import { companyHeader } from '../config/company.js'
 import { Op } from 'sequelize'
-import { Acceptance, Contract, Customer, Project, Task, User, sequelize } from '../models/index.js'
+import { Acceptance, Contract, Customer, PaymentMilestone, Project, Task, User, sequelize } from '../models/index.js'
 import { logActivity } from './activity.service.js'
 import { renderPdf } from './pdf.service.js'
 import { findTaskPhotos } from './portal.service.js'
@@ -8,7 +8,7 @@ import AppError from '../utils/app-error.js'
 import { ACCEPTANCE_STATUS as STATUS, TASK_STATUS, USER_ROLE } from '../utils/constants.js'
 import { assertCanManageProject, assertCanViewProject, assertCustomerOwnsProject } from '../utils/project-auth.js'
 
-const listFields = ['id', 'title', 'status', 'confirmedAt', 'round']
+const listFields = ['id', 'title', 'isHandover', 'status', 'confirmedAt', 'round']
 const detailFields = [...listFields, 'description', 'tasks', 'history']
 const contractFields = ['id', 'projectId', 'status', 'code']
 
@@ -39,7 +39,9 @@ const findAcceptance = async (projectId, id, user, transaction) => {
   if (isCustomer) await assertCustomerOwnsProject(projectId, user)
   else await assertCanViewProject(projectId, user)
 
-  const contract = await Contract.findOne({ where: { projectId }, attributes: contractFields })
+  const contract = await Contract.findOne({
+    where: { projectId }, attributes: contractFields, transaction, lock: transaction?.LOCK.UPDATE,
+  })
   const acceptance = contract && await Acceptance.findOne({
     where: { id, contractId: contract.id }, attributes: detailFields,
     transaction, lock: transaction?.LOCK.UPDATE,
@@ -76,25 +78,76 @@ export const getAcceptance = async (projectId, id, user) => {
   return { ...record, tasks: await withTaskResults(projectId, record.tasks) }
 }
 
-const completedTasks = async (projectId, taskIds, transaction) => {
-  const tasks = await Task.findAll({
-    where: { projectId, id: taskIds, status: TASK_STATUS.DONE },
-    attributes: ['id', 'title'], transaction, lock: transaction.LOCK.SHARE, order: [['id', 'ASC']],
+// Mỗi công việc chỉ nằm trong một phiếu nghiệm thu, tính cả phiếu nháp.
+const acceptableTasks = (contract, acceptanceId = 0) => ({
+  where: {
+    projectId: contract.projectId, status: TASK_STATUS.DONE, warrantyRequestId: null,
+    [Op.and]: sequelize.literal(`NOT EXISTS (
+      SELECT 1 FROM acceptances a, jsonb_array_elements(a.tasks) item
+      WHERE a.contract_id = :contractId AND a.id <> :acceptanceId AND a.deleted_at IS NULL
+        AND (item->>'id')::int = "Task"."id")`),
+  },
+  replacements: { contractId: contract.id, acceptanceId },
+  attributes: ['id', 'title'], order: [['id', 'ASC']],
+})
+
+export const listAcceptableTasks = async (projectId, { acceptanceId, page = 1, limit = 20 }, user) => {
+  await assertCanManageProject(projectId, user)
+  const contract = await Contract.findOne({ where: { projectId }, attributes: contractFields })
+  if (!contract) return { tasks: [], total: 0, totalPages: 0 }
+  const { rows, count } = await Task.findAndCountAll({
+    ...acceptableTasks(contract, acceptanceId), limit: Number(limit), offset: (page - 1) * limit,
   })
-  if (tasks.length !== taskIds.length) {
-    throw new AppError(422, 'Chỉ chọn công việc đã hoàn thành trong dự án này', 'INVALID_ACCEPTANCE_TASKS')
-  }
-  // Giữ tên lúc gửi để biên bản giữ đúng phạm vi khách đã xem.
-  return tasks.map(({ id, title }) => ({ id, title }))
+  return { tasks: rows, total: count, totalPages: Math.ceil(count / limit) }
 }
 
-export const createAcceptance = async (projectId, { title, description, taskIds }, user) => {
+const stageTasks = async (contract, acceptanceId, taskIds, transaction) => {
+  const query = acceptableTasks(contract, acceptanceId)
+  const tasks = await Task.findAll({
+    ...query, where: { ...query.where, id: taskIds }, transaction, lock: transaction.LOCK.SHARE,
+  })
+  if (taskIds.length === 0 || tasks.length !== taskIds.length) {
+    throw new AppError(422, 'Chỉ chọn công việc đã hoàn thành và chưa thuộc phiếu nghiệm thu khác', 'INVALID_ACCEPTANCE_TASKS')
+  }
+  return tasks
+}
+
+// Bàn giao là nghiệm thu toàn công trình: mọi công việc đã xong và các phiếu giai đoạn đã được khách xác nhận.
+const handoverTasks = async (contract, transaction) => {
+  const tasks = await Task.findAll({
+    where: { projectId: contract.projectId, warrantyRequestId: null, status: { [Op.ne]: TASK_STATUS.CANCELLED } },
+    attributes: ['id', 'title', 'status'], order: [['id', 'ASC']], transaction, lock: transaction.LOCK.SHARE,
+  })
+  if (tasks.length === 0 || tasks.some(({ status }) => status !== TASK_STATUS.DONE)) {
+    throw new AppError(422, 'Cần hoàn thành mọi công việc trước khi nghiệm thu bàn giao', 'HANDOVER_TASKS_OPEN')
+  }
+  const openStages = await Acceptance.count({
+    where: { contractId: contract.id, isHandover: false, status: { [Op.ne]: STATUS.CONFIRMED } }, transaction,
+  })
+  if (openStages > 0) {
+    throw new AppError(422, 'Cần khách xác nhận hết phiếu giai đoạn trước khi nghiệm thu bàn giao', 'HANDOVER_STAGES_OPEN')
+  }
+  return tasks
+}
+
+// Giữ tên lúc gửi để biên bản giữ đúng phạm vi khách đã xem.
+const snapshotTasks = async (contract, { id, isHandover }, taskIds, transaction) => {
+  const tasks = isHandover ? await handoverTasks(contract, transaction) : await stageTasks(contract, id, taskIds, transaction)
+  return tasks.map((task) => ({ id: task.id, title: task.title }))
+}
+
+export const createAcceptance = async (projectId, { title, description, isHandover, taskIds }, user) => {
   await assertCanManageProject(projectId, user)
   return sequelize.transaction(async (transaction) => {
-    const contract = await Contract.findOne({ where: { projectId, status: 'SIGNED' }, attributes: ['id'], transaction })
+    const contract = await Contract.findOne({
+      where: { projectId, status: 'SIGNED' }, attributes: contractFields, transaction, lock: transaction.LOCK.UPDATE,
+    })
     if (!contract) throw new AppError(409, 'Cần ký hợp đồng trước khi lập phiếu nghiệm thu', 'CONTRACT_NOT_SIGNED')
-    const tasks = await completedTasks(projectId, taskIds, transaction)
-    const record = await Acceptance.create({ contractId: contract.id, title, description, tasks, createdBy: user.userId }, { transaction })
+    if (isHandover && await Acceptance.count({ where: { contractId: contract.id, isHandover }, transaction })) {
+      throw new AppError(409, 'Dự án đã có phiếu nghiệm thu bàn giao', 'HANDOVER_EXISTS')
+    }
+    const tasks = await snapshotTasks(contract, { isHandover }, taskIds, transaction)
+    const record = await Acceptance.create({ contractId: contract.id, title, description, isHandover, tasks, createdBy: user.userId }, { transaction })
     await logActivity(user.userId, 'CREATE', 'ACCEPTANCE', record.id, { projectId }, transaction)
     return record
   })
@@ -103,21 +156,35 @@ export const createAcceptance = async (projectId, { title, description, taskIds 
 export const updateAcceptance = async (projectId, id, { title, description, taskIds }, user) => {
   await assertCanManageProject(projectId, user)
   return sequelize.transaction(async (transaction) => {
-    const { acceptance } = await findAcceptance(projectId, id, user, transaction)
+    const { acceptance, contract } = await findAcceptance(projectId, id, user, transaction)
     if (![STATUS.DRAFT, STATUS.CHANGES_REQUESTED].includes(acceptance.status)) {
       throw new AppError(409, 'Chỉ sửa được phiếu nháp hoặc phiếu đang cần xử lý lại', 'ACCEPTANCE_STATE')
     }
-    const tasks = await completedTasks(projectId, taskIds, transaction)
+    const tasks = await snapshotTasks(contract, acceptance, taskIds, transaction)
     await acceptance.update({ title, description, tasks }, { transaction })
     await logActivity(user.userId, 'UPDATE', 'ACCEPTANCE', id, { projectId }, transaction)
     return acceptance
   })
 }
 
-export const submitAcceptance = async (projectId, id, user) => {
+export const deleteAcceptance = async (projectId, id, user) => {
   await assertCanManageProject(projectId, user)
   return sequelize.transaction(async (transaction) => {
     const { acceptance } = await findAcceptance(projectId, id, user, transaction)
+    if (acceptance.status !== STATUS.DRAFT) {
+      throw new AppError(409, 'Chỉ xóa được phiếu nháp', 'ACCEPTANCE_STATE')
+    }
+    await PaymentMilestone.update({ acceptanceId: null }, { where: { acceptanceId: id }, transaction })
+    await acceptance.destroy({ transaction })
+    await logActivity(user.userId, 'DELETE', 'ACCEPTANCE', id, { projectId, title: acceptance.title }, transaction)
+    return { id }
+  })
+}
+
+export const submitAcceptance = async (projectId, id, user) => {
+  await assertCanManageProject(projectId, user)
+  return sequelize.transaction(async (transaction) => {
+    const { acceptance, contract } = await findAcceptance(projectId, id, user, transaction)
     if (![STATUS.DRAFT, STATUS.CHANGES_REQUESTED].includes(acceptance.status)) {
       throw new AppError(409, 'Phiếu này đang chờ khách hoặc đã được xác nhận', 'ACCEPTANCE_STATE')
     }
@@ -128,7 +195,7 @@ export const submitAcceptance = async (projectId, id, user) => {
     })
     if (!account) throw new AppError(409, 'Dự án cần có tài khoản khách đang hoạt động để gửi phiếu', 'CUSTOMER_ACCOUNT_REQUIRED')
 
-    const tasks = await completedTasks(projectId, acceptance.tasks.map(({ id: taskId }) => taskId), transaction)
+    const tasks = await snapshotTasks(contract, acceptance, acceptance.tasks.map((task) => task.id), transaction)
     const round = acceptance.round + 1
     const history = [...acceptance.history, {
       status: STATUS.PENDING_CUSTOMER, at: new Date(), round,
@@ -169,7 +236,7 @@ export const getAcceptancePdf = async (projectId, id, user) => {
     defaultStyle: { font: 'Roboto', fontSize: 11 },
     content: [
       companyHeader(),
-      { text: 'Biên bản nghiệm thu', fontSize: 19, bold: true, margin: [0, 0, 0, 14] },
+      { text: acceptance.isHandover ? 'Biên bản nghiệm thu bàn giao' : 'Biên bản nghiệm thu giai đoạn', fontSize: 19, bold: true, margin: [0, 0, 0, 14] },
       { text: 'Phiếu NT-' + id + ' · Hợp đồng ' + contract.code },
       { text: 'Dự án: ' + project.name },
       { text: 'Khách hàng: ' + (project.customer?.name ?? confirmation.customer ?? '') },
@@ -177,6 +244,10 @@ export const getAcceptancePdf = async (projectId, id, user) => {
       { text: acceptance.description, margin: [0, 0, 0, 10] },
       { text: 'Công việc được nghiệm thu', bold: true },
       { ul: acceptance.tasks.map(({ title }) => title), margin: [0, 4, 0, 12] },
+      ...(confirmation.note ? [
+        { text: 'Tồn tại cần khắc phục', bold: true },
+        { text: confirmation.note, margin: [0, 4, 0, 12] },
+      ] : []),
       { text: 'Xác nhận trên HouseF: ' + (confirmation.customer ?? '') + ' · ' + new Intl.DateTimeFormat('vi-VN', {
         dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh',
       }).format(acceptance.confirmedAt) },

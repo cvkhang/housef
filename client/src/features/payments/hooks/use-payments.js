@@ -22,7 +22,10 @@ export function usePaymentMutation(projectId, mutationFn) {
   return useMutation({
     mutationFn,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['payments', projectId] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['payments', projectId] }),
+        queryClient.invalidateQueries({ queryKey: ['portal', 'projects', projectId] }),
+      ]);
     },
   });
 }

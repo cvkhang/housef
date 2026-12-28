@@ -13,6 +13,11 @@ export async function savePlan(projectId, fields) {
   return data.data;
 }
 
+export async function decideRevision(projectId, id, portal, action, note) {
+  const { data } = await apiClient.post(path(projectId, portal) + '/revisions/' + id + '/' + action, { note });
+  return data.data;
+}
+
 export async function linkAcceptance(projectId, id, acceptanceId) {
   const { data } = await apiClient.put(path(projectId) + '/' + id + '/acceptance', { acceptanceId });
   return data.data;

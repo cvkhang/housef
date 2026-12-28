@@ -22,7 +22,8 @@ const newMilestone = (fields) => ({
 // Thứ tự cố định: các đợt theo tiến độ, đợt quyết toán, rồi khoản giữ lại bảo hành.
 const initialRows = (milestones) => {
   if (!milestones.length) return [newMilestone(), newMilestone({ title: 'Quyết toán', dueType: 'ACCEPTANCE', isSettlement: true })];
-  const rows = milestones.map((row) => ({ ...row, key: row.id, percentage: String(Number(row.percentage)) }));
+  const rows = milestones.map((row) => ({ ...row, key: row.id, percentage: String(Number(row.percentage)),
+    acceptanceId: row.isSettlement ? null : row.acceptanceId }));
   const isRetention = (row) => row.dueType === 'WARRANTY_END';
   return [
     ...rows.filter((row) => !row.isSettlement && !isRetention(row)),
@@ -124,7 +125,8 @@ export default function PaymentPlanForm({ projectId, summary, milestones, onClos
     // Phiếu khách đã xác nhận thì đợt đã đến hạn, không đổi phiếu hay bỏ đợt.
     const isConfirmed = row.dueType === 'ACCEPTANCE' && Boolean(row.effectiveDueDate);
     const usedIds = rows.filter(({ key }) => key !== row.key).map(({ acceptanceId }) => acceptanceId);
-    const options = (acceptances.data?.acceptances ?? []).filter(({ id }) => !usedIds.includes(id)).map(({ id, title }) => ({ value: String(id), label: title }));
+    const options = (acceptances.data?.acceptances ?? []).filter(({ id, isHandover }) => !isHandover && !usedIds.includes(id))
+      .map(({ id, title }) => ({ value: String(id), label: title }));
     if (row.acceptanceId && !options.some(({ value }) => value === String(row.acceptanceId))) {
       options.unshift({ value: String(row.acceptanceId), label: row.acceptanceTitle ?? 'Phiếu NT-' + row.acceptanceId });
     }
@@ -148,8 +150,13 @@ export default function PaymentPlanForm({ projectId, summary, milestones, onClos
             <Select label="Đến hạn" options={dueTypes} value={row.dueType} disabled={isConfirmed}
               onChange={(event) => update(row.key, { dueType: event.target.value, dueDate: null, acceptanceId: null })} />
           )}
-          {row.dueType === 'ACCEPTANCE' ? (
-            <Select className={lastFieldClass} label="Phiếu nghiệm thu" options={options} value={row.acceptanceId ?? ''} disabled={isConfirmed}
+          {row.isSettlement ? (
+            <div className={lastFieldClass}>
+              <p className="text-sm font-medium">Đến hạn</p>
+              <p className="flex min-h-11 items-center text-text-secondary md:min-h-9">Sau nghiệm thu bàn giao</p>
+            </div>
+          ) : row.dueType === 'ACCEPTANCE' ? (
+            <Select className={lastFieldClass} label="Phiếu giai đoạn" options={options} value={row.acceptanceId ?? ''} disabled={isConfirmed}
               error={acceptances.isError && 'Chưa tải được phiếu'}
               onChange={(event) => update(row.key, {
                 acceptanceId: Number(event.target.value) || null, acceptanceTitle: event.target.selectedOptions[0].label,
@@ -170,7 +177,7 @@ export default function PaymentPlanForm({ projectId, summary, milestones, onClos
           <p aria-live="polite" className={'order-1 text-sm tabular-nums sm:order-none sm:mr-auto sm:self-center ' + (total === 10000 ? 'text-text-secondary' : 'text-danger')}>
             Tổng {(total / 100).toLocaleString('vi-VN')}{total !== 10000 && ' / 100'} %
           </p>
-          <Button type="submit" form="payment-plan" loading={save.isPending}>Lưu lịch</Button>
+          <Button type="submit" form="payment-plan" loading={save.isPending}>{hasLocked ? 'Gửi khách duyệt' : 'Lưu lịch'}</Button>
         </>
       )}>
       <form id="payment-plan" className="space-y-5" onSubmit={submit} noValidate>

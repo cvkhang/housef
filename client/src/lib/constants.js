@@ -236,6 +236,11 @@ export const PAYMENT_STATUS = {
   PAID: { label: 'Đã thu đủ', kind: 'done' },
 };
 
+export const PAYMENT_REVISION_STATUS = {
+  PENDING_CUSTOMER: { label: 'Chờ khách duyệt', portalLabel: 'Chờ bạn duyệt', kind: 'waiting' },
+  REJECTED: { label: 'Khách từ chối', portalLabel: 'Đã từ chối', kind: 'rejected' },
+};
+
 export const PAYMENT_DUE_TYPE = {
   DATE: 'Theo ngày',
   ACCEPTANCE: 'Sau nghiệm thu',

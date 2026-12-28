@@ -6,6 +6,7 @@ import Card from '../../../components/ui/Card';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import EmptyState from '../../../components/ui/EmptyState';
 import { SkeletonText } from '../../../components/ui/Skeleton';
+import Textarea from '../../../components/ui/Textarea';
 import { decideAcceptance } from '../../acceptances/api/acceptance-api';
 import { AcceptanceStatus, AcceptanceDetails, AcceptancePdfButton } from '../../acceptances/components/acceptance-details';
 import { usePayments } from '../../payments/hooks/use-payments';
@@ -15,6 +16,7 @@ import { useAcceptance, useAcceptanceMutation } from '../../acceptances/hooks/us
 export default function PortalAcceptance() {
   const { projectId, acceptanceId } = useParams();
   const [dialog, setDialog] = useState(null);
+  const [defects, setDefects] = useState('');
   const query = useAcceptance(projectId, acceptanceId, true);
   const payments = usePayments(projectId, true);
   const decision = useAcceptanceMutation(projectId, (fields) => decideAcceptance(projectId, acceptanceId, fields));
@@ -23,7 +25,8 @@ export default function PortalAcceptance() {
   if (query.isError) return <EmptyState title="Không mở được phiếu nghiệm thu"
     action={<Button variant="secondary" onClick={() => query.refetch()}>Thử lại</Button>} />;
 
-  const milestones = (payments.data?.milestones ?? []).filter((milestone) => milestone.acceptanceId === record.id);
+  const milestones = (payments.data?.milestones ?? []).filter(({ acceptanceId: linkedId, dueType }) =>
+    linkedId === record.id || (record.isHandover && dueType === 'ACCEPTANCE' && !linkedId));
   const isConfirming = dialog === 'confirm';
   return (
     <div className="space-y-4">
@@ -58,10 +61,13 @@ export default function PortalAcceptance() {
         confirmLabel={isConfirming ? 'Xác nhận nghiệm thu' : 'Gửi yêu cầu xử lý lại'}
         requireReason={!isConfirming} reasonPlaceholder="Ví dụ: Kiểm tra lại đèn ở khu vực bếp…"
         loading={decision.isPending} onClose={() => setDialog(null)}
-        onConfirm={(note) => decision.mutate({ confirmed: isConfirming, round: record.round, note }, {
+        onConfirm={(note) => decision.mutate({ confirmed: isConfirming, round: record.round, note: isConfirming ? defects : note }, {
           onSuccess: () => setDialog(null),
           onError: (error) => { if (error.response?.status === 409) setDialog(null); },
-        })} />}
+        })}>
+        {isConfirming && <Textarea label="Lỗi nhỏ cần khắc phục (nếu có)" rows={3} maxLength={2000} value={defects}
+          placeholder="Ví dụ: Chỉnh lại cánh tủ phòng ngủ trước ngày 15/01…" onChange={(event) => setDefects(event.target.value)} />}
+      </ConfirmDialog>}
     </div>
   );
 }

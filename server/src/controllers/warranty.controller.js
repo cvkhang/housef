@@ -12,17 +12,6 @@ export const get = async (req, res) => {
   res.json({ success: true, data })
 }
 
-export const handoverOptions = async (req, res) => {
-  const data = await service.listHandoverOptions(req.params.projectId, req.query, req.user)
-  res.json({ success: true, data })
-}
-
-export const open = async (req, res) => {
-  const { acceptanceId } = validatedBody(req)
-  const data = await service.openWarranty(req.params.projectId, acceptanceId, req.user)
-  res.json({ success: true, data })
-}
-
 export const create = async (req, res) => {
   const data = await service.createRequest(req.params.projectId, validatedBody(req), req.file, req.user)
   res.status(201).json({ success: true, data })

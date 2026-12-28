@@ -88,8 +88,14 @@ Tất cả là **quyết định của sinh viên**, chi tiết kỹ thuật ở
 
 - **Gửi lại phiếu nghiệm thu:** khi khách yêu cầu xử lý lại, quản lý có thể sửa và gửi lại cùng phiếu. Hệ thống lưu phạm vi và phản hồi theo từng lần gửi. Khách xác nhận phiên bản hiện đang chờ.
 - **Khoản giữ lại bảo hành:** quản lý nhập ngày hết hạn bảo hành trong lịch thanh toán để hệ thống xác định ngày đến hạn của khoản giữ lại.
-- **Gắn phiếu nghiệm thu vào đợt (chốt 28/12/2026):** đợt đến hạn sau nghiệm thu được để trống phiếu khi lập lịch lúc ký hợp đồng. Khi có phiếu, Trưởng hoặc Phó gắn vào đợt, kể cả sau khi đã thu tiền. Không đổi phiếu khi khách đã xác nhận.
-- **Điều chỉnh lịch thanh toán (chốt 28/12/2026):** tương ứng phụ lục hợp đồng ngoài đời. Đợt đã có khoản thu giữ nguyên, các đợt chưa thu được dời ngày, chèn, bỏ, chia lại tỷ lệ; đợt mới chỉ thêm sau đợt đã thu cuối cùng. Tổng vẫn 100% và đúng một đợt quyết toán, bắt buộc ghi lý do.
+- **Hai loại phiếu nghiệm thu (28/12/2026, sinh viên yêu cầu làm theo nghiệp vụ thực tế):**
+  - Ba mức ngoài đời và chỗ tương ứng: nghiệm thu từng công việc = quản lý duyệt công việc; nghiệm thu giai đoạn = phiếu giai đoạn; nghiệm thu hoàn thành để bàn giao = phiếu bàn giao.
+  - Mỗi công việc chỉ ở một phiếu giai đoạn. Phiếu bàn giao gồm mọi công việc (trừ việc đã hủy và việc bảo hành), mỗi hợp đồng một phiếu, chỉ lập và gửi được khi mọi công việc đã xong và mọi phiếu giai đoạn đã được xác nhận.
+  - Khách xác nhận được kèm lỗi nhỏ cần khắc phục, nội dung này in trong biên bản. Lỗi lớn thì yêu cầu xử lý lại: mở lại chính công việc đó, sửa rồi gửi lại cùng phiếu.
+  - Công việc trong phiếu đang chờ khách hoặc đã xác nhận không đổi trạng thái, không xóa được (QĐ-26).
+  - Nguồn: [các mức nghiệm thu theo Nghị định 207/2026](https://viendaotaocanbo.edu.vn/nghiem-thu-cong-trinh-xay-dung/), [thegioimoc.vn](https://thegioimoc.vn/nghiem-thu-noi-that/), [uphome.com.vn](https://uphome.com.vn/nghiem-thu-thi-cong-noi-that). Chưa xác minh nghị định có bắt buộc với nội thất nhà riêng hay không, chỉ dùng để tham khảo cách chia mức.
+- **Gắn phiếu vào đợt (chốt 28/12/2026):** đợt theo tiến độ để trống phiếu khi lập lịch, có phiếu giai đoạn thì Trưởng hoặc Phó gắn sau. Không đổi phiếu khi khách đã xác nhận. Đợt quyết toán tự theo phiếu bàn giao, không gắn tay.
+- **Điều chỉnh lịch thanh toán (chốt 28/12/2026):** tương ứng phụ lục hợp đồng ngoài đời. Đợt đã có khoản thu giữ nguyên, các đợt chưa thu được dời ngày, chèn, bỏ, chia lại tỷ lệ; đợt mới chỉ thêm sau đợt đã thu cuối cùng. Tổng vẫn 100% và đúng một đợt quyết toán, bắt buộc ghi lý do. Chưa thu tiền thì lưu thẳng; đã thu thì lịch mới chỉ áp dụng khi khách duyệt trên cổng, hoặc quản lý ghi nhận khách đồng ý kèm cách đồng ý. Mỗi lúc chỉ một đề nghị chờ duyệt.
 - **Quy tắc lịch thanh toán (28/12/2026, sinh viên yêu cầu làm theo nghiệp vụ phổ biến):**
   - Thứ tự: các đợt theo tiến độ → quyết toán (đến hạn khi khách xác nhận nghiệm thu bàn giao) → tối đa một khoản giữ lại đến hết bảo hành. Phát sinh cộng hoặc trừ vào đợt quyết toán.
   - Ngày đến hạn từ ngày ký trở đi và theo thứ tự; mỗi phiếu nghiệm thu gắn một đợt; thu đủ đợt trước mới thu đợt sau; khoản thu ghi nhầm được hủy kèm lý do.
@@ -104,7 +110,7 @@ Tất cả là **quyết định của sinh viên**, chi tiết kỹ thuật ở
 
 ## Quyết định ngày 15/12/2026 (bảo hành, phân hệ 5)
 
-- **Mốc bàn giao:** Trưởng hoặc Phó chọn phiếu nghiệm thu của dự án đã được khách xác nhận để mở bảo hành. Khi tiếp nhận, quản lý kiểm tra thời hạn theo hợp đồng và ghi lý do nếu từ chối. Ngày đến hạn giữ lại nằm trong lịch thanh toán.
+- **Mốc bàn giao (đổi 28/12/2026):** bảo hành tự mở khi khách xác nhận phiếu nghiệm thu bàn giao, thay cho bước quản lý chọn phiếu. Khi tiếp nhận, quản lý kiểm tra thời hạn theo hợp đồng và ghi lý do nếu từ chối. Ngày đến hạn giữ lại nằm trong lịch thanh toán.
 - **Đóng yêu cầu:** khi quản lý duyệt công việc sửa chữa, khách thấy yêu cầu đã xử lý. Nếu công việc bị hủy, phiếu quay về chờ tiếp nhận để giao lại. Nếu lỗi tái diễn sau khi xử lý xong, khách gửi phiếu mới để giữ lịch sử từng lần.
 
 ## Quyết định ngày 16/12/2026 (sau rà soát code)

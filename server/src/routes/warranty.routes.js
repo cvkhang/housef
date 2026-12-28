@@ -18,8 +18,6 @@ const paging = [
 
 export const projectWarrantyRouter = Router({ mergeParams: true })
 projectWarrantyRouter.get('/', [projectId, ...paging, validate], asyncHandler(controller.list))
-projectWarrantyRouter.get('/handover-options', [projectId, ...paging, validate], asyncHandler(controller.handoverOptions))
-projectWarrantyRouter.post('/handover', [projectId, positiveId('acceptanceId'), validate], asyncHandler(controller.open))
 projectWarrantyRouter.get('/:id', [projectId, id, ...paging, validate], asyncHandler(controller.get))
 projectWarrantyRouter.post('/:id/assign', [
   projectId, id, positiveId('assigneeId'), body('dueDate').isString().bail().isDate({ format: 'YYYY-MM-DD', strictMode: true }), validate,

@@ -9,6 +9,7 @@ Acceptance.init({
   contractId: { type: DataTypes.INTEGER, allowNull: false },
   title: { type: DataTypes.STRING(200), allowNull: false },
   description: { type: DataTypes.TEXT, defaultValue: '' },
+  isHandover: { type: DataTypes.BOOLEAN, defaultValue: false },
   status: { type: DataTypes.STRING(20), defaultValue: 'DRAFT' },
   tasks: { type: DataTypes.JSONB, allowNull: false },
   history: { type: DataTypes.JSONB, defaultValue: [] },

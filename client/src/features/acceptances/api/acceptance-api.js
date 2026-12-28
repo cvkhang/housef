@@ -13,6 +13,15 @@ export async function fetchAcceptance(projectId, id, portal) {
   return data.data;
 }
 
+export async function fetchAcceptableTasks(projectId, params) {
+  const { data } = await apiClient.get(path(projectId) + '/tasks', { params });
+  return data.data;
+}
+
+export async function deleteAcceptance(projectId, id) {
+  await apiClient.delete(path(projectId) + '/' + id);
+}
+
 export async function saveAcceptance(projectId, id, fields) {
   const url = path(projectId);
   const { data } = id ? await apiClient.put(url + '/' + id, fields) : await apiClient.post(url, fields);

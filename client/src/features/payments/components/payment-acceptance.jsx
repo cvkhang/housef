@@ -15,10 +15,11 @@ export default function PaymentAcceptance({ projectId, milestone, usedIds }) {
   if (acceptances.isError) {
     return <Button variant="secondary" onClick={() => acceptances.refetch()}>Thử tải lại phiếu nghiệm thu</Button>;
   }
-  if (acceptances.data.acceptances.every(({ id }) => usedIds.includes(id))) {
-    return <p className="text-sm text-text-secondary">Chưa có phiếu nghiệm thu để gắn</p>;
+  const available = acceptances.data.acceptances.filter(({ id, isHandover }) => !isHandover && !usedIds.includes(id));
+  if (available.length === 0) {
+    return <p className="text-sm text-text-secondary">Chưa có phiếu giai đoạn để gắn</p>;
   }
-  const options = acceptances.data.acceptances.filter(({ id }) => !usedIds.includes(id)).map(({ id, title }) => ({ value: String(id), label: title }));
+  const options = available.map(({ id, title }) => ({ value: String(id), label: title }));
   if (acceptanceId && !options.some(({ value }) => value === String(acceptanceId))) {
     options.unshift({ value: String(acceptanceId), label: 'Phiếu NT-' + acceptanceId });
   }
@@ -27,7 +28,7 @@ export default function PaymentAcceptance({ projectId, milestone, usedIds }) {
       event.preventDefault();
       link.mutate(Number(acceptanceId));
     }}>
-      <Select className="min-w-0 flex-1" label="Phiếu nghiệm thu" placeholder="Chọn phiếu"
+      <Select className="min-w-0 flex-1" label="Phiếu giai đoạn" placeholder="Chọn phiếu"
         options={options} value={acceptanceId} onChange={(event) => setAcceptanceId(event.target.value)} />
       <Button type="submit" variant="secondary" loading={link.isPending}
         disabled={!acceptanceId || Number(acceptanceId) === milestone.acceptanceId}>Gắn phiếu</Button>

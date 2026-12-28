@@ -14,15 +14,15 @@ Cập nhật ngày 28/12/2026, sau khi chạy migration 016.
   - Bản thiết kế theo phiên bản: `designs`, `design_versions` (`server/src/services/design.service.js`, tab Thiết kế trong chi tiết dự án).
   - Không có Socket.IO; thông báo hỏi lại mỗi 60 giây. Quản lý gửi link cho khách qua Zalo bằng nút "Sao chép link".
 - **Phân hệ 3** (nghiệm thu, thanh toán, công nợ):
-  - Trong chi tiết dự án, tab **Nghiệm thu** có phiếu, lịch thanh toán và ghi thu. Phiếu chọn từ công việc đã hoàn thành. Khách xác nhận hoặc yêu cầu xử lý lại tại **Cần duyệt**, sau đó có thể tải biên bản PDF.
+  - Trong chi tiết dự án, tab **Nghiệm thu** có phiếu, lịch thanh toán và ghi thu. Phiếu giai đoạn chọn từ công việc đã hoàn thành và chưa thuộc phiếu nào; phiếu bàn giao gồm mọi công việc, mỗi hợp đồng một phiếu. Khách xác nhận hoặc yêu cầu xử lý lại tại **Cần duyệt**, sau đó có thể tải biên bản PDF.
   - Cổng có trang **Thanh toán** và tổng hợp **Còn phải thu**, **Đến hạn chưa thu**. Hợp đồng dùng tổng tỷ lệ 100%, phần phát sinh và sai số làm tròn vào đợt quyết toán. Khoản giữ lại đến hạn theo ngày hết hạn bảo hành nhập trong lịch.
-  - Lịch thay thế tự do trước lần ghi thu đầu tiên; sau đó chỉ sửa được các đợt chưa thu và phải ghi lý do. Mỗi lần ghi thu có mã yêu cầu để xử lý gửi lại và được lưu riêng với người ghi nhận. Nhật ký tài chính áp dụng quyền theo dự án.
+  - Lịch thay thế tự do trước lần ghi thu đầu tiên; sau đó chỉ sửa được các đợt chưa thu, phải ghi lý do và chờ khách duyệt (`payment_plan_revisions`). Mỗi lần ghi thu có mã yêu cầu để xử lý gửi lại và được lưu riêng với người ghi nhận. Nhật ký tài chính áp dụng quyền theo dự án.
 - **Phân hệ 4** (vật tư):
   - Tab **Vật tư** trong chi tiết dự án. Thợ hoặc giám sát gửi đề xuất cho hạng mục dương của hợp đồng đã ký, có thể tải một ảnh riêng tư. Trưởng hoặc Phó dự án duyệt, từ chối và điều chỉnh giá sau khi mua.
   - Mỗi lần điều chỉnh lưu giá trước, giá sau và lý do. API của thợ và giám sát giới hạn theo người đề xuất, ẩn số tiền và ghi chú điều chỉnh. Khách hàng bị chặn truy cập phân hệ.
   - Chi phí dự án lấy từ các phiếu đã duyệt qua `project_material_costs`. Cột `projects.actual_cost` cũ chỉ còn để tương thích với seed GR2. Chi tiết hạng mục, báo cáo và Excel lấy chi phí từ phiếu vật tư.
 - **Phân hệ 5** (bảo hành):
-  - Trưởng hoặc Phó dự án mở bảo hành bằng một phiếu nghiệm thu đã được khách xác nhận. Khách gửi yêu cầu kèm một ảnh trên cổng và theo dõi trạng thái. Quản lý đối chiếu thời hạn trong hợp đồng khi tiếp nhận.
+  - Bảo hành tự mở khi khách xác nhận phiếu nghiệm thu bàn giao. Khách gửi yêu cầu kèm một ảnh trên cổng và theo dõi trạng thái. Quản lý đối chiếu thời hạn trong hợp đồng khi tiếp nhận.
   - Quản lý giao một công việc sửa chữa cho thợ của dự án hoặc từ chối kèm lý do. Công việc dùng luồng nộp minh chứng và duyệt hiện có. Khi hủy việc, phiếu quay về chờ tiếp nhận để giao lại. Khi duyệt hoàn thành, phiếu hiện **Đã xử lý** trên cổng.
   - Ảnh khách gửi có URL ký. Minh chứng sửa chữa và công việc bảo hành được theo dõi trong hồ sơ nội bộ. Ngày đến hạn khoản giữ lại lấy từ lịch thanh toán theo quy tắc phân hệ 3.
 - Kiểm thử server đạt 87 bài, gồm phân quyền khách hàng, giao bảo hành đồng thời, hủy để giao lại và duyệt theo vai trò trong dự án.

@@ -22,6 +22,16 @@ export const update = async (req, res) => {
   res.json({ success: true, data })
 }
 
+export const remove = async (req, res) => {
+  const data = await service.deleteAcceptance(req.params.projectId, req.params.id, req.user)
+  res.json({ success: true, data })
+}
+
+export const listTasks = async (req, res) => {
+  const data = await service.listAcceptableTasks(req.params.projectId, req.query, req.user)
+  res.json({ success: true, data })
+}
+
 export const submit = async (req, res) => {
   const data = await service.submitAcceptance(req.params.projectId, req.params.id, req.user)
   res.json({ success: true, data })

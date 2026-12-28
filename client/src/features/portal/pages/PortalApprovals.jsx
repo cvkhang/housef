@@ -9,17 +9,20 @@ import { formatDateVN, formatMoney } from '../../../lib/format';
 import useSearchParamState from '../../../lib/use-search-param-state';
 import { usePortalChangeOrders, usePortalDesigns } from '../hooks/usePortal';
 import { PORTAL_CHANGE_ORDER_STATUS, PORTAL_DESIGN_STATUS } from '../portal-labels';
-
 import AcceptanceList from '../../acceptances/components/acceptance-list';
+import PaymentRevision from '../../payments/components/payment-revision';
+import { usePayments } from '../../payments/hooks/use-payments';
 
 const PAGE_SIZE = 20;
 
 // Các phiếu HouseF gửi khách xem và phản hồi.
 export default function PortalApprovals() {
   const { projectId } = useParams();
+  const revision = usePayments(projectId, true).data?.revision;
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-xl font-semibold text-text md:text-2xl">Cần duyệt</h1>
+      {revision?.status === 'PENDING_CUSTOMER' && <PaymentRevision projectId={projectId} revision={revision} portal />}
       <AcceptanceList projectId={projectId} portal />
       <DesignList projectId={projectId} />
       <ChangeOrderList projectId={projectId} />

@@ -1,6 +1,6 @@
 
 import { Op } from 'sequelize'
-import { Acceptance, ActivityLog, Contract, Project, Task, User, WarrantyRequest, sequelize } from '../models/index.js'
+import { Acceptance, ActivityLog, Contract, Task, User, WarrantyRequest, sequelize } from '../models/index.js'
 import { logActivity } from './activity.service.js'
 import { removeFile, uploadFile, withSignedUrls } from './storage.service.js'
 import { createTask } from './task.service.js'
@@ -27,41 +27,16 @@ const present = (record, user) => ({
   ...(user.role !== USER_ROLE.CUSTOMER ? { task: record.activeTask ?? null } : { dueDate: record.activeTask?.dueDate ?? null }),
 })
 
-const confirmedAcceptances = (projectId) => ({
-  where: { status: ACCEPTANCE_STATUS.CONFIRMED },
-  include: [{ model: Contract, as: 'contract', attributes: [], where: { projectId, status: 'SIGNED' } }],
+// Bảo hành tính từ lúc khách xác nhận phiếu nghiệm thu bàn giao toàn công trình.
+const findHandover = (projectId) => Acceptance.findOne({
+  where: { isHandover: true, status: ACCEPTANCE_STATUS.CONFIRMED }, attributes: ['id', 'title', 'confirmedAt'],
+  include: [{ model: Contract, as: 'contract', attributes: [], where: { projectId } }],
 })
 
-export const listHandoverOptions = async (projectId, { page = 1, limit = 20 }, user) => {
-  await getWarrantyProject(projectId, user, { manage: true })
-  const { rows, count } = await Acceptance.findAndCountAll({
-    ...confirmedAcceptances(projectId), attributes: ['id', 'title', 'confirmedAt'],
-    order: [['confirmedAt', 'DESC'], ['id', 'DESC']], limit: Number(limit), offset: (page - 1) * limit,
-  })
-  return { acceptances: rows, total: count, totalPages: Math.ceil(count / limit) }
-}
-
-export const openWarranty = async (projectId, acceptanceId, user) => {
-  await getWarrantyProject(projectId, user, { manage: true })
-  return sequelize.transaction(async (transaction) => {
-    const project = await Project.findByPk(projectId, { attributes: ['id', 'warrantyAcceptanceId'], transaction, lock: transaction.LOCK.UPDATE })
-    if (!project) throw new AppError(404, 'Không tìm thấy dự án', 'PROJECT_NOT_FOUND')
-    if (project.warrantyAcceptanceId) throw new AppError(409, 'Dự án đã mở bảo hành', 'WARRANTY_ALREADY_OPEN')
-    const accepted = confirmedAcceptances(projectId)
-    const record = await Acceptance.findOne({
-      ...accepted, where: { ...accepted.where, id: acceptanceId }, attributes: ['id', 'title', 'confirmedAt'], transaction,
-    })
-    if (!record) throw new AppError(422, 'Chọn phiếu nghiệm thu đã xác nhận của dự án', 'INVALID_WARRANTY_HANDOVER')
-    await project.update({ warrantyAcceptanceId: record.id }, { transaction })
-    await logActivity(user.userId, 'OPEN_WARRANTY', 'WARRANTY_HANDOVER', projectId, { projectId, acceptanceId }, transaction)
-    return record
-  })
-}
-
 export const listRequests = async (projectId, { page = 1, limit = 20 }, user) => {
-  const { project, canManage } = await getWarrantyProject(projectId, user)
+  const { canManage } = await getWarrantyProject(projectId, user)
   const [handover, { rows, count }] = await Promise.all([
-    project.warrantyAcceptanceId && Acceptance.findByPk(project.warrantyAcceptanceId, { attributes: ['id', 'title', 'confirmedAt'] }),
+    findHandover(projectId),
     WarrantyRequest.findAndCountAll({
       where: viewWhere(projectId, user), attributes: summaryFields, include: [taskProjection],
       order: [[sequelize.literal('CASE WHEN "WarrantyRequest"."rejected_at" IS NULL AND "activeTask"."id" IS NULL THEN 0 ELSE 1 END'), 'ASC'],
@@ -69,7 +44,7 @@ export const listRequests = async (projectId, { page = 1, limit = 20 }, user) =>
       limit: Number(limit), offset: (page - 1) * limit,
     }),
   ])
-  return { canManage, handover: handover || null, requests: rows.map((row) => present(row, user)), total: count, totalPages: Math.ceil(count / limit) }
+  return { canManage, handover, requests: rows.map((row) => present(row, user)), total: count, totalPages: Math.ceil(count / limit) }
 }
 
 const notFound = () => new AppError(404, 'Không tìm thấy yêu cầu bảo hành', 'WARRANTY_NOT_FOUND')
@@ -106,8 +81,8 @@ export const createRequest = async (projectId, fields, file, user) => {
   if (user.role !== USER_ROLE.CUSTOMER) {
     throw new AppError(403, 'Chỉ khách hàng được gửi yêu cầu bảo hành', 'FORBIDDEN')
   }
-  const { project } = await getWarrantyProject(projectId, user)
-  if (!project.warrantyAcceptanceId) throw new AppError(409, 'Dự án chưa mở bảo hành sau bàn giao', 'WARRANTY_NOT_OPEN')
+  await getWarrantyProject(projectId, user)
+  if (!(await findHandover(projectId))) throw new AppError(409, 'Bảo hành mở sau khi bạn xác nhận nghiệm thu bàn giao', 'WARRANTY_NOT_OPEN')
   if (!file) throw new AppError(400, 'Thêm ảnh để HouseF kiểm tra sự cố', 'WARRANTY_PHOTO_REQUIRED')
 
   const filePath = await uploadFile('projects/' + projectId + '/warranty', file)

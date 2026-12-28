@@ -183,7 +183,7 @@ export const getMaterialPermissions = async (projectId, user) => {
 }
 
 export const getWarrantyProject = async (projectId, user, { manage = false, transaction } = {}) => {
-  const attributes = ['id', 'warrantyAcceptanceId']
+  const attributes = ['id']
   if (user.role === 'CUSTOMER' && !manage) {
     return { project: await assertCustomerOwnsProject(projectId, user, attributes), canManage: false }
   }

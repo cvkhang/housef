@@ -1,6 +1,6 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchAcceptance, fetchAcceptances } from '../api/acceptance-api';
+import { fetchAcceptableTasks, fetchAcceptance, fetchAcceptances } from '../api/acceptance-api';
 
 export function useAcceptances(projectId, portal, params, enabled = true) {
   return useQuery({
@@ -18,6 +18,15 @@ export function useAcceptance(projectId, id, portal) {
   });
 }
 
+export function useAcceptableTasks(projectId, params, enabled) {
+  return useQuery({
+    queryKey: ['acceptances', projectId, false, 'tasks', params],
+    queryFn: () => fetchAcceptableTasks(projectId, params),
+    refetchOnMount: 'always',
+    enabled,
+  });
+}
+
 export function useAcceptanceMutation(projectId, mutationFn) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -26,6 +35,7 @@ export function useAcceptanceMutation(projectId, mutationFn) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['acceptances', projectId] }),
         queryClient.invalidateQueries({ queryKey: ['payments', projectId] }),
+        queryClient.invalidateQueries({ queryKey: ['warranty', projectId] }),
         queryClient.invalidateQueries({ queryKey: ['portal', 'projects', projectId] }),
       ]);
     },

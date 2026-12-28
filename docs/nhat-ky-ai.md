@@ -6,6 +6,24 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 28/12/2026 · Phiếu giai đoạn, phiếu bàn giao và khách duyệt điều chỉnh lịch thanh toán
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:**
+  - Phiếu nghiệm thu có hai loại. Phiếu giai đoạn chọn công việc đã xong và chưa thuộc phiếu khác. Phiếu bàn giao gồm mọi công việc, mỗi hợp đồng một phiếu, cần xong mọi việc và mọi phiếu giai đoạn. Xóa được phiếu nháp.
+  - Khách xác nhận được kèm lỗi nhỏ cần khắc phục, in trong biên bản.
+  - Đợt quyết toán tự đến hạn và bảo hành tự mở khi khách xác nhận phiếu bàn giao. Bỏ bước "Chọn mốc bàn giao" cùng API và cột `projects.warranty_acceptance_id`.
+  - Khi đã thu tiền, lịch thanh toán mới là đề nghị chờ khách duyệt trên cổng; quản lý ghi nhận thay hoặc rút được.
+  - Công việc trong phiếu đang chờ khách hoặc đã xác nhận không đổi trạng thái, không xóa được (QĐ-26).
+- **Vì sao:** một công việc nằm được trong nhiều phiếu, không biết phiếu nào nghiệm thu toàn công trình, và lịch đã thỏa thuận bị sửa mà khách không xác nhận. Sinh viên yêu cầu làm theo nghiệp vụ thực tế.
+- **File chính:** `database/migrations/017_acceptance_handover.sql`, `018_drop_warranty_acceptance.sql`, `server/src/services/acceptance.service.js`, `payment.service.js`, `warranty.service.js`, `task.service.js`, `client/src/features/payments/components/payment-revision.jsx`, `client/src/features/acceptances/components/acceptance-panel.jsx`.
+- **Nên hiểu:**
+  - Unique index có điều kiện: CSDL tự chặn phiếu bàn giao thứ hai và đề nghị chờ duyệt thứ hai, kể cả khi hai người bấm cùng lúc.
+  - Đề nghị lưu lịch mới dạng JSONB, chưa đụng bảng đợt thanh toán; lúc khách duyệt mới kiểm tra lại toàn bộ quy tắc rồi ghi.
+  - Khóa dòng hợp đồng (`FOR UPDATE`) để hai phiếu lập cùng lúc không cùng nhận một công việc.
+- **Chưa làm:** hoàn tiền, lãi chậm trả, thanh lý hợp đồng (ngoài phạm vi phiếu giao).
+- **Kiểm tra:** server lint, 185/185 test đạt; client lint, build đạt; chạy thử migration trên dữ liệu kiểu cũ và cả luồng trên trình duyệt với CSDL cục bộ, gồm cổng khách ở 375 px.
+
 ## 28/12/2026 · Siết quy tắc lịch thanh toán theo hợp đồng thực tế
 
 - **Agent thực hiện:** Claude Code.

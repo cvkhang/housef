@@ -1,6 +1,7 @@
 import { Op } from 'sequelize'
-import { Task, Project, User, TaskEvidence, TaskReview, TaskComment, TaskAttachment, WarrantyRequest, sequelize } from '../models/index.js'
+import { Acceptance, Task, Project, User, TaskEvidence, TaskReview, TaskComment, TaskAttachment, WarrantyRequest, sequelize } from '../models/index.js'
 import AppError from '../utils/app-error.js'
+import { ACCEPTANCE_STATUS } from '../utils/constants.js'
 import {
   canManageProject,
   getProjectRole,
@@ -196,6 +197,18 @@ export const updateTask = async (id, updateData, user) =>
     return task
   })
 
+// Khách đang xem hoặc đã xác nhận công việc là xong thì giữ nguyên. Phiếu bị khách yêu cầu sửa thì mở lại được.
+const assertNotAccepted = async (task, transaction) => {
+  const accepted = await Acceptance.count({
+    where: {
+      status: [ACCEPTANCE_STATUS.PENDING_CUSTOMER, ACCEPTANCE_STATUS.CONFIRMED],
+      tasks: { [Op.contains]: [{ id: task.id }] },
+    },
+    transaction,
+  })
+  if (accepted > 0) throw new AppError(409, 'Công việc nằm trong phiếu nghiệm thu đã gửi khách', 'TASK_ACCEPTED')
+}
+
 export const deleteTask = async (id, user) => {
   const task = await Task.findByPk(id)
   if (!task) throw new AppError(404, 'Không tìm thấy công việc', 'TASK_NOT_FOUND')
@@ -210,6 +223,7 @@ export const deleteTask = async (id, user) => {
   if (task.warrantyRequestId) {
     throw new AppError(409, 'Hủy công việc bảo hành để giữ lịch sử yêu cầu', 'WARRANTY_TASK_LINKED')
   }
+  await assertNotAccepted(task)
   const title = task.title
   await task.destroy()
 
@@ -256,6 +270,7 @@ export const applyTaskStatus = async (task, newStatus, user, transaction, { revi
   if (task.warrantyRequestId && !allowedWarrantyTransition(task.status, newStatus, review)) {
     throw new AppError(409, 'Chuyển trạng thái công việc bảo hành qua đúng luồng xử lý và duyệt', 'WARRANTY_TASK_STATE')
   }
+  if (task.status === 'DONE') await assertNotAccepted(task, transaction)
   if (newStatus === 'PENDING_REVIEW' || (task.warrantyRequestId && newStatus === 'DONE')) {
     const where = { taskId: task.id }
     if (task.warrantyRequestId) where.submissionRound = task.rejectionCount + 1

@@ -17,12 +17,11 @@ const api = (method, url, user) => request(app)[method]('/api/v1' + url).set('Au
 const photo = Buffer.from([255, 216, 255])
 
 describe('Bảo hành sau bàn giao', () => {
-  let project, lead, worker, customer, otherCustomer, outsider, accepted, draft
+  let project, lead, worker, customer, otherCustomer, outsider, accepted
   const path = (projectId = project.id, portal = false) => (portal ? '/portal' : '') + '/projects/' + projectId + '/warranty'
   const create = (user = customer, projectId = project.id) => api('post', path(projectId, true), user)
     .field('title', 'Cánh tủ kẹt').field('location', 'Tủ bếp').field('description', 'Cánh tủ đóng không khít')
   const send = (user, projectId) => create(user, projectId).attach('photo', photo, { filename: 'loi.jpg', contentType: 'image/jpeg' })
-  const open = (id = accepted.id, user = lead) => api('post', path() + '/handover', user).send({ acceptanceId: id })
   const assign = (id, assigneeId = worker.id, user = lead) =>
     api('post', path() + '/' + id + '/assign', user).send({ assigneeId, dueDate: '2026-12-21' })
   const move = (id, status, user) => api('patch', '/tasks/' + id + '/status', user).send({ status })
@@ -36,7 +35,7 @@ describe('Bảo hành sau bàn giao', () => {
       projectId, code, status: 'SIGNED', signedDate: '2026-12-10', originalValue: '1000000', currentValue: '1000000', createdBy: lead.id,
     })
     return Acceptance.create({
-      contractId: contract.id, title: 'Bàn giao', status, tasks: [{ id: task.id, title: task.title }],
+      contractId: contract.id, title: 'Bàn giao', isHandover: true, status, tasks: [{ id: task.id, title: task.title }],
       confirmedAt: status === 'CONFIRMED' ? new Date() : null, createdBy: lead.id,
     })
   }
@@ -56,27 +55,21 @@ describe('Bảo hành sau bàn giao', () => {
     project = await createProject({ customerId: record.id })
     const task = await createTask(project, { status: 'DONE' })
     accepted = await makeAcceptance(project.id, 'BH-01', task, 'CONFIRMED')
-    draft = await Acceptance.create({
-      contractId: accepted.contractId, title: 'Chưa duyệt', tasks: [{ id: task.id, title: task.title }],
-      createdBy: lead.id,
-    })
     await Promise.all([addMember(project, lead, 'LEAD'), addMember(project, worker)])
   })
 
   afterAll(closeDb)
 
-  it('chỉ mở bằng nghiệm thu đã xác nhận cùng dự án, khách gửi ảnh riêng tư sau bàn giao', async () => {
+  it('chỉ mở sau khi khách xác nhận bàn giao, khách gửi ảnh riêng tư', async () => {
+    const otherTask = await createTask(await createProject(), { status: 'DONE' })
+    await makeAcceptance(otherTask.projectId, 'BH-02', otherTask, 'CONFIRMED')
+    await accepted.update({ status: 'PENDING_CUSTOMER' })
     expect((await send()).status).toBe(409)
-    expect((await open(accepted.id, outsider)).status).toBe(403)
-    expect((await open(draft.id)).status).toBe(422)
-    const otherProject = await createProject()
-    const otherTask = await createTask(otherProject, { status: 'DONE' })
-    const foreign = await makeAcceptance(otherProject.id, 'BH-02', otherTask, 'CONFIRMED')
-    expect((await open(foreign.id)).status).toBe(422)
-    const options = await api('get', path() + '/handover-options', lead)
-    expect(options.body.data.acceptances.map(({ id }) => id)).toEqual([accepted.id])
-    expect((await open()).status).toBe(200)
-    expect((await open()).status).toBe(409)
+    await accepted.update({ status: 'CONFIRMED', isHandover: false })
+    expect((await send()).status).toBe(409)
+    expect((await api('get', path(), lead)).body.data.handover).toBeNull()
+    await accepted.update({ isHandover: true })
+    expect((await api('get', path(), lead)).body.data.handover.id).toBe(accepted.id)
     expect((await create().attach('photo', photo, { filename: 'a.pdf', contentType: 'application/pdf' })).status).toBe(400)
     expect((await create()).status).toBe(400)
     expect((await send(otherCustomer)).status).toBe(404)
@@ -92,7 +85,6 @@ describe('Bảo hành sau bàn giao', () => {
   })
 
   it('giao một việc, hủy để giao lại, duyệt đúng vòng minh chứng rồi đóng yêu cầu', async () => {
-    await open()
     const { id } = (await send()).body.data
     expect((await assign(id, outsider.id)).status).toBe(422)
     expect((await assign(id, worker.id, outsider)).status).toBe(403)
@@ -145,7 +137,6 @@ describe('Bảo hành sau bàn giao', () => {
   })
 
   it('lưu lý do từ chối và giới hạn thông tin công việc trong dự án', async () => {
-    await open()
     const { id } = (await send()).body.data
     const reject = (note) => api('post', path() + '/' + id + '/reject', lead).send({ note })
     expect((await reject('')).status).toBe(400)
@@ -160,7 +151,6 @@ describe('Bảo hành sau bàn giao', () => {
   it('cho Phó dự án mang vai trò STAFF sửa và duyệt việc bảo hành theo quyền dự án', async () => {
     const deputy = await createUser({ email: 'deputy@housef.test' })
     await addMember(project, deputy, 'DEPUTY')
-    expect((await open(accepted.id, deputy)).status).toBe(200)
     const { id } = (await send()).body.data
     const { taskId } = (await assign(id, worker.id, deputy)).body.data
     const regular = await createTask(project, { status: 'PENDING_REVIEW' })

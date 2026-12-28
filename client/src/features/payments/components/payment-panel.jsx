@@ -12,6 +12,7 @@ import useSearchParamState from '../../../lib/use-search-param-state';
 import { usePayments } from '../hooks/use-payments';
 import PaymentPlanForm from './payment-plan-form';
 import PaymentReceipts from './payment-receipts';
+import PaymentRevision from './payment-revision';
 
 const summaryFields = [
   ['currentValue', 'Giá trị hợp đồng'], ['totalPaid', 'Đã thu'], ['remaining', 'Còn phải thu'], ['dueUnpaid', 'Đến hạn chưa thu'],
@@ -43,7 +44,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
   if (query.isError) return <EmptyState title="Chưa tải được lịch thanh toán"
     action={<Button variant="secondary" onClick={() => query.refetch()}>Thử lại</Button>} />;
 
-  const { signed, summary, milestones, canEditPlan } = query.data;
+  const { signed, summary, milestones, canEditPlan, revision } = query.data;
   const selected = milestones.find(({ id }) => String(id) === selectedId);
   const changes = summary ? BigInt(summary.currentValue) - BigInt(summary.originalValue) : 0n;
   const canEdit = canManage && canEditPlan;
@@ -56,6 +57,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
         {canEdit && milestones.length > 0 && <Button variant="secondary" onClick={() => setEditing(true)}>Sửa lịch thanh toán</Button>}
       </div>
       <PaymentSummary summary={summary} portal={portal} />
+      {revision && <PaymentRevision projectId={projectId} revision={revision} portal={portal} canManage={canManage} />}
       {milestones.length === 0 ? (
         <EmptyState title="Chưa có đợt thanh toán"
           action={canEdit && <Button variant="secondary" onClick={() => setEditing(true)}>Lập lịch thanh toán</Button>} />
@@ -73,7 +75,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
                     <p className="wrap-break-word text-sm text-text-secondary">
                       {item.effectiveDueDate ? formatDateVN(item.effectiveDueDate) : PAYMENT_DUE_TYPE[item.dueType]}
                       {item.acceptanceTitle && ' · ' + item.acceptanceTitle}
-                      {!portal && item.dueType === 'ACCEPTANCE' && !item.acceptanceId && ' · Chưa gắn phiếu'}
+                      {!portal && item.dueType === 'ACCEPTANCE' && !item.acceptanceId && (item.isSettlement ? ' · Chưa có phiếu bàn giao' : ' · Chưa gắn phiếu')}
                       {item.isSettlement && changes !== 0n && ' · Phát sinh ' + formatMoney(changes)}
                     </p>
                   </div>

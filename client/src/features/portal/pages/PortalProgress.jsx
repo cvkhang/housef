@@ -44,7 +44,8 @@ export default function PortalProgress() {
         {project.address && <p className="mt-1 text-text-secondary">{project.address}</p>}
       </div>
 
-      {(project.pendingDesigns > 0 || project.pendingChangeOrders > 0 || project.pendingAcceptances > 0) && (
+      {(project.pendingDesigns > 0 || project.pendingChangeOrders > 0 || project.pendingAcceptances > 0
+        || project.pendingPaymentRevisions > 0) && (
         <Link
           to={`/portal/p/${projectId}/approvals`}
           className="flex items-center justify-between gap-3 rounded-md border border-warning bg-warning-soft p-4"
@@ -55,6 +56,7 @@ export default function PortalProgress() {
               project.pendingAcceptances > 0 && project.pendingAcceptances + ' phiếu nghiệm thu',
               project.pendingDesigns > 0 && `${project.pendingDesigns} bản thiết kế`,
               project.pendingChangeOrders > 0 && `${project.pendingChangeOrders} phiếu phát sinh`,
+              project.pendingPaymentRevisions > 0 && 'lịch thanh toán mới',
             ]
               .filter(Boolean)
               .join(', ')}
