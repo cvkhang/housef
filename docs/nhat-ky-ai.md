@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 28/12/2026 · Chặn chèn đợt trước đợt đã thu, hiện số tiền từng đợt
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Đợt mới chỉ thêm được sau đợt đã thu cuối cùng: form ẩn nút chèn ở các vị trí phía trước, server trả 422 nếu vẫn gửi lên. Form hiện số tiền của từng đợt theo tỷ lệ đang nhập; đợt quyết toán tách riêng phần phát sinh. Danh sách đợt thanh toán cũng ghi phần phát sinh ở đợt quyết toán.
+- **Vì sao:** Sinh viên thử và thấy chèn được đợt giữa hai đợt đã thu tiền; tỷ lệ không kèm số tiền nên khó hiểu khi có phát sinh.
+- **File chính:** `server/src/services/payment.service.js` (`savePaymentPlan`), `client/src/features/payments/components/payment-plan-form.jsx`, `payment-panel.jsx`.
+- **Nên hiểu:** Tỷ lệ tính trên giá trị hợp đồng lúc ký. Đợt quyết toán bằng giá trị hiện tại trừ các đợt khác, nên phát sinh tăng hay giảm đều dồn vào đó và đợt đã thu không đổi số tiền. Form tính bằng số nguyên (`BigInt`) để xem trước, số tiền chính thức vẫn do server tính.
+- **Kiểm tra:** `yarn lint`, `yarn test` ở server đạt (178 test, sửa test điều chỉnh lịch để kiểm tra việc chặn); `yarn lint`, `yarn build` ở client đạt. Thử bằng trình duyệt với server thật trên CSDL cục bộ: có hai đợt đã thu và phát sinh 10 triệu, chèn đợt rồi lưu, xem ở máy tính và 375 px.
+
 ## 28/12/2026 · Rút gọn form lịch thanh toán
 
 - **Agent thực hiện:** Claude Code.

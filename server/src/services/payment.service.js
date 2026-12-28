@@ -77,7 +77,7 @@ export const getPaymentSummary = async (projectId, user) => {
   const dueUnpaid = rows.reduce((total, row) => total + (row.isDue ? BigInt(row.remainingAmount) : 0n), 0n)
   return {
     signed: true,
-    summary: { currentValue, totalPaid: String(totalPaid), remaining: String(BigInt(currentValue) - totalPaid), dueUnpaid: String(dueUnpaid) },
+    summary: { originalValue: contract.originalValue, currentValue, totalPaid: String(totalPaid), remaining: String(BigInt(currentValue) - totalPaid), dueUnpaid: String(dueUnpaid) },
     milestones: rows.map(({ id, title, percentage, dueType, dueDate, acceptanceId, acceptanceTitle, isSettlement,
       effectiveDueDate, amount, paidAmount, remainingAmount, status }) => ({
       id, title, percentage, dueType, dueDate, acceptanceId, acceptanceTitle, isSettlement,
@@ -126,6 +126,12 @@ export const savePaymentPlan = async (projectId, milestones, reason, user) => {
     const kept = rows.filter(({ id }) => paidIds.includes(id))
     if (kept.length !== paid.length || !paid.every((saved) => kept.some((row) => row.id === saved.id && isSameMilestone(saved, row)))) {
       throw new AppError(409, 'Đợt đã có khoản thu phải giữ nguyên, chỉ sửa được đợt chưa thu', 'PAYMENT_PLAN_LOCKED')
+    }
+    // Các đợt đã thu là lịch sử, đợt mới chỉ nằm sau đợt đã thu cuối cùng.
+    const lastPaidPosition = Math.max(0, ...kept.map(({ position }) => position))
+    const previousIds = previous.map(({ id }) => id)
+    if (rows.some(({ id, position }) => position < lastPaidPosition && !previousIds.includes(id))) {
+      throw new AppError(422, 'Chỉ thêm được đợt mới sau đợt đã thu cuối cùng', 'PAYMENT_PLAN_ORDER')
     }
     if (paid.length > 0 && !reason) {
       throw new AppError(422, 'Ghi lý do điều chỉnh lịch thanh toán', 'PAYMENT_PLAN_REASON_REQUIRED')

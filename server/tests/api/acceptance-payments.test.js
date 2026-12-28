@@ -127,7 +127,7 @@ describe('Nghiệm thu và thanh toán', () => {
     expect((await link(settlement.id, other.id)).status).toBe(409)
   })
 
-  it('sau khi thu cọc vẫn chèn, dời, bỏ được đợt chưa thu, đợt đã thu giữ nguyên', async () => {
+  it('sau khi thu cọc vẫn chèn, bỏ được đợt sau đợt đã thu, đợt đã thu giữ nguyên', async () => {
     const { id, path, receipts, receipt } = await setupPlan()
     expect((await api('post', receipts, lead).send(receipt)).status).toBe(201)
     const current = (await api('get', path, lead)).body.data
@@ -135,26 +135,27 @@ describe('Nghiệm thu và thanh toán', () => {
     const [deposit, settlement] = current.milestones.map(({ id: milestoneId, title, percentage, dueType, dueDate, acceptanceId, isSettlement }) =>
       ({ id: milestoneId, title, percentage, dueType, dueDate, acceptanceId, isSettlement }))
     const added = { title: 'Xong phần thô', percentage: '30', dueType: 'DATE', dueDate: '2026-03-01', acceptanceId: null, isSettlement: false }
-    const early = { ...added, title: 'Khảo sát', percentage: '5' }
     const save = (milestones, reason = 'Khách đồng ý qua Zalo', user = lead) => api('put', path, user).send({ milestones, reason })
-    const revised = [early, deposit, added, { ...settlement, percentage: '35' }]
+    const revised = [deposit, added, { ...settlement, percentage: '40' }]
 
     expect((await save(revised, '')).status).toBe(422)
     expect((await save(revised, 'Tự sửa', worker)).status).toBe(403)
     for (const change of [{ percentage: '25' }, { title: 'Cọc' }, { dueDate: '2026-02-01' }]) {
-      const rows = [early, { ...deposit, ...change }, added, { ...settlement, percentage: change.percentage ? '40' : '35' }]
+      const rows = [{ ...deposit, ...change }, added, { ...settlement, percentage: change.percentage ? '45' : '40' }]
       expect((await save(rows)).status).toBe(409)
     }
     expect((await save([added, { ...settlement, percentage: '70' }])).status).toBe(409)
     expect((await save([deposit, deposit, { ...settlement, percentage: '40' }])).status).toBe(409)
 
+    expect((await save([added, deposit, revised[2]])).status).toBe(422)
+
     const saved = await save(revised)
     expect(saved.status).toBe(200)
     expect(saved.body.data.milestones.map(({ title, amount, paidAmount }) => [title, amount, paidAmount])).toEqual([
-      ['Khảo sát', '50000', '0'], ['Đặt cọc', '300000', '100000'], ['Xong phần thô', '300000', '0'], ['Quyết toán', '350000', '0'],
+      ['Đặt cọc', '300000', '100000'], ['Xong phần thô', '300000', '0'], ['Quyết toán', '400000', '0'],
     ])
-    expect(saved.body.data.milestones[1].id).toBe(deposit.id)
-    expect(saved.body.data.milestones[3].acceptanceId).toBe(id)
+    expect(saved.body.data.milestones[0].id).toBe(deposit.id)
+    expect(saved.body.data.milestones[2].acceptanceId).toBe(id)
     expect(saved.body.data.summary.totalPaid).toBe('100000')
     const log = await ActivityLog.findOne({ where: { entityType: 'PAYMENT_PLAN' }, order: [['id', 'DESC']] })
     expect(log.details).toMatchObject({ reason: 'Khách đồng ý qua Zalo' })
@@ -253,7 +254,7 @@ describe('Nghiệm thu và thanh toán', () => {
     await decide(id, 'confirm', { round: 1 })
     const portal = await api('get', base(true) + '/payments', customer)
     expect(portal.body.data.milestones.map(({ amount }) => amount)).toEqual(['300000', '850000', '50000'])
-    expect(portal.body.data.summary.dueUnpaid).toBe('1150000')
+    expect(portal.body.data.summary).toMatchObject({ originalValue: '1000000', currentValue: '1200000', dueUnpaid: '1150000' })
 
     const receiptPath = paymentPath + '/' + deposit.id + '/receipts'
     const receipt = { amount: '100000', note: 'Ghi chú nội bộ', receivedOn: '2026-01-01', requestId: '1668847d-a494-4c12-88e6-4d70382760e5' }

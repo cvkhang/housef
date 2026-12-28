@@ -45,6 +45,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
 
   const { signed, summary, milestones, canEditPlan } = query.data;
   const selected = milestones.find(({ id }) => String(id) === selectedId);
+  const changes = summary ? BigInt(summary.currentValue) - BigInt(summary.originalValue) : 0n;
   const canEdit = canManage && canEditPlan;
   if (!signed) return <EmptyState title="Chưa có lịch thanh toán" description={portal ? undefined : 'Cần ký hợp đồng trước'} />;
 
@@ -73,6 +74,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
                       {item.effectiveDueDate ? formatDateVN(item.effectiveDueDate) : PAYMENT_DUE_TYPE[item.dueType]}
                       {item.acceptanceTitle && ' · ' + item.acceptanceTitle}
                       {!portal && item.dueType === 'ACCEPTANCE' && !item.acceptanceId && ' · Chưa gắn phiếu'}
+                      {item.isSettlement && changes !== 0n && ' · Phát sinh ' + formatMoney(changes)}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 tabular-nums sm:justify-end">
@@ -85,7 +87,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
           </ul>
         </Card>
       )}
-      {editing && canEdit && <PaymentPlanForm projectId={projectId} milestones={milestones} onClose={() => setEditing(false)} />}
+      {editing && canEdit && <PaymentPlanForm projectId={projectId} summary={summary} milestones={milestones} onClose={() => setEditing(false)} />}
       {selected && <PaymentReceipts key={selected.id} projectId={projectId} milestone={selected} portal={portal}
         canManage={canManage} onClose={() => setSelectedId(null)} />}
     </section>

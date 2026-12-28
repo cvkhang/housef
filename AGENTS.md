@@ -40,7 +40,7 @@ Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 1
 - 24/12: trạng thái hiển thị bằng `StatusLabel` (icon + chữ, không nền), thay cho `StatusBadge`; quy tắc ở DESIGN.md mục 6.4.
 - 28/12: phiếu nghiệm thu hiện ngày hoàn thành, ảnh đã duyệt của từng công việc và khoản đến hạn sau khi xác nhận; 176 test đạt. Nghiệm thu giữ theo công việc, không theo hạng mục.
 - 28/12: lịch thanh toán lập được khi chưa có phiếu nghiệm thu, gắn phiếu vào đợt sau (migration 016); 177 test đạt.
-- 28/12: sau khi đã thu tiền vẫn điều chỉnh được các đợt chưa thu, bắt buộc ghi lý do; đợt đã thu giữ nguyên; 178 test đạt.
+- 28/12: sau khi đã thu tiền vẫn điều chỉnh được các đợt chưa thu, bắt buộc ghi lý do; đợt đã thu giữ nguyên, đợt mới chỉ thêm sau đợt đã thu cuối cùng; 178 test đạt.
 - Đã chốt giữ nguyên (13/12): tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày).
 
 ## 4. Stack và lệnh

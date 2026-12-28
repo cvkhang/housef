@@ -24,7 +24,7 @@ const isLocked = (row) => Number(row.paidAmount ?? 0) > 0;
 // Cộng bằng số nguyên (0,01 %) để tránh sai số của số thực.
 const totalUnits = (rows) => rows.reduce((total, { percentage }) => total + Math.round(Number(percentage) * 100), 0);
 
-export default function PaymentPlanForm({ projectId, milestones, onClose }) {
+export default function PaymentPlanForm({ projectId, summary, milestones, onClose }) {
   const [rows, setRows] = useState(() => milestones.length ? milestones.map((row) => ({ ...row, key: row.id, percentage: String(Number(row.percentage)) })) : [newMilestone()]);
   const [reason, setReason] = useState('');
   const [dirty, setDirty] = useState(false);
@@ -34,7 +34,21 @@ export default function PaymentPlanForm({ projectId, milestones, onClose }) {
   const candidates = lockedSettlement ? [lockedSettlement] : rows.filter((row) => !isLocked(row) && row.dueType === 'ACCEPTANCE');
   // Chỉ có một đợt sau nghiệm thu thì đó là đợt quyết toán, không bắt người dùng chọn.
   const settlement = candidates.length === 1 ? candidates[0] : candidates.find((row) => row.isSettlement);
+  const lastLockedIndex = rows.findLastIndex(isLocked);
   const total = totalUnits(rows);
+  // Tỷ lệ tính trên giá trị lúc ký, phát sinh cộng vào đợt quyết toán, giống cách server tính.
+  const originalValue = BigInt(summary.originalValue);
+  const changes = BigInt(summary.currentValue) - originalValue;
+  const amountOf = (row) => (originalValue * BigInt(totalUnits([row])) + 5000n) / 10000n;
+  const amountText = (row) => {
+    if (row !== settlement) return formatMoney(amountOf(row));
+    // Phần lẻ do làm tròn nằm ở đợt quyết toán.
+    const base = total === 10000
+      ? rows.reduce((rest, other) => (other === row ? rest : rest - amountOf(other)), originalValue)
+      : amountOf(row);
+    if (changes === 0n) return formatMoney(base);
+    return formatMoney(base) + (changes > 0n ? ' + ' : ' − ') + 'phát sinh ' + formatMoney(changes > 0n ? changes : -changes);
+  };
   const acceptances = useAcceptances(projectId, false, { page: 1, limit: 100 }, candidates.length > 0);
   const save = usePaymentMutation(projectId, (fields) => savePlan(projectId, fields));
 
@@ -84,9 +98,12 @@ export default function PaymentPlanForm({ projectId, milestones, onClose }) {
             <div className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 md:min-h-8">
               <h3 className="font-semibold">Đợt {index + 1}</h3>
               {row.key === settlement?.key && <Badge>Quyết toán</Badge>}
+              {!isLocked(row) && totalUnits([row]) > 0 && (
+                <p className="text-sm tabular-nums text-text-secondary">{amountText(row)}</p>
+              )}
             </div>
           );
-          const insertButton = index < rows.length - 1 && rows.length < 20 && (
+          const insertButton = index < rows.length - 1 && index >= lastLockedIndex && rows.length < 20 && (
             <Button variant="ghost" size="sm" icon={Plus} aria-label={'Chèn đợt sau đợt ' + (index + 1)} title="Chèn đợt phía sau"
               onClick={() => insertAt(index + 1)} />
           );
@@ -97,7 +114,7 @@ export default function PaymentPlanForm({ projectId, milestones, onClose }) {
                 <p className="wrap-break-word">{row.title}</p>
                 <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm tabular-nums">
                   <p className="text-text-secondary">
-                    {row.percentage.replace('.', ',')} % · {row.effectiveDueDate ? formatDateVN(row.effectiveDueDate) : PAYMENT_DUE_TYPE[row.dueType]}
+                    {row.percentage.replace('.', ',')} % · {amountText(row)} · {row.effectiveDueDate ? formatDateVN(row.effectiveDueDate) : PAYMENT_DUE_TYPE[row.dueType]}
                   </p>
                   <StatusLabel kind={PAYMENT_STATUS[row.status].kind}>Đã thu {formatMoney(row.paidAmount)}</StatusLabel>
                 </div>
