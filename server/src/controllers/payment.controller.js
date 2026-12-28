@@ -8,10 +8,10 @@ export const get = async (req, res) => {
 }
 
 export const savePlan = async (req, res) => {
-  const { milestones } = validatedBody(req)
-  const fields = milestones.map(({ title, percentage, dueType, dueDate, acceptanceId, isSettlement }) =>
-    ({ title, percentage, dueType, dueDate, acceptanceId, isSettlement }))
-  const data = await service.savePaymentPlan(req.params.projectId, fields, req.user)
+  const { milestones, reason } = validatedBody(req)
+  const fields = milestones.map(({ id, title, percentage, dueType, dueDate, acceptanceId, isSettlement }) =>
+    ({ id, title, percentage, dueType, dueDate, acceptanceId, isSettlement }))
+  const data = await service.savePaymentPlan(req.params.projectId, fields, reason, req.user)
   res.json({ success: true, data })
 }
 

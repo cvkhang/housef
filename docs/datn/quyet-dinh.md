@@ -89,6 +89,7 @@ Tất cả là **quyết định của sinh viên**, chi tiết kỹ thuật ở
 - **Gửi lại phiếu nghiệm thu:** khi khách yêu cầu xử lý lại, quản lý có thể sửa và gửi lại cùng phiếu. Hệ thống lưu phạm vi và phản hồi theo từng lần gửi. Khách xác nhận phiên bản hiện đang chờ.
 - **Khoản giữ lại bảo hành:** quản lý nhập ngày hết hạn bảo hành trong lịch thanh toán để hệ thống xác định ngày đến hạn của khoản giữ lại.
 - **Gắn phiếu nghiệm thu vào đợt (chốt 28/12/2026):** đợt đến hạn sau nghiệm thu được để trống phiếu khi lập lịch lúc ký hợp đồng. Khi có phiếu, Trưởng hoặc Phó gắn vào đợt, kể cả sau khi đã thu tiền. Không đổi phiếu khi khách đã xác nhận.
+- **Điều chỉnh lịch thanh toán (chốt 28/12/2026):** tương ứng phụ lục hợp đồng ngoài đời. Đợt đã có khoản thu giữ nguyên, các đợt chưa thu được dời ngày, chèn, bỏ, chia lại tỷ lệ. Tổng vẫn 100% và đúng một đợt quyết toán, bắt buộc ghi lý do.
 
 ## Quyết định ngày 15/12/2026 (vật tư, phân hệ 4)
 

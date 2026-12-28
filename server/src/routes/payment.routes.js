@@ -20,6 +20,7 @@ const plan = [
     && (row.dueType === PAYMENT_DUE_TYPE.ACCEPTANCE
       ? row.dueDate == null
       : row.acceptanceId == null && row.dueDate != null))),
+  body('milestones.*.id').optional({ values: 'null' }).isInt({ min: 1, max: 2147483647 }).toInt(),
   body('milestones.*.title').isString().bail().trim().isLength({ min: 1, max: 200 }),
   body('milestones.*.percentage').custom((value) => ['number', 'string'].includes(typeof value)
     && /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/.test(String(value))
@@ -28,6 +29,7 @@ const plan = [
   body('milestones.*.dueDate').optional({ values: 'null' }).isDate({ format: 'YYYY-MM-DD', strictMode: true }),
   body('milestones.*.acceptanceId').optional({ values: 'null' }).isInt({ min: 1, max: 2147483647 }).toInt(),
   body('milestones.*.isSettlement').isBoolean({ strict: true }),
+  body('reason').default('').isString().bail().trim().isLength({ max: 2000 }),
 ]
 const receipt = [
   body('amount').custom((value) => ['number', 'string'].includes(typeof value) && /^[1-9]\d{0,14}$/.test(String(value))),

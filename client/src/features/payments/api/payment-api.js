@@ -8,8 +8,8 @@ export async function fetchPayments(projectId, portal) {
   return data.data;
 }
 
-export async function savePlan(projectId, milestones) {
-  const { data } = await apiClient.put(path(projectId), { milestones });
+export async function savePlan(projectId, fields) {
+  const { data } = await apiClient.put(path(projectId), fields);
   return data.data;
 }
 

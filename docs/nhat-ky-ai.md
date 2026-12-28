@@ -6,6 +6,16 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 28/12/2026 · Điều chỉnh lịch thanh toán sau khi đã thu tiền
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Sau khi có khoản thu, Trưởng hoặc Phó dự án vẫn dời ngày, chèn, bỏ và chia lại tỷ lệ các đợt chưa thu. Đợt đã có khoản thu (kể cả thu một phần) giữ nguyên. Mỗi lần điều chỉnh phải ghi lý do; nhật ký hoạt động lưu lý do, lịch trước và lịch sau. Form hiện tổng tỷ lệ và báo ngay khi chưa đủ 100 %.
+- **Vì sao:** Trước đây lịch khóa toàn bộ sau lần thu đầu tiên, trong khi ngoài đời hai bên có thể ký phụ lục đổi các đợt còn lại. Sinh viên chọn làm.
+- **File chính:** `server/src/services/payment.service.js` (`savePaymentPlan`), `server/src/routes/payment.routes.js`, `client/src/features/payments/components/payment-plan-form.jsx`.
+- **Nên hiểu:** Khoản thu trỏ tới đợt bằng khóa ngoại nên đợt đã thu không được xóa hay tạo lại. Server so sánh từng đợt đã thu với dữ liệu đang lưu trong cùng transaction có khóa dòng hợp đồng, nên một khoản thu ghi cùng lúc không bị mất đợt. Quy tắc 100 % và đúng một đợt quyết toán vẫn áp dụng cho cả lịch.
+- **Chưa làm:** Khách chưa duyệt điều chỉnh trên cổng, quản lý ghi cách khách đồng ý vào lý do. Chưa có hủy khoản thu ghi nhầm, thanh lý hợp đồng và phạt trả chậm.
+- **Kiểm tra:** `yarn lint`, `yarn test` ở server đạt (178 test, thêm 1 test cho luồng này); `yarn lint`, `yarn build` ở client đạt. Thử chèn đợt, lưu và xem nhật ký bằng trình duyệt với server thật trên CSDL cục bộ, ở 1280 px và 390 px.
+
 ## 28/12/2026 · Lập lịch thanh toán khi chưa có phiếu nghiệm thu
 
 - **Agent thực hiện:** Claude Code.

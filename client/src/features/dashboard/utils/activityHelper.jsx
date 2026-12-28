@@ -22,6 +22,9 @@ export function buildActivitySentence(activity) {
       return name ? <>đã tạo {entityLabel} {quoted(name)}</> : <>đã tạo {entityLabel} mới</>;
 
     case 'UPDATE':
+      if (activity.entityType === 'PAYMENT_PLAN' && activity.details?.reason) {
+        return <>đã điều chỉnh {entityLabel} #{activity.entityId}, lý do {quoted(activity.details.reason)}</>;
+      }
       return name ? <>đã cập nhật {entityLabel} {quoted(name)}</> : <>đã cập nhật {entityLabel} #{activity.entityId}</>;
 
     case 'DELETE':

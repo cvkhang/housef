@@ -1,5 +1,5 @@
 
-import { QueryTypes } from 'sequelize'
+import { Op, QueryTypes } from 'sequelize'
 import { Acceptance, Contract, Payment, PaymentMilestone, User, sequelize } from '../models/index.js'
 import { logActivity } from './activity.service.js'
 import { assertCanManageFinance, assertCanViewProject, assertCustomerOwnsProject, canViewFinance } from '../utils/project-auth.js'
@@ -83,7 +83,7 @@ export const getPaymentSummary = async (projectId, user) => {
       id, title, percentage, dueType, dueDate, acceptanceId, acceptanceTitle, isSettlement,
       effectiveDueDate, amount, paidAmount, remainingAmount, status,
     })),
-    canEditPlan: user.role !== USER_ROLE.CUSTOMER && totalPaid === 0n,
+    canEditPlan: user.role !== USER_ROLE.CUSTOMER && (rows.length === 0 || rows.some(({ paidAmount }) => paidAmount === '0')),
   }
 }
 
@@ -92,7 +92,12 @@ const percentageUnits = (percentage) => {
   return Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
 }
 
-export const savePaymentPlan = async (projectId, milestones, user) => {
+const isSameMilestone = (saved, submitted) =>
+  saved.title === submitted.title && saved.dueType === submitted.dueType && saved.isSettlement === submitted.isSettlement
+  && saved.dueDate === (submitted.dueDate ?? null) && saved.acceptanceId === (submitted.acceptanceId ?? null)
+  && percentageUnits(saved.percentage) === percentageUnits(submitted.percentage)
+
+export const savePaymentPlan = async (projectId, milestones, reason, user) => {
   await assertCanManageFinance(projectId, user)
   const settlement = milestones.filter(({ isSettlement }) => isSettlement)
   if (settlement.length !== 1 || settlement[0].dueType !== PAYMENT_DUE_TYPE.ACCEPTANCE) {
@@ -108,17 +113,34 @@ export const savePaymentPlan = async (projectId, milestones, user) => {
     const acceptanceCount = await Acceptance.count({ where: { id: acceptanceIds, contractId: contract.id }, transaction })
     if (acceptanceCount !== acceptanceIds.length) throw new AppError(422, 'Phiếu nghiệm thu phải thuộc cùng hợp đồng', 'INVALID_PAYMENT_ACCEPTANCE')
 
-    const received = await Payment.findOne({
-      attributes: ['id'], transaction,
-      include: [{ model: PaymentMilestone, as: 'milestone', attributes: [], where: { contractId: contract.id } }],
+    const previous = await PaymentMilestone.findAll({
+      where: { contractId: contract.id },
+      attributes: ['id', 'title', 'percentage', 'dueType', 'dueDate', 'acceptanceId', 'isSettlement'],
+      include: [{ model: Payment, as: 'payments', attributes: ['id'] }],
+      order: [['position', 'ASC']], transaction,
     })
-    if (received) throw new AppError(409, 'Lịch thanh toán đã có khoản thu và không thể thay thế', 'PAYMENT_PLAN_LOCKED')
+    // Khoản thu gắn với đợt, nên đợt đã có khoản thu phải còn nguyên trong lịch mới.
+    const paid = previous.filter(({ payments }) => payments.length > 0)
+    const paidIds = paid.map(({ id }) => id)
+    const rows = milestones.map((milestone, index) => ({ ...milestone, position: index + 1 }))
+    const kept = rows.filter(({ id }) => paidIds.includes(id))
+    if (kept.length !== paid.length || !paid.every((saved) => kept.some((row) => row.id === saved.id && isSameMilestone(saved, row)))) {
+      throw new AppError(409, 'Đợt đã có khoản thu phải giữ nguyên, chỉ sửa được đợt chưa thu', 'PAYMENT_PLAN_LOCKED')
+    }
+    if (paid.length > 0 && !reason) {
+      throw new AppError(422, 'Ghi lý do điều chỉnh lịch thanh toán', 'PAYMENT_PLAN_REASON_REQUIRED')
+    }
 
-    await PaymentMilestone.destroy({ where: { contractId: contract.id }, transaction })
-    await PaymentMilestone.bulkCreate(milestones.map((milestone, index) => ({
-      ...milestone, contractId: contract.id, position: index + 1,
+    await PaymentMilestone.destroy({ where: { contractId: contract.id, id: { [Op.notIn]: paidIds } }, transaction })
+    // Dời tạm ra ngoài khoảng 1–20 để không trùng vị trí duy nhất khi các đợt đã thu đổi chỗ.
+    await PaymentMilestone.increment({ position: 100 }, { where: { id: paidIds }, transaction })
+    for (const { id, position } of kept) await PaymentMilestone.update({ position }, { where: { id }, transaction })
+    await PaymentMilestone.bulkCreate(rows.filter(({ id }) => !paidIds.includes(id)).map((row) => ({
+      ...row, id: undefined, contractId: contract.id,
     })), { transaction })
-    await logActivity(user.userId, 'UPDATE', 'PAYMENT_PLAN', contract.id, { projectId, milestones }, transaction)
+    await logActivity(user.userId, 'UPDATE', 'PAYMENT_PLAN', contract.id, {
+      projectId, reason, milestones, previous: previous.map((milestone) => ({ ...milestone.toJSON(), payments: undefined })),
+    }, transaction)
   })
   return getPaymentSummary(projectId, user)
 }
@@ -129,7 +151,7 @@ const findMilestone = async (contractId, id, transaction) => {
   return milestone
 }
 
-// Gắn được cả khi lịch đã khóa vì có khoản thu: thao tác này không đổi tỷ lệ hay số tiền của đợt.
+// Gắn được cả vào đợt đã có khoản thu: thao tác này không đổi tỷ lệ hay số tiền của đợt.
 export const linkAcceptance = async (projectId, id, acceptanceId, user) => {
   await assertCanManageFinance(projectId, user)
   await sequelize.transaction(async (transaction) => {

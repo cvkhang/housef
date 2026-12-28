@@ -14,7 +14,7 @@ jest.unstable_mockModule('../../src/config/supabase.js', () => ({
 }))
 
 const { default: app } = await import('../../src/app.js')
-const { Acceptance, Contract, Customer, Payment, TaskEvidence } = await import('../../src/models/index.js')
+const { Acceptance, ActivityLog, Contract, Customer, Payment, TaskEvidence } = await import('../../src/models/index.js')
 const { addMember, closeDb, createProject, createTask, createUser, tokenFor, truncateAll } = await import('../helpers/db.js')
 
 const api = (method, url, user) => request(app)[method]('/api/v1' + url).set('Authorization', 'Bearer ' + tokenFor(user))
@@ -86,7 +86,7 @@ describe('Nghiệm thu và thanh toán', () => {
     expect((await api('get', receipts, member)).status).toBe(403)
   })
 
-  it('khóa lịch ngay sau lần ghi thu đầu tiên', async () => {
+  it('khóa đợt đã thu ngay sau lần ghi thu đầu tiên', async () => {
     const { path, schedule, receipts, receipt } = await setupPlan()
     expect((await api('post', receipts, lead).send(receipt)).status).toBe(201)
     schedule.milestones[0].title = 'Thay đợt đặt cọc'
@@ -125,6 +125,40 @@ describe('Nghiệm thu và thanh toán', () => {
     expect((await api('get', path, lead)).body.data.milestones[1].status).toBe('DUE')
     const other = (await create()).body.data
     expect((await link(settlement.id, other.id)).status).toBe(409)
+  })
+
+  it('sau khi thu cọc vẫn chèn, dời, bỏ được đợt chưa thu, đợt đã thu giữ nguyên', async () => {
+    const { id, path, receipts, receipt } = await setupPlan()
+    expect((await api('post', receipts, lead).send(receipt)).status).toBe(201)
+    const current = (await api('get', path, lead)).body.data
+    expect(current.canEditPlan).toBe(true)
+    const [deposit, settlement] = current.milestones.map(({ id: milestoneId, title, percentage, dueType, dueDate, acceptanceId, isSettlement }) =>
+      ({ id: milestoneId, title, percentage, dueType, dueDate, acceptanceId, isSettlement }))
+    const added = { title: 'Xong phần thô', percentage: '30', dueType: 'DATE', dueDate: '2026-03-01', acceptanceId: null, isSettlement: false }
+    const early = { ...added, title: 'Khảo sát', percentage: '5' }
+    const save = (milestones, reason = 'Khách đồng ý qua Zalo', user = lead) => api('put', path, user).send({ milestones, reason })
+    const revised = [early, deposit, added, { ...settlement, percentage: '35' }]
+
+    expect((await save(revised, '')).status).toBe(422)
+    expect((await save(revised, 'Tự sửa', worker)).status).toBe(403)
+    for (const change of [{ percentage: '25' }, { title: 'Cọc' }, { dueDate: '2026-02-01' }]) {
+      const rows = [early, { ...deposit, ...change }, added, { ...settlement, percentage: change.percentage ? '40' : '35' }]
+      expect((await save(rows)).status).toBe(409)
+    }
+    expect((await save([added, { ...settlement, percentage: '70' }])).status).toBe(409)
+    expect((await save([deposit, deposit, { ...settlement, percentage: '40' }])).status).toBe(409)
+
+    const saved = await save(revised)
+    expect(saved.status).toBe(200)
+    expect(saved.body.data.milestones.map(({ title, amount, paidAmount }) => [title, amount, paidAmount])).toEqual([
+      ['Khảo sát', '50000', '0'], ['Đặt cọc', '300000', '100000'], ['Xong phần thô', '300000', '0'], ['Quyết toán', '350000', '0'],
+    ])
+    expect(saved.body.data.milestones[1].id).toBe(deposit.id)
+    expect(saved.body.data.milestones[3].acceptanceId).toBe(id)
+    expect(saved.body.data.summary.totalPaid).toBe('100000')
+    const log = await ActivityLog.findOne({ where: { entityType: 'PAYMENT_PLAN' }, order: [['id', 'DESC']] })
+    expect(log.details).toMatchObject({ reason: 'Khách đồng ý qua Zalo' })
+    expect(log.details.previous).toHaveLength(3)
   })
 
   it('giữ lịch sử khi gửi lại và chỉ phiên bản hiện tại được xác nhận', async () => {
