@@ -22,7 +22,7 @@ export const create = async (req, res) => {
   res.status(201).json({ success: true, data })
 }
 
-export const review = (action) => async (req, res) => {
-  const data = await service.reviewRequest(req.params.projectId, req.params.id, action, validatedBody(req), req.user)
+export const change = (action) => async (req, res) => {
+  const data = await service.changeRequest(req.params.projectId, req.params.id, action, validatedBody(req), req.user)
   res.json({ success: true, data })
 }

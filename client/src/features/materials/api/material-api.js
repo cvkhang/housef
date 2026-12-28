@@ -31,6 +31,6 @@ export async function createMaterial(projectId, { fields, photo }, onProgress) {
 
 export async function reviewMaterial(projectId, id, action, fields) {
   const url = path(projectId) + '/' + id + '/' + action;
-  const { data } = action === 'cost' ? await apiClient.patch(url, fields) : await apiClient.post(url, fields);
+  const { data } = ['cost', 'receipt'].includes(action) ? await apiClient.patch(url, fields) : await apiClient.post(url, fields);
   return data.data;
 }

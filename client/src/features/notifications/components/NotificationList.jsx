@@ -8,6 +8,7 @@ import { useMarkAllRead, useMarkRead, useNotifications } from '../hooks/useNotif
 
 const linkOf = (notif) => {
   if (!notif.referenceId) return null;
+  if (notif.type === 'MATERIAL_REQUEST') return `/projects/${notif.referenceId}?view=materials`;
   if (notif.referenceType === 'TASK') return `/tasks/${notif.referenceId}`;
   if (notif.referenceType === 'PROJECT') return `/projects/${notif.referenceId}`;
   return null;

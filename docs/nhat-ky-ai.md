@@ -6,6 +6,23 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 28/12/2026 · Hoàn thiện luồng vật tư
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:**
+  - Trưởng, Phó dự án và Admin gửi được đề xuất, trước đây chỉ thợ và giám sát.
+  - Phiếu đã duyệt được ghi nhận hàng về nhiều lần, đủ thì chuyển "Đã nhận hàng". Quản lý chốt phiếu giao thiếu, sửa số đã nhận, hủy phiếu chưa nhận hàng. Người đề xuất hủy được phiếu chờ duyệt.
+  - Khi duyệt, đổi được số lượng, thấy dự toán hạng mục và cảnh báo nếu vượt. Bảng chi phí theo hạng mục có cột "Còn lại".
+  - Quản lý nhận thông báo khi có đề xuất hoặc hàng về, người đề xuất nhận thông báo khi phiếu được xử lý. Bấm vào mở tab Vật tư.
+- **Vì sao:** sinh viên không tìm thấy chỗ dùng được chức năng vật tư: nút duyệt chỉ hiện khi có phiếu chờ, mà quản lý không tự tạo được phiếu và không được báo khi thợ gửi. Luồng cũ cũng dừng ở bước duyệt, thiếu bước nhận hàng.
+- **File chính:** `database/migrations/019_material_receipts.sql`, `server/src/services/material-request.service.js`, `client/src/features/materials/components/`.
+- **Nên hiểu:**
+  - `ALLOWED_STATUS` là bảng chuyển trạng thái: mỗi thao tác chỉ chạy ở trạng thái cho phép, còn lại trả 409.
+  - `revision` chặn hai người cùng ghi nhận một lần giao hàng: người gửi sau nhận 409 và phải tải lại phiếu.
+  - Số đã nhận là một cột cộng dồn, từng lần nhận nằm trong nhật ký, nên không cần thêm bảng phiếu nhập.
+- **Chưa làm:** mỗi phiếu là một loại vật tư. Chưa có nhà cung cấp, kho tổng, xuất kho (hướng phát triển).
+- **Kiểm tra:** server lint, 190/190 test đạt (thêm 5 test); client lint, build đạt. Chạy trọn luồng bằng trình duyệt với CSDL mẫu cục bộ: thợ ở kích thước iPhone 13, Trưởng dự án trên máy tính.
+
 ## 28/12/2026 · Bỏ đoạn tự xếp lại lịch cũ trong form
 
 - **Agent thực hiện:** Claude Code.

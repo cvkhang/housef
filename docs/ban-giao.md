@@ -18,7 +18,8 @@ Cập nhật ngày 28/12/2026, sau khi chạy migration 018.
   - Cổng có trang **Thanh toán** và tổng hợp **Còn phải thu**, **Đến hạn chưa thu**. Hợp đồng dùng tổng tỷ lệ 100%, phần phát sinh và sai số làm tròn vào đợt quyết toán. Khoản giữ lại đến hạn theo ngày hết hạn bảo hành nhập trong lịch.
   - Lịch thay thế tự do trước lần ghi thu đầu tiên; sau đó chỉ sửa được các đợt chưa thu, phải ghi lý do và chờ khách duyệt (`payment_plan_revisions`). Mỗi lần ghi thu có mã yêu cầu để xử lý gửi lại và được lưu riêng với người ghi nhận. Nhật ký tài chính áp dụng quyền theo dự án.
 - **Phân hệ 4** (vật tư):
-  - Tab **Vật tư** trong chi tiết dự án. Thợ hoặc giám sát gửi đề xuất cho hạng mục dương của hợp đồng đã ký, có thể tải một ảnh riêng tư. Trưởng hoặc Phó dự án duyệt, từ chối và điều chỉnh giá sau khi mua.
+  - Tab **Vật tư** trong chi tiết dự án. Thợ, giám sát hoặc quản lý dự án gửi đề xuất cho hạng mục dương của hợp đồng đã ký, có thể tải một ảnh riêng tư. Trưởng hoặc Phó dự án duyệt, từ chối và điều chỉnh giá sau khi mua.
+  - Phiếu đã duyệt được ghi nhận hàng về nhiều lần, đủ số lượng thì tự chuyển **Đã nhận hàng**. Quản lý chốt phiếu giao thiếu, sửa số đã nhận hoặc hủy phiếu chưa nhận hàng. Có thông báo cho quản lý và người đề xuất (`MATERIAL_REQUEST`). Migration 019.
   - Mỗi lần điều chỉnh lưu giá trước, giá sau và lý do. API của thợ và giám sát giới hạn theo người đề xuất, ẩn số tiền và ghi chú điều chỉnh. Khách hàng bị chặn truy cập phân hệ.
   - Chi phí dự án lấy từ các phiếu đã duyệt qua `project_material_costs`. Cột `projects.actual_cost` cũ chỉ còn để tương thích với seed GR2. Chi tiết hạng mục, báo cáo và Excel lấy chi phí từ phiếu vật tư.
 - **Phân hệ 5** (bảo hành):

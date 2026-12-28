@@ -12,7 +12,7 @@ jest.unstable_mockModule('../../src/config/supabase.js', () => ({
 }))
 
 const { default: app } = await import('../../src/app.js')
-const { BoqItem, Contract, Customer, sequelize } = await import('../../src/models/index.js')
+const { BoqItem, Contract, Customer, Notification, sequelize } = await import('../../src/models/index.js')
 const { addMember, closeDb, createProject, createUser, tokenFor, truncateAll } = await import('../helpers/db.js')
 const api = (method, path, user) => request(app)[method]('/api/v1' + path).set('Authorization', 'Bearer ' + tokenFor(user))
 
@@ -23,6 +23,8 @@ describe('Đề xuất vật tư và chi phí dự án', () => {
   const fields = (boqItemId) => ({ boqItemId, name: 'Tấm acrylic', specification: '18 mm', quantity: '2.50', unit: 'tấm', neededOn: '2026-12-20' })
   const send = (user = worker, boqItemId = item.id) => api('post', path(), user).send(fields(boqItemId))
   const approve = (id, amount = 450000, user = lead) => api('post', path() + '/' + id + '/approve', user).send({ amount, revision: 0 })
+  const act = (method, id, action, user, body) => api(method, path() + '/' + id + '/' + action, user).send(body)
+  const detailOf = async (id, user = lead) => (await api('get', path() + '/' + id, user)).body.data
   const signed = (projectId, code) => Contract.create({
     projectId, code, status: 'SIGNED', signedDate: '2026-12-10', originalValue: '1200000',
     currentValue: '1200000', createdBy: lead.id,
@@ -80,7 +82,7 @@ describe('Đề xuất vật tư và chi phí dự án', () => {
     const contract = await signed(other.id, 'HD-02')
     const foreignItem = await BoqItem.create({ ...itemFields, contractId: contract.id })
     expect((await send(worker, foreignItem.id)).status).toBe(422)
-    expect((await send(lead)).status).toBe(403)
+    expect((await send(observer)).status).toBe(403)
     expect((await send(outsider)).status).toBe(403)
     expect((await api('get', path(), customer)).status).toBe(403)
     const created = await send(supervisor)
@@ -129,5 +131,75 @@ describe('Đề xuất vật tư và chi phí dự án', () => {
     const activity = '/activity-logs?entityType=MATERIAL_REQUEST'
     expect((await api('get', activity, lead)).body.data.total).toBe(5)
     expect((await api('get', activity, supervisor)).body.data.total).toBe(0)
+  })
+
+  it('Trưởng dự án và Admin tự đề xuất, số lượng duyệt khác số đề xuất được lưu vết', async () => {
+    const admin = await createUser({ email: 'admin@housef.test', role: 'ADMIN' })
+    expect((await send(admin)).status).toBe(201)
+    const { id } = (await send(lead)).body.data
+    expect((await act('post', id, 'approve', lead, { amount: 300000, quantity: '2', revision: 0 })).status).toBe(200)
+    const { request, history } = await detailOf(id)
+    expect(request).toMatchObject({ quantity: '2.00', status: 'APPROVED', item: { amount: '1200000', actualCost: '300000' } })
+    expect(history[0]).toMatchObject({ quantity: '2.00', previousQuantity: '2.50' })
+  })
+
+  it('nhận hàng nhiều lần tới khi đủ, chặn nhận vượt và nhận trùng', async () => {
+    const { id } = (await send()).body.data
+    expect((await act('post', id, 'receive', worker, { quantity: '1', revision: 0 })).status).toBe(409)
+    await approve(id)
+    expect((await act('post', id, 'receive', supervisor, { quantity: '1', revision: 1 })).status).toBe(404)
+    expect((await act('post', id, 'receive', observer, { quantity: '1', revision: 1 })).status).toBe(403)
+    expect((await act('post', id, 'receive', worker, { quantity: '0', revision: 1 })).status).toBe(400)
+    expect((await act('post', id, 'receive', worker, { quantity: '2.51', revision: 1 })).status).toBe(422)
+    const receipts = await Promise.all([1, 2].map(() => act('post', id, 'receive', worker, { quantity: '1.10', revision: 1 })))
+    expect(receipts.map(({ status }) => status).sort()).toEqual([200, 409])
+    expect((await detailOf(id, worker)).request).toMatchObject({ status: 'APPROVED', receivedQuantity: '1.10' })
+    expect((await act('post', id, 'receive', lead, { quantity: '1.40', revision: 2 })).status).toBe(200)
+    const { request, history } = await detailOf(id, worker)
+    expect(request).toMatchObject({ status: 'RECEIVED', receivedQuantity: '2.50' })
+    expect(history[0]).toMatchObject({ action: 'RECEIVE', receivedQuantity: '2.50', previousReceivedQuantity: '1.10' })
+    expect((await act('patch', id, 'cost', lead, { amount: 460000, note: 'Theo hóa đơn', revision: 3 })).status).toBe(200)
+    expect((await api('get', '/projects/' + project.id, lead)).body.data.actualCost).toBe('460000')
+  })
+
+  it('quản lý sửa số đã nhận và chốt phiếu khi hàng giao thiếu', async () => {
+    const { id } = (await send()).body.data
+    await approve(id)
+    expect((await act('post', id, 'close', lead, { note: 'Hết hàng', revision: 1 })).status).toBe(422)
+    await act('post', id, 'receive', worker, { quantity: '2.50', revision: 1 })
+    expect((await act('patch', id, 'receipt', worker, { quantity: '2', note: 'Đếm lại', revision: 2 })).status).toBe(403)
+    expect((await act('patch', id, 'receipt', lead, { quantity: '2', note: 'Đếm lại', revision: 2 })).status).toBe(200)
+    expect((await detailOf(id)).request).toMatchObject({ status: 'APPROVED', receivedQuantity: '2.00' })
+    expect((await act('post', id, 'cancel', lead, { note: 'Không cần nữa', revision: 3 })).status).toBe(422)
+    expect((await act('post', id, 'close', worker, { note: 'Hết hàng', revision: 3 })).status).toBe(403)
+    expect((await act('post', id, 'close', lead, { note: 'Hết hàng', revision: 3 })).status).toBe(200)
+    expect((await detailOf(id, worker)).history[0]).toMatchObject({ action: 'CLOSE', note: 'Hết hàng' })
+    expect((await detailOf(id)).request).toMatchObject({ status: 'RECEIVED', amount: '450000' })
+  })
+
+  it('người đề xuất rút phiếu chờ duyệt, quản lý hủy phiếu đã duyệt và trừ khỏi chi phí', async () => {
+    const pending = (await send()).body.data.id
+    expect((await act('post', pending, 'cancel', worker, { note: '', revision: 0 })).status).toBe(400)
+    expect((await act('post', pending, 'cancel', supervisor, { note: 'Nhầm', revision: 0 })).status).toBe(404)
+    expect((await act('post', pending, 'cancel', worker, { note: 'Nhập nhầm', revision: 0 })).status).toBe(200)
+    expect((await approve(pending)).status).toBe(409)
+    const approved = (await send()).body.data.id
+    await approve(approved)
+    expect((await act('post', approved, 'cancel', worker, { note: 'Nhầm', revision: 1 })).status).toBe(403)
+    expect((await act('post', approved, 'cancel', lead, { note: 'Đã có sẵn', revision: 1 })).status).toBe(200)
+    expect((await detailOf(approved)).request).toMatchObject({ status: 'CANCELLED', amount: null })
+    expect((await api('get', '/projects/' + project.id, lead)).body.data.actualCost).toBe('0')
+  })
+
+  it('báo cho quản lý khi có đề xuất, báo người đề xuất khi có kết quả và không lộ giá', async () => {
+    const { id } = (await send()).body.data
+    await approve(id)
+    await act('patch', id, 'cost', lead, { amount: 400000, note: 'Theo hóa đơn', revision: 1 })
+    await act('post', id, 'receive', worker, { quantity: '1', revision: 2 })
+    const messagesOf = async (user) => (await Notification.findAll({ where: { userId: user.id }, order: [['id', 'ASC']] }))
+      .map(({ message }) => message)
+    expect(await messagesOf(lead)).toEqual(['Đề xuất vật tư chờ duyệt: Tấm acrylic', 'Vật tư đã nhận: Tấm acrylic'])
+    expect(await messagesOf(worker)).toEqual(['Đề xuất vật tư đã duyệt: Tấm acrylic'])
+    expect(await messagesOf(supervisor)).toEqual([])
   })
 })

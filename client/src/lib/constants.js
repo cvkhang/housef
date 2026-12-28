@@ -138,6 +138,9 @@ export const ACTIVITY_ACTION_LABELS = {
   REQUEST_CHANGES: 'Yêu cầu sửa',
   UPLOAD_VERSION: 'Tải phiên bản mới cho',
   UPDATE_COST: 'Điều chỉnh chi phí',
+  RECEIVE: 'Ghi nhận hàng về',
+  UPDATE_RECEIPT: 'Sửa số đã nhận',
+  CLOSE: 'Chốt nhận hàng',
   OPEN_WARRANTY: 'Xác nhận',
   ASSIGN: 'Giao xử lý',
   RESOLVE: 'Xử lý xong',
@@ -249,8 +252,10 @@ export const PAYMENT_DUE_TYPE = {
 
 export const MATERIAL_REQUEST_STATUS = {
   PENDING: { label: 'Chờ duyệt', kind: 'waiting' },
-  APPROVED: { label: 'Đã duyệt', kind: 'done' },
+  APPROVED: { label: 'Đã duyệt, chờ hàng', kind: 'progress' },
+  RECEIVED: { label: 'Đã nhận hàng', kind: 'done' },
   REJECTED: { label: 'Từ chối', kind: 'rejected' },
+  CANCELLED: { label: 'Đã hủy', kind: 'cancelled' },
 };
 
 export const WARRANTY_STATUS = {

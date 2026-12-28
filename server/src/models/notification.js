@@ -21,7 +21,8 @@ Notification.init(
         'CHANGE_ORDER_SUBMITTED',
         'CHANGE_ORDER_DECIDED',
         'DESIGN_SUBMITTED',
-        'DESIGN_DECIDED'
+        'DESIGN_DECIDED',
+        'MATERIAL_REQUEST'
       ),
       allowNull: false,
     },

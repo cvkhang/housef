@@ -173,8 +173,8 @@ export const getMaterialPermissions = async (projectId, user) => {
     getProjectRole(projectId, user.userId),
   ])
   if (!project) throw new AppError(404, 'Không tìm thấy dự án', 'PROJECT_NOT_FOUND')
-  const canReview = MANAGEMENT_ROLES.includes(projectRole) && user.role !== 'BOD'
-  const canRequest = ['SUPERVISOR', 'WORKER'].includes(projectRole) && !VIEW_ALL_SYSTEM_ROLES.includes(user.role)
+  const canReview = user.role === 'ADMIN' || (MANAGEMENT_ROLES.includes(projectRole) && user.role !== 'BOD')
+  const canRequest = canReview || (['SUPERVISOR', 'WORKER'].includes(projectRole) && user.role !== 'BOD')
   const showFinance = await canViewFinance(projectId, user, { projectRole })
   if (user.role === 'CUSTOMER' || (!canRequest && !showFinance)) {
     throw new AppError(403, 'Bạn không có quyền truy cập vật tư dự án này', 'FORBIDDEN')

@@ -12,6 +12,7 @@ MaterialRequest.init({
   name: { type: DataTypes.STRING(200), allowNull: false },
   specification: { type: DataTypes.STRING(300), defaultValue: '' },
   quantity: { type: DataTypes.DECIMAL(12, 2), allowNull: false },
+  receivedQuantity: { type: DataTypes.DECIMAL(12, 2), defaultValue: 0 },
   unit: { type: DataTypes.STRING(20), allowNull: false },
   neededOn: { type: DataTypes.DATEONLY, allowNull: false },
   note: { type: DataTypes.TEXT, defaultValue: '' },

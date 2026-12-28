@@ -33,6 +33,8 @@ export default function MaterialPanel({ projectId }) {
     { key: 'name', header: 'Tên vật tư' },
     { key: 'item', header: 'Hạng mục', render: ({ item }) => item?.name },
     { key: 'quantity', header: 'Số lượng', numeric: true, render: (row) => formatNumber(row.quantity) + ' ' + row.unit },
+    { key: 'receivedQuantity', header: 'Đã nhận', numeric: true,
+      render: ({ status: value, receivedQuantity }) => ['APPROVED', 'RECEIVED'].includes(value) ? formatNumber(receivedQuantity) : '—' },
     { key: 'neededOn', header: 'Ngày cần', render: ({ neededOn }) => formatDateVN(neededOn) },
     { key: 'status', header: 'Trạng thái', render: ({ status: value }) => <MaterialStatus status={value} /> },
     ...(showFinance ? [{ key: 'amount', header: 'Chi phí đã duyệt', numeric: true,
@@ -64,7 +66,7 @@ export default function MaterialPanel({ projectId }) {
               <span className="wrap-break-word font-medium">{row.name}</span>
               <MaterialStatus status={row.status} />
             </span>
-            <span className="block text-sm text-text-secondary">{formatNumber(row.quantity)} {row.unit} · {formatDateVN(row.neededOn)}</span>
+            <span className="block text-sm text-text-secondary">{formatNumber(row.quantity)} {row.unit}{Number(row.receivedQuantity) > 0 && ', đã nhận ' + formatNumber(row.receivedQuantity)} · {formatDateVN(row.neededOn)}</span>
           </button>
         )} />
       <Pagination page={page} totalPages={query.data?.totalPages} total={query.data?.total} onChange={(next) => setPage(String(next))} />
@@ -75,6 +77,13 @@ export default function MaterialPanel({ projectId }) {
   );
 }
 
+function RemainingEstimate({ item }) {
+  const remaining = Number(item.amount) - Number(item.actualCost);
+  return remaining < 0
+    ? <span className="text-danger">Vượt {formatMoney(-remaining)}</span>
+    : formatMoney(remaining);
+}
+
 function MaterialItemCosts({ projectId }) {
   const [value, setPage] = useSearchParamState('materialCostPage', '1');
   const page = Math.max(1, Number(value) || 1);
@@ -83,6 +92,7 @@ function MaterialItemCosts({ projectId }) {
     { key: 'name', header: 'Hạng mục' },
     { key: 'amount', header: 'Giá trị dự toán', numeric: true, render: ({ amount }) => formatMoney(amount) },
     { key: 'actualCost', header: 'Chi phí vật tư đã duyệt', numeric: true, render: ({ actualCost }) => formatMoney(actualCost) },
+    { key: 'remaining', header: 'Còn lại', numeric: true, render: (row) => <RemainingEstimate item={row} /> },
   ];
   return (
     <section className="space-y-3">
@@ -95,6 +105,7 @@ function MaterialItemCosts({ projectId }) {
             <p className="font-medium">{row.name}</p>
             <p className="text-sm text-text-secondary tabular-nums">Dự toán {formatMoney(row.amount)}</p>
             <p className="text-sm tabular-nums">Vật tư đã duyệt {formatMoney(row.actualCost)}</p>
+            <p className="text-sm tabular-nums">Còn lại <RemainingEstimate item={row} /></p>
           </>
         )} />
       <Pagination page={page} totalPages={query.data?.totalPages} total={query.data?.total} onChange={(next) => setPage(String(next))} />

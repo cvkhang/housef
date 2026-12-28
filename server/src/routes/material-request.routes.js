@@ -19,6 +19,9 @@ const amount = body('amount').custom((value) => ['number', 'string'].includes(ty
 const scalarInteger = (field, min, max) => body(field)
   .custom((value) => ['number', 'string'].includes(typeof value)).bail().isInt({ min, max }).toInt()
 const revision = scalarInteger('revision', 0, 2147483646)
+const quantity = (min) => body('quantity').custom((value) => ['number', 'string'].includes(typeof value)
+  && /^\d{1,10}(\.\d{1,2})?$/.test(String(value)) && Number(value) >= min)
+const optionalNote = body('note').optional().isString().bail().trim().isLength({ max: 2000 })
 const note = body('note').isString().bail().trim().isLength({ min: 1, max: 2000 })
 
 router.get('/', [projectId, ...paging, query('status').optional().isIn(Object.values(MATERIAL_REQUEST_STATUS)), validate], asyncHandler(controller.list))
@@ -29,17 +32,18 @@ router.post('/', uploadProjectPhoto.single('photo'), [
   scalarInteger('boqItemId', 1, 2147483647),
   body('name').isString().bail().trim().isLength({ min: 1, max: 200 }),
   body('specification').default('').isString().bail().trim().isLength({ max: 300 }),
-  body('quantity').custom((value) => ['number', 'string'].includes(typeof value)
-    && /^\d{1,10}(\.\d{1,2})?$/.test(String(value)) && Number(value) > 0),
+  quantity(0.01),
   body('unit').isString().bail().trim().isLength({ min: 1, max: 20 }),
   body('neededOn').isString().bail().isDate({ format: 'YYYY-MM-DD', strictMode: true }),
   body('note').default('').isString().bail().trim().isLength({ max: 2000 }),
   validate,
 ], asyncHandler(controller.create))
-router.post('/:id/approve', [projectId, id, revision, amount,
-  body('note').optional().isString().bail().trim().isLength({ max: 2000 }), validate,
-], asyncHandler(controller.review('APPROVE')))
-router.post('/:id/reject', [projectId, id, revision, note, validate], asyncHandler(controller.review('REJECT')))
-router.patch('/:id/cost', [projectId, id, revision, amount, note, validate], asyncHandler(controller.review('UPDATE_COST')))
+router.post('/:id/approve', [projectId, id, revision, amount, quantity(0.01).optional(), optionalNote, validate], asyncHandler(controller.change('APPROVE')))
+router.post('/:id/reject', [projectId, id, revision, note, validate], asyncHandler(controller.change('REJECT')))
+router.patch('/:id/cost', [projectId, id, revision, amount, note, validate], asyncHandler(controller.change('UPDATE_COST')))
+router.post('/:id/receive', [projectId, id, revision, quantity(0.01), optionalNote, validate], asyncHandler(controller.change('RECEIVE')))
+router.patch('/:id/receipt', [projectId, id, revision, quantity(0), note, validate], asyncHandler(controller.change('UPDATE_RECEIPT')))
+router.post('/:id/close', [projectId, id, revision, note, validate], asyncHandler(controller.change('CLOSE')))
+router.post('/:id/cancel', [projectId, id, revision, note, validate], asyncHandler(controller.change('CANCEL')))
 
 export default router

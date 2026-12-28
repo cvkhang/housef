@@ -107,6 +107,14 @@ Tất cả là **quyết định của sinh viên**, chi tiết kỹ thuật ở
 
 - **Phạm vi đề xuất:** dùng hạng mục thi công có khối lượng dương của hợp đồng đã ký, gồm dòng phát sinh tăng đã duyệt. Thợ và giám sát theo dõi phiếu mình gửi. Trưởng hoặc Phó dự án xử lý phiếu của dự án.
 - **Nguồn chi phí:** chi phí vật tư thực tế lấy từ tổng các phiếu đã duyệt. Số đã nhập tay từ GR2 không đưa vào tổng mới. Báo cáo dự án đối chiếu phần chi phí này với ngân sách nội bộ.
+- **Bổ sung 28/12/2026 (sinh viên yêu cầu hoàn thiện theo nghiệp vụ thực tế), thay cho phần "trạng thái chỉ gồm đề xuất → duyệt / từ chối" ngày 14/12:**
+  - Luồng: đề xuất → duyệt → nhận hàng tại công trình → đã nhận hàng. Kết thúc khác: từ chối, hủy.
+  - Trưởng, Phó dự án và Admin cũng gửi được đề xuất. Người duyệt được đổi số lượng, vì công trường có thể còn sẵn một phần.
+  - Người đề xuất hoặc quản lý ghi nhận hàng về, nhiều lần cho tới khi đủ. Không nhận vượt số đã duyệt, cần thêm thì gửi đề xuất mới. Nhà cung cấp giao thiếu thì quản lý chốt phiếu kèm lý do. Đếm nhầm thì quản lý sửa số đã nhận kèm lý do.
+  - Người đề xuất hủy được phiếu chờ duyệt; phiếu đã duyệt chỉ quản lý hủy, khi chưa nhận hàng. Phiếu hủy không tính vào chi phí.
+  - Chi phí vẫn tính từ lúc duyệt và quản lý sửa theo hóa đơn, như quyết định 14/12. Vượt dự toán hạng mục thì cảnh báo khi duyệt, không chặn, vì dự toán là giá bán gồm cả nhân công.
+  - Vẫn không làm báo giá nhà cung cấp, kho tổng, xuất kho và công nợ nhà cung cấp (hướng phát triển).
+  - Nguồn: [quy trình đặt vật tư ngành xây dựng, nhận hàng nhiều đợt](https://resources.base.vn/productivity/case-study-quy-trinh-dat-vat-tu-va-thanh-toan-vat-tu-nganh-xay-dung/), [vật tư thi công nội thất](https://fastcons.fastwork.vn/quan-ly-vat-tu-thi-cong-noi-that/), [phiếu đề nghị cấp vật tư](https://vattuxd.com/phieu-de-nghi-cap-vat-tu-o-cong-ty-xay-dung-tong-thau). Quy tắc hủy, sửa số đã nhận và mức cảnh báo là suy ra, không trích từ nguồn.
 
 ## Quyết định ngày 15/12/2026 (bảo hành, phân hệ 5)
 
