@@ -86,7 +86,6 @@ export const ACCEPTANCE_STATUS = {
 
 export const PAYMENT_DUE_TYPE = {
   DATE: 'DATE',
-  ACCEPTANCE: 'ACCEPTANCE',
   WARRANTY_END: 'WARRANTY_END',
 }
 

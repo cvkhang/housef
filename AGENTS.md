@@ -31,19 +31,19 @@ Không thêm tính năng ngoài danh sách (không AI, không app di động) tr
 
 Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 12/01/2027 · bảo vệ 25–31/01/2027.
 
-## 3. Trạng thái hiện tại (cập nhật 28/12/2026)
+## 3. Trạng thái hiện tại (cập nhật 30/12/2026)
 
 - Đã xong nền tảng và các phân hệ 1–5, gồm hợp đồng, cổng khách hàng, nghiệm thu, thanh toán, vật tư và bảo hành.
 - CI đã xanh, luồng demo đã chạy trên bản triển khai public và đã đối chiếu commit trên hai dashboard. Kịch bản ở `docs/datn/kich-ban-dien-tap.md`. Các quyết định đã chốt ngày 16/12 nằm trong `docs/viec-cho-quyet-dinh.md`.
 - Chi tiết trạng thái, môi trường Supabase/Storage, dữ liệu demo và lưu ý migration: `docs/ban-giao.md`. Xong một phân hệ thì cập nhật file đó và hai dòng trên.
 - Audit 21/12: sửa 5 lỗi (id sai trả 500, thợ mở lại việc đã duyệt, ảnh chưa duyệt lọt lên cổng khách, giao việc cho người ngoài dự án, số tiền quá lớn trả 500); 175 test đạt. Còn QĐ-26, QĐ-27 chờ quyết.
 - 24/12: trạng thái hiển thị bằng `StatusLabel` (icon + chữ, không nền), thay cho `StatusBadge`; quy tắc ở DESIGN.md mục 6.4.
-- 28/12: phiếu nghiệm thu hiện ngày hoàn thành, ảnh đã duyệt của từng công việc và khoản đến hạn sau khi xác nhận; 176 test đạt. Nghiệm thu giữ theo công việc, không theo hạng mục.
-- 28/12: lịch thanh toán lập được khi chưa có phiếu nghiệm thu, gắn phiếu vào đợt sau (migration 016); 177 test đạt.
+- 28/12: phiếu nghiệm thu hiện ngày hoàn thành, ảnh đã duyệt của từng công việc; 176 test đạt. Nghiệm thu giữ theo công việc, không theo hạng mục.
 - 28/12: sau khi đã thu tiền vẫn điều chỉnh được các đợt chưa thu, bắt buộc ghi lý do; đợt đã thu giữ nguyên, đợt mới chỉ thêm sau đợt đã thu cuối cùng; 178 test đạt.
 - 28/12: siết lịch thanh toán: quyết toán luôn là đợt cuối (sau nó chỉ có một khoản giữ lại bảo hành), thu lần lượt từng đợt, hủy được khoản thu ghi nhầm; 182 test đạt. Quy tắc và nguồn ở `docs/datn/quyet-dinh.md`.
-- 28/12: phiếu nghiệm thu chia giai đoạn và bàn giao; quyết toán và bảo hành tự theo phiếu bàn giao; sau khi thu tiền, đổi lịch phải được khách duyệt; khóa công việc trong phiếu đã gửi khách (QĐ-26); 185 test đạt. Migration 017, 018.
+- 28/12: phiếu nghiệm thu chia giai đoạn và bàn giao; bảo hành tự mở theo phiếu bàn giao; sau khi thu tiền, đổi lịch phải được khách duyệt; khóa công việc trong phiếu đã gửi khách (QĐ-26); 185 test đạt. Migration 017, 018.
 - 28/12: vật tư đủ luồng đề xuất, duyệt, nhận hàng nhiều lần, chốt, hủy, thông báo và cảnh báo vượt dự toán hạng mục; Trưởng, Phó dự án và Admin cũng gửi được đề xuất; 190 test đạt. Migration 019.
+- 30/12: mọi đợt thanh toán chỉ đến hạn theo ngày, bỏ gắn phiếu nghiệm thu vào đợt (kể cả quyết toán); 189 test đạt. Migration 020.
 - Đã chốt giữ nguyên (13/12): tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày).
 
 ## 4. Stack và lệnh

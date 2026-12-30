@@ -9,20 +9,14 @@ export const get = async (req, res) => {
 
 export const savePlan = async (req, res) => {
   const { milestones, reason } = validatedBody(req)
-  const fields = milestones.map(({ id, title, percentage, dueType, dueDate, acceptanceId, isSettlement }) =>
-    ({ id, title, percentage, dueType, dueDate, acceptanceId, isSettlement }))
+  const fields = milestones.map(({ id, title, percentage, dueType, dueDate, isSettlement }) =>
+    ({ id, title, percentage, dueType, dueDate, isSettlement }))
   const data = await service.savePaymentPlan(req.params.projectId, fields, reason, req.user)
   res.json({ success: true, data })
 }
 
 export const decideRevision = (status) => async (req, res) => {
   const data = await service.decideRevision(req.params.projectId, req.params.id, status, validatedBody(req), req.user)
-  res.json({ success: true, data })
-}
-
-export const linkAcceptance = async (req, res) => {
-  const { acceptanceId } = validatedBody(req)
-  const data = await service.linkAcceptance(req.params.projectId, req.params.id, acceptanceId, req.user)
   res.json({ success: true, data })
 }
 

@@ -11,7 +11,6 @@ import { SkeletonText } from '../../../components/ui/Skeleton';
 import Textarea from '../../../components/ui/Textarea';
 import { formatDateVN, formatMoney } from '../../../lib/format';
 import { cancelReceipt, recordReceipt } from '../api/payment-api';
-import PaymentAcceptance from './payment-acceptance';
 import { usePaymentMutation, useReceipts } from '../hooks/use-payments';
 
 export default function PaymentReceipts({ projectId, milestone, milestones, portal, canManage, onClose }) {
@@ -21,7 +20,6 @@ export default function PaymentReceipts({ projectId, milestone, milestones, port
   const cancel = usePaymentMutation(projectId, (reason) => cancelReceipt(projectId, milestone.id, cancelling.id, reason));
   const unpaid = milestones.find(({ remainingAmount }) => Number(remainingAmount) > 0);
   const isLaterUnpaid = Number(milestone.remainingAmount) > 0 && unpaid.id !== milestone.id;
-  const usedAcceptanceIds = milestones.filter(({ id }) => id !== milestone.id).map(({ acceptanceId }) => acceptanceId);
   const query = useReceipts(projectId, milestone.id, portal, { page, limit: 20 });
   if (recording && canManage) {
     return <ReceiptForm projectId={projectId} milestone={milestone} onClose={() => setRecording(false)} />;
@@ -33,9 +31,6 @@ export default function PaymentReceipts({ projectId, milestone, milestones, port
         footer={canManage && Number(milestone.remainingAmount) > 0 && (isLaterUnpaid
           ? <p className="wrap-break-word text-sm text-text-secondary">Cần thu đủ đợt “{unpaid.title}” trước</p>
           : <Button onClick={() => setRecording(true)}>Ghi nhận khoản thu</Button>)}>
-        {canManage && milestone.dueType === 'ACCEPTANCE' && !milestone.isSettlement && !milestone.effectiveDueDate && (
-          <div className="mb-6"><PaymentAcceptance projectId={projectId} milestone={milestone} usedIds={usedAcceptanceIds} /></div>
-        )}
         <h3 className="mb-3 font-semibold">{portal ? 'Các lần thanh toán' : 'Các lần thu'}</h3>
         {query.isPending ? <SkeletonText lines={3} /> : query.isError ? (
           <Button variant="secondary" onClick={() => query.refetch()}>Thử tải lại</Button>

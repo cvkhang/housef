@@ -6,6 +6,22 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 30/12/2026 · Đợt thanh toán chỉ đến hạn theo ngày
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:**
+  - Bỏ loại đến hạn "Sau nghiệm thu". Mọi đợt, kể cả quyết toán, nhập ngày đến hạn khi lập lịch.
+  - Bỏ nút "Gắn phiếu" cùng API `PUT /payments/:id/acceptance` và cột `payment_milestones.acceptance_id`.
+  - Cổng khách bỏ khung "Đến hạn thanh toán sau khi xác nhận" trên phiếu nghiệm thu.
+- **Vì sao:** sinh viên yêu cầu. Lịch phải lên từ trước, còn phiếu nghiệm thu chỉ có khi đã làm xong, nên để trống rồi gắn sau không khác gì hẹn miệng.
+- **File chính:** `database/migrations/020_payment_date_only.sql`, `server/src/services/payment.service.js`, `client/src/features/payments/components/payment-plan-form.jsx`.
+- **Nên hiểu:**
+  - Migration đổi dữ liệu trước rồi mới siết ràng buộc: đợt đã đến hạn giữ ngày khách xác nhận nghiệm thu; đợt chưa đến hạn lấy ngày kết thúc dự án, hoặc 30 ngày nữa nếu ngày đó đã qua. Đề nghị điều chỉnh đang chờ khách mà còn đợt không ngày thì bị rút.
+  - Nghiệm thu và thanh toán giờ độc lập: xác nhận nghiệm thu không làm đợt nào đến hạn. Phiếu bàn giao vẫn mở bảo hành.
+  - `due_type` còn hai giá trị `DATE` và `WARRANTY_END`, để phân biệt khoản giữ lại được đứng sau đợt quyết toán.
+- **Chưa làm:** trước lần thu đầu tiên, quản lý vẫn lưu lịch thẳng mà khách không phải duyệt.
+- **Kiểm tra:** server lint, 189/189 test đạt (thay 2 test gắn phiếu bằng 1 test đến hạn theo ngày); client lint, build đạt. Chạy migration trên dữ liệu kiểu cũ ở CSDL cục bộ, thử sửa lịch và cổng khách bằng trình duyệt.
+
 ## 28/12/2026 · Hoàn thiện luồng vật tư
 
 - **Agent thực hiện:** Claude Code.

@@ -41,10 +41,10 @@ Tóm tắt các cuộc trao đổi với Claude trên claude.ai (07/10 – 11/12
   - Cổng khách hàng dùng route riêng `/portal/*` (server và client), quyền kiểm tra theo `project.customer_id` trong `utils/project-auth.js`.
   - Quản lý tạo tài khoản khách khi ký hợp đồng, hệ thống sinh mật khẩu tạm, bắt đổi mật khẩu lần đầu. Đăng nhập chung trang, chuyển hướng sang `/portal` theo role. Không cần dịch vụ email.
 - **Thanh toán và công nợ (theo thực tế), quyết định của sinh viên:**
-  - Đợt thanh toán không gắn 1–1 với nghiệm thu. Mỗi đợt có điều kiện đến hạn: theo ngày, theo một nghiệm thu được khách xác nhận, hoặc hết hạn bảo hành (khoản giữ lại ~5%).
+  - Đợt thanh toán không gắn với nghiệm thu (đổi 30/12/2026). Mọi đợt đến hạn theo ngày ghi trong lịch; khoản giữ lại (~5%) đến hạn theo ngày hết bảo hành.
   - Bảng `payments` ghi từng lần thu; một đợt thu được nhiều lần. Trạng thái đợt: chưa đến hạn → đến hạn → thu một phần → đã thu.
   - Công nợ hiển thị 2 số: còn phải thu theo hợp đồng (giá trị hiện tại − đã thu) và đã đến hạn chưa thu.
-  - Phát sinh được duyệt cộng vào đợt quyết toán sau nghiệm thu bàn giao; các đợt trước theo % giá trị lúc ký, giữ nguyên.
+  - Phát sinh được duyệt cộng vào đợt quyết toán; các đợt trước theo % giá trị lúc ký, giữ nguyên.
   - Giá trị hợp đồng (giá bán) tính từ hợp đồng; `projects.actual_cost` không nhập tay nữa mà cộng từ vật tư đã duyệt; `projects.budget` đổi nghĩa thành ngân sách chi phí nội bộ.
 - **PDF:** dùng `pdfmake` (JS thuần, nhúng font tiếng Việt; Puppeteer quá nặng cho Render miễn phí). Xuất cả biên bản nghiệm thu và phiếu phát sinh như phiếu ghi.
 - **Thiết kế theo phiên bản:** DESIGNER tải bản thiết kế lên theo phiên bản, khách duyệt hoặc yêu cầu sửa (kèm ý kiến). Thuộc phân hệ cổng khách hàng.
@@ -94,11 +94,11 @@ Tất cả là **quyết định của sinh viên**, chi tiết kỹ thuật ở
   - Khách xác nhận được kèm lỗi nhỏ cần khắc phục, nội dung này in trong biên bản. Lỗi lớn thì yêu cầu xử lý lại: mở lại chính công việc đó, sửa rồi gửi lại cùng phiếu.
   - Công việc trong phiếu đang chờ khách hoặc đã xác nhận không đổi trạng thái, không xóa được (QĐ-26).
   - Nguồn: [các mức nghiệm thu theo Nghị định 207/2026](https://viendaotaocanbo.edu.vn/nghiem-thu-cong-trinh-xay-dung/), [thegioimoc.vn](https://thegioimoc.vn/nghiem-thu-noi-that/), [uphome.com.vn](https://uphome.com.vn/nghiem-thu-thi-cong-noi-that). Chưa xác minh nghị định có bắt buộc với nội thất nhà riêng hay không, chỉ dùng để tham khảo cách chia mức.
-- **Gắn phiếu vào đợt (chốt 28/12/2026):** đợt theo tiến độ để trống phiếu khi lập lịch, có phiếu giai đoạn thì Trưởng hoặc Phó gắn sau. Không đổi phiếu khi khách đã xác nhận. Đợt quyết toán tự theo phiếu bàn giao, không gắn tay.
+- **Thanh toán chỉ theo ngày (chốt 30/12/2026, thay quyết định gắn phiếu vào đợt ngày 28/12):** lịch phải lên từ trước, còn phiếu nghiệm thu chỉ có khi đã làm xong, nên đợt để trống phiếu rồi gắn sau không phải là cam kết. Bỏ hẳn đến hạn theo nghiệm thu, kể cả đợt quyết toán. Công trình chậm thì quản lý gửi đề nghị dời ngày kèm lý do để khách duyệt. Phiếu nghiệm thu vẫn dùng để khách xác nhận công việc, xuất biên bản và mở bảo hành.
 - **Điều chỉnh lịch thanh toán (chốt 28/12/2026):** tương ứng phụ lục hợp đồng ngoài đời. Đợt đã có khoản thu giữ nguyên, các đợt chưa thu được dời ngày, chèn, bỏ, chia lại tỷ lệ; đợt mới chỉ thêm sau đợt đã thu cuối cùng. Tổng vẫn 100% và đúng một đợt quyết toán, bắt buộc ghi lý do. Chưa thu tiền thì lưu thẳng; đã thu thì lịch mới chỉ áp dụng khi khách duyệt trên cổng, hoặc quản lý ghi nhận khách đồng ý kèm cách đồng ý. Mỗi lúc chỉ một đề nghị chờ duyệt.
 - **Quy tắc lịch thanh toán (28/12/2026, sinh viên yêu cầu làm theo nghiệp vụ phổ biến):**
-  - Thứ tự: các đợt theo tiến độ → quyết toán (đến hạn khi khách xác nhận nghiệm thu bàn giao) → tối đa một khoản giữ lại đến hết bảo hành. Phát sinh cộng hoặc trừ vào đợt quyết toán.
-  - Ngày đến hạn từ ngày ký trở đi và theo thứ tự; mỗi phiếu nghiệm thu gắn một đợt; thu đủ đợt trước mới thu đợt sau; khoản thu ghi nhầm được hủy kèm lý do.
+  - Thứ tự: các đợt theo tiến độ → quyết toán → tối đa một khoản giữ lại đến hết bảo hành. Phát sinh cộng hoặc trừ vào đợt quyết toán.
+  - Ngày đến hạn từ ngày ký trở đi và theo thứ tự; thu đủ đợt trước mới thu đợt sau; khoản thu ghi nhầm được hủy kèm lý do.
   - Phát sinh giảm không vượt số còn lại của đợt quyết toán; muốn giảm nhiều hơn thì tăng tỷ lệ đợt quyết toán trước.
   - Hệ thống không giới hạn tỷ lệ tạm ứng và tỷ lệ giữ lại, vì các nguồn cho mức khác nhau và hai bên tự thỏa thuận.
   - Nguồn: [mẫu hợp đồng 40/40/20 và 50/40/10](https://luatduonggia.vn/phap-luat/mau-hop-dong-thiet-ke-thi-cong-va-lap-dat-do-noi-that/), [mẫu tạm ứng 30%, thanh toán 97% khi quyết toán, giữ 3% bảo hành](https://mocongty.net/hop-dong-thi-cong-noi-that/), [chia đợt và giữ lại 1–3%](https://www.daibau.vn/bai-viet/323/nhung_djieu_gia_chu_can_biet_khi_lam_hop_djong_thi_cong_noi_that). Quy tắc thứ tự ngày, thu lần lượt và chặn phần giảm là suy ra từ các nguyên tắc trên, không trích từ nguồn.

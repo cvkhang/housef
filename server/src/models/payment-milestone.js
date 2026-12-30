@@ -11,8 +11,7 @@ PaymentMilestone.init({
   position: { type: DataTypes.INTEGER, allowNull: false },
   percentage: { type: DataTypes.DECIMAL(5, 2), allowNull: false },
   dueType: { type: DataTypes.STRING(20), allowNull: false },
-  dueDate: { type: DataTypes.DATEONLY },
-  acceptanceId: { type: DataTypes.INTEGER },
+  dueDate: { type: DataTypes.DATEONLY, allowNull: false },
   isSettlement: { type: DataTypes.BOOLEAN, defaultValue: false },
 }, { sequelize, modelName: 'PaymentMilestone', tableName: 'payment_milestones', paranoid: true })
 

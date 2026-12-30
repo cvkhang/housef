@@ -1,9 +1,9 @@
 
 import { Op, QueryTypes } from 'sequelize'
-import { Acceptance, Contract, Payment, PaymentMilestone, PaymentPlanRevision, User, sequelize } from '../models/index.js'
+import { Contract, Payment, PaymentMilestone, PaymentPlanRevision, User, sequelize } from '../models/index.js'
 import { logActivity } from './activity.service.js'
 import { assertCanManageFinance, assertCanViewProject, assertCustomerOwnsProject, canViewFinance } from '../utils/project-auth.js'
-import { ACCEPTANCE_STATUS, PAYMENT_DUE_TYPE, PAYMENT_REVISION_STATUS as REVISION, USER_ROLE } from '../utils/constants.js'
+import { PAYMENT_DUE_TYPE, PAYMENT_REVISION_STATUS as REVISION, USER_ROLE } from '../utils/constants.js'
 import AppError from '../utils/app-error.js'
 
 const contractFields = ['id', 'originalValue', 'currentValue', 'status', 'signedDate']
@@ -25,21 +25,14 @@ const signedContract = async (projectId, transaction) => {
   return contract
 }
 
-// Phiếu bàn giao xác nhận cả công trình nên làm đến hạn đợt quyết toán và mọi đợt theo nghiệm thu còn lại.
 // Phần lẻ khi làm tròn và chênh lệch do phát sinh đều nằm ở đợt quyết toán.
 const getMilestones = (contractId, transaction) => sequelize.query(
   `WITH scheduled AS (
-    SELECT m.id, m.title, m.position, m.percentage, m.due_type, m.due_date, a.id AS acceptance_id, m.is_settlement,
-           c.current_value, CASE WHEN a.status = 'DRAFT' THEN NULL
-                WHEN a.status = 'CHANGES_REQUESTED' THEN a.history->-2->>'title'
-                ELSE a.title END AS acceptance_title,
-           CASE WHEN m.due_type = 'ACCEPTANCE'
-             THEN (COALESCE(a.confirmed_at, h.confirmed_at) AT TIME ZONE 'Asia/Ho_Chi_Minh')::date ELSE m.due_date END AS effective_due_date,
+    SELECT m.id, m.title, m.position, m.percentage, m.due_type, m.due_date, m.is_settlement, c.current_value,
+           m.due_date <= (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS is_due,
            ROUND(c.original_value * m.percentage / 100) AS original_amount
     FROM payment_milestones m
     JOIN contracts c ON c.id = m.contract_id
-    LEFT JOIN acceptances h ON h.contract_id = m.contract_id AND h.is_handover AND h.deleted_at IS NULL
-    LEFT JOIN acceptances a ON a.id = CASE WHEN m.is_settlement THEN h.id ELSE m.acceptance_id END AND a.deleted_at IS NULL
     WHERE m.contract_id = :contractId AND m.deleted_at IS NULL
   ), amounts AS (
     SELECT s.*, CASE WHEN is_settlement THEN current_value - COALESCE(
@@ -52,18 +45,16 @@ const getMilestones = (contractId, transaction) => sequelize.query(
     WHERE p.deleted_at IS NULL GROUP BY p.milestone_id
   )
   SELECT a.id, title, percentage::text, due_type AS "dueType", due_date AS "dueDate",
-         acceptance_id AS "acceptanceId", acceptance_title AS "acceptanceTitle",
-         is_settlement AS "isSettlement", effective_due_date AS "effectiveDueDate",
+         is_settlement AS "isSettlement", is_due AS "isDue",
          current_value::text AS "currentValue", a.amount::text,
          COALESCE(p.amount, 0)::text AS "paidAmount",
          GREATEST(a.amount - COALESCE(p.amount, 0), 0)::text AS "remainingAmount",
          CASE
-           WHEN a.amount <= COALESCE(p.amount, 0) AND (p.amount IS NOT NULL OR effective_due_date <= (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date) THEN 'PAID'
+           WHEN a.amount <= COALESCE(p.amount, 0) AND (p.amount IS NOT NULL OR is_due) THEN 'PAID'
            WHEN p.amount > 0 THEN 'PARTIAL'
-           WHEN effective_due_date <= (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date THEN 'DUE'
+           WHEN is_due THEN 'DUE'
            ELSE 'NOT_DUE'
-         END AS status,
-         COALESCE(effective_due_date <= (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, FALSE) AS "isDue"
+         END AS status
   FROM amounts a LEFT JOIN paid p ON p.milestone_id = a.id ORDER BY position`,
   { replacements: { contractId }, type: QueryTypes.SELECT, transaction },
 )
@@ -86,10 +77,9 @@ export const getPaymentSummary = async (projectId, user) => {
   return {
     signed: true,
     summary: { signedDate: contract.signedDate, originalValue: contract.originalValue, currentValue, totalPaid: String(totalPaid), remaining: String(BigInt(currentValue) - totalPaid), dueUnpaid: String(dueUnpaid) },
-    milestones: rows.map(({ id, title, percentage, dueType, dueDate, acceptanceId, acceptanceTitle, isSettlement,
-      effectiveDueDate, amount, paidAmount, remainingAmount, status }) => ({
-      id, title, percentage, dueType, dueDate, acceptanceId, acceptanceTitle, isSettlement,
-      effectiveDueDate, amount, paidAmount, remainingAmount, status,
+    milestones: rows.map(({ id, title, percentage, dueType, dueDate, isSettlement,
+      amount, paidAmount, remainingAmount, status }) => ({
+      id, title, percentage, dueType, dueDate, isSettlement, amount, paidAmount, remainingAmount, status,
     })),
     revision: revision && [REVISION.PENDING_CUSTOMER, REVISION.REJECTED].includes(revision.status) ? {
       ...revision.toJSON(), milestones: withAmounts(contract, revision.milestones),
@@ -114,8 +104,7 @@ const withAmounts = (contract, milestones) => {
 
 const isSameMilestone = (saved, submitted) =>
   saved.title === submitted.title && saved.dueType === submitted.dueType && saved.isSettlement === submitted.isSettlement
-  && saved.dueDate === (submitted.dueDate ?? null) && saved.acceptanceId === (submitted.acceptanceId ?? null)
-  && percentageUnits(saved.percentage) === percentageUnits(submitted.percentage)
+  && saved.dueDate === submitted.dueDate && percentageUnits(saved.percentage) === percentageUnits(submitted.percentage)
 
 const settlementNotEnough = () =>
   new AppError(409, 'Đợt quyết toán không đủ để trừ phần giảm, cần tăng tỷ lệ đợt quyết toán trước', 'SETTLEMENT_NOT_ENOUGH')
@@ -131,8 +120,8 @@ const assertPlanShape = (rows) => {
   const settlementIndex = rows.findIndex(({ isSettlement }) => isSettlement)
   const settlement = rows[settlementIndex]
   if (rows.filter(({ isSettlement }) => isSettlement).length !== 1
-    || settlement.dueType !== PAYMENT_DUE_TYPE.ACCEPTANCE || settlement.acceptanceId) {
-    throw new AppError(422, 'Lịch cần đúng một đợt quyết toán đến hạn sau nghiệm thu bàn giao', 'INVALID_SETTLEMENT')
+    || settlement.dueType !== PAYMENT_DUE_TYPE.DATE) {
+    throw new AppError(422, 'Lịch cần đúng một đợt quyết toán đến hạn theo ngày', 'INVALID_SETTLEMENT')
   }
   // Quyết toán chốt phần tiền còn lại nên là đợt cuối, sau nó chỉ còn khoản giữ lại đến hết bảo hành.
   const retention = rows.slice(settlementIndex + 1)
@@ -146,26 +135,12 @@ const assertPlanShape = (rows) => {
 }
 
 const assertDueDates = (contract, unpaidRows) => {
-  const dueDates = unpaidRows.map(({ dueDate }) => dueDate).filter(Boolean)
+  const dueDates = unpaidRows.map(({ dueDate }) => dueDate)
   if (dueDates.some((dueDate) => dueDate < contract.signedDate)) {
     throw new AppError(422, 'Ngày đến hạn không được trước ngày ký hợp đồng', 'INVALID_PAYMENT_DATE')
   }
   if (dueDates.some((dueDate, index) => index > 0 && dueDate < dueDates[index - 1])) {
     throw new AppError(422, 'Ngày đến hạn của đợt sau không được sớm hơn đợt trước', 'INVALID_PAYMENT_DATE_ORDER')
-  }
-}
-
-const assertStageAcceptances = async (contract, rows, previous, transaction) => {
-  const ids = rows.map(({ acceptanceId }) => acceptanceId).filter(Boolean)
-  if (new Set(ids).size !== ids.length) {
-    throw new AppError(422, 'Mỗi phiếu nghiệm thu chỉ gắn với một đợt', 'PAYMENT_ACCEPTANCE_USED')
-  }
-  if (await Acceptance.count({ where: { id: ids, contractId: contract.id, isHandover: false }, transaction }) !== ids.length) {
-    throw new AppError(422, 'Chọn phiếu nghiệm thu giai đoạn của hợp đồng này', 'INVALID_PAYMENT_ACCEPTANCE')
-  }
-  const confirmed = previous.filter(({ acceptance }) => acceptance?.status === ACCEPTANCE_STATUS.CONFIRMED)
-  if (!confirmed.every(({ acceptanceId }) => ids.includes(acceptanceId))) {
-    throw new AppError(409, 'Khách đã xác nhận phiếu nghiệm thu nên phải giữ đợt gắn với phiếu đó', 'PAYMENT_ACCEPTANCE_CONFIRMED')
   }
 }
 
@@ -187,11 +162,8 @@ const checkPlan = async (contract, milestones, transaction) => {
   const rows = milestones.map((milestone, index) => ({ ...milestone, position: index + 1 }))
   const previous = await PaymentMilestone.findAll({
     where: { contractId: contract.id },
-    attributes: ['id', 'title', 'percentage', 'dueType', 'dueDate', 'acceptanceId', 'isSettlement'],
-    include: [
-      { model: Payment, as: 'payments', attributes: ['amount'] },
-      { model: Acceptance, as: 'acceptance', attributes: ['status'] },
-    ],
+    attributes: ['id', 'title', 'percentage', 'dueType', 'dueDate', 'isSettlement'],
+    include: [{ model: Payment, as: 'payments', attributes: ['amount'] }],
     order: [['position', 'ASC']], transaction,
   })
   const paid = previous.filter(({ payments }) => payments.length > 0)
@@ -201,7 +173,6 @@ const checkPlan = async (contract, milestones, transaction) => {
   assertPaidKept(rows, previous, paid)
   // Bỏ qua đợt đã thu: khách có thể trả sớm, đợt thêm sau vẫn đến hạn trước ngày cũ của nó.
   assertDueDates(contract, rows.filter(({ id }) => !paidIds.includes(id)))
-  await assertStageAcceptances(contract, rows, previous, transaction)
   const settlement = withAmounts(contract, rows).find(({ isSettlement }) => isSettlement)
   const collected = paid.find(({ isSettlement }) => isSettlement)?.payments ?? []
   if (BigInt(settlement.amount) < collected.reduce((total, { amount }) => total + BigInt(amount), 0n)) throw settlementNotEnough()
@@ -220,7 +191,7 @@ const writePlan = async (contract, { rows, previous, paidIds }, details, user, t
   })), { transaction })
   await logActivity(user.userId, 'UPDATE', 'PAYMENT_PLAN', contract.id, {
     ...details, milestones: rows,
-    previous: previous.map((milestone) => ({ ...milestone.toJSON(), payments: undefined, acceptance: undefined })),
+    previous: previous.map((milestone) => ({ ...milestone.toJSON(), payments: undefined })),
   }, transaction)
 }
 
@@ -270,39 +241,9 @@ export const decideRevision = async (projectId, id, status, { note = '' }, user)
 }
 
 const findMilestone = async (contractId, id, transaction) => {
-  const milestone = await PaymentMilestone.findOne({ where: { contractId, id }, attributes: ['id', 'dueType', 'acceptanceId', 'isSettlement'], transaction })
+  const milestone = await PaymentMilestone.findOne({ where: { contractId, id }, attributes: ['id'], transaction })
   if (!milestone) throw new AppError(404, 'Không tìm thấy đợt thanh toán', 'MILESTONE_NOT_FOUND')
   return milestone
-}
-
-// Gắn được cả vào đợt đã có khoản thu: thao tác này không đổi tỷ lệ hay số tiền của đợt.
-export const linkAcceptance = async (projectId, id, acceptanceId, user) => {
-  await assertCanManageFinance(projectId, user)
-  await sequelize.transaction(async (transaction) => {
-    const contract = await signedContract(projectId, transaction)
-    await assertNoPendingRevision(contract.id, transaction)
-    const milestone = await findMilestone(contract.id, id, transaction)
-    if (milestone.dueType !== PAYMENT_DUE_TYPE.ACCEPTANCE || milestone.isSettlement) {
-      throw new AppError(422, 'Chỉ gắn phiếu vào đợt đến hạn sau nghiệm thu giai đoạn', 'INVALID_PAYMENT_ACCEPTANCE')
-    }
-    const acceptances = await Acceptance.findAll({
-      where: { id: [acceptanceId, milestone.acceptanceId].filter(Boolean), contractId: contract.id, isHandover: false },
-      attributes: ['id', 'status'], transaction, lock: transaction.LOCK.UPDATE,
-    })
-    if (!acceptances.some((item) => item.id === acceptanceId)) {
-      throw new AppError(422, 'Chọn phiếu nghiệm thu giai đoạn của hợp đồng này', 'INVALID_PAYMENT_ACCEPTANCE')
-    }
-    const current = acceptances.find((item) => item.id === milestone.acceptanceId)
-    if (current?.status === ACCEPTANCE_STATUS.CONFIRMED) {
-      throw new AppError(409, 'Khách đã xác nhận phiếu của đợt này nên không thể đổi phiếu', 'PAYMENT_ACCEPTANCE_CONFIRMED')
-    }
-    if (await PaymentMilestone.count({ where: { contractId: contract.id, acceptanceId, id: { [Op.ne]: id } }, transaction })) {
-      throw new AppError(422, 'Mỗi phiếu nghiệm thu chỉ gắn với một đợt', 'PAYMENT_ACCEPTANCE_USED')
-    }
-    await milestone.update({ acceptanceId }, { transaction })
-    await logActivity(user.userId, 'UPDATE', 'PAYMENT_PLAN', contract.id, { projectId, milestoneId: id, acceptanceId }, transaction)
-  })
-  return getPaymentSummary(projectId, user)
 }
 
 export const listPayments = async (projectId, id, { page = 1, limit = 20 }, user) => {

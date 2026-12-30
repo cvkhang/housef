@@ -6,23 +6,19 @@ import Button from '../../../components/ui/Button';
 import DateInput from '../../../components/ui/DateInput';
 import Drawer from '../../../components/ui/Drawer';
 import Input from '../../../components/ui/Input';
-import Select from '../../../components/ui/Select';
 import Textarea from '../../../components/ui/Textarea';
 import StatusLabel from '../../../components/ui/StatusLabel';
-import { PAYMENT_DUE_TYPE, PAYMENT_STATUS } from '../../../lib/constants';
+import { PAYMENT_STATUS } from '../../../lib/constants';
 import { formatDateVN, formatMoney } from '../../../lib/format';
-import { useAcceptances } from '../../acceptances/hooks/use-acceptances';
 import { savePlan } from '../api/payment-api';
 import { usePaymentMutation } from '../hooks/use-payments';
 
-const dueTypes = ['DATE', 'ACCEPTANCE'].map((value) => ({ value, label: PAYMENT_DUE_TYPE[value] }));
 const newMilestone = (fields) => ({
-  key: crypto.randomUUID(), title: '', percentage: '', dueType: 'DATE', dueDate: null, acceptanceId: null, isSettlement: false, ...fields,
+  key: crypto.randomUUID(), title: '', percentage: '', dueType: 'DATE', dueDate: null, isSettlement: false, ...fields,
 });
 const initialRows = (milestones) => {
-  if (!milestones.length) return [newMilestone(), newMilestone({ title: 'Quyết toán', dueType: 'ACCEPTANCE', isSettlement: true })];
-  return milestones.map((row) => ({ ...row, key: row.id, percentage: String(Number(row.percentage)),
-    acceptanceId: row.isSettlement ? null : row.acceptanceId }));
+  if (!milestones.length) return [newMilestone(), newMilestone({ title: 'Quyết toán', isSettlement: true })];
+  return milestones.map((row) => ({ ...row, key: row.id, percentage: String(Number(row.percentage)) }));
 };
 // Khoản thu gắn với đợt nên đợt đã thu phải giữ nguyên.
 const isLocked = (row) => Number(row.paidAmount ?? 0) > 0;
@@ -52,7 +48,6 @@ export default function PaymentPlanForm({ projectId, summary, milestones, onClos
     if (changes === 0n) return formatMoney(base);
     return formatMoney(base) + (changes > 0n ? ' + ' : ' − ') + 'phát sinh ' + formatMoney(changes > 0n ? changes : -changes);
   };
-  const acceptances = useAcceptances(projectId, false, { page: 1, limit: 100 });
   const save = usePaymentMutation(projectId, (fields) => savePlan(projectId, fields));
 
   const update = (key, fields) => {
@@ -70,8 +65,8 @@ export default function PaymentPlanForm({ projectId, summary, milestones, onClos
   const errorsOf = (row) => ({
     title: !row.title.trim() && 'Nhập tên đợt',
     percentage: !(Number(row.percentage) > 0 && /^\d+(\.\d{1,2})?$/.test(row.percentage)) && 'Lớn hơn 0, tối đa 2 số lẻ',
-    dueDate: row.dueType !== 'ACCEPTANCE' && ((!row.dueDate && 'Chọn ngày') || (row.dueDate < summary.signedDate && 'Không trước ngày ký hợp đồng')
-      || (isBeforePrevious(row) && 'Không sớm hơn đợt trước')),
+    dueDate: (!row.dueDate && 'Chọn ngày') || (row.dueDate < summary.signedDate && 'Không trước ngày ký hợp đồng')
+      || (isBeforePrevious(row) && 'Không sớm hơn đợt trước'),
   });
 
   const submit = (event) => {
@@ -79,8 +74,8 @@ export default function PaymentPlanForm({ projectId, summary, milestones, onClos
     setSubmitted(true);
     const invalid = rows.some((row) => !isLocked(row) && Object.values(errorsOf(row)).some(Boolean));
     if (invalid || total !== 10000 || (hasLocked && !reason.trim())) return;
-    save.mutate({ reason, milestones: rows.map(({ id, title, percentage, dueType, dueDate, acceptanceId, isSettlement }) => ({
-      id, title, percentage: String(percentage), dueType, dueDate, acceptanceId, isSettlement,
+    save.mutate({ reason, milestones: rows.map(({ id, title, percentage, dueType, dueDate, isSettlement }) => ({
+      id, title, percentage: String(percentage), dueType, dueDate, isSettlement,
     })) }, { onSuccess: onClose });
   };
 
@@ -105,59 +100,31 @@ export default function PaymentPlanForm({ projectId, summary, milestones, onClos
           <p className="wrap-break-word">{row.title}</p>
           <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm tabular-nums">
             <p className="text-text-secondary">
-              {row.percentage.replace('.', ',')} % · {amountText(row)} · {row.effectiveDueDate ? formatDateVN(row.effectiveDueDate) : PAYMENT_DUE_TYPE[row.dueType]}
+              {row.percentage.replace('.', ',')} % · {amountText(row)} · {formatDateVN(row.dueDate)}
             </p>
             <StatusLabel kind={PAYMENT_STATUS[row.status].kind}>Đã thu {formatMoney(row.paidAmount)}</StatusLabel>
           </div>
         </section>
       );
     }
-    const isProgress = index < settlementIndex;
-    const lastFieldClass = isProgress ? 'col-span-2 sm:col-span-1' : 'sm:col-span-2';
     const errors = submitted ? errorsOf(row) : {};
-    // Phiếu khách đã xác nhận thì đợt đã đến hạn, không đổi phiếu hay bỏ đợt.
-    const isConfirmed = row.dueType === 'ACCEPTANCE' && Boolean(row.effectiveDueDate);
-    const usedIds = rows.filter(({ key }) => key !== row.key).map(({ acceptanceId }) => acceptanceId);
-    const options = (acceptances.data?.acceptances ?? []).filter(({ id, isHandover }) => !isHandover && !usedIds.includes(id))
-      .map(({ id, title }) => ({ value: String(id), label: title }));
-    if (row.acceptanceId && !options.some(({ value }) => value === String(row.acceptanceId))) {
-      options.unshift({ value: String(row.acceptanceId), label: row.acceptanceTitle ?? 'Phiếu NT-' + row.acceptanceId });
-    }
-    options.unshift({ value: '', label: 'Chọn sau' });
     return (
       <section key={row.key} className="space-y-3 border-b border-border pb-5">
         <div className="flex items-start gap-2">
           {heading}
           {insertButton}
-          {!row.isSettlement && !isConfirmed && <Button variant="ghost" size="sm" icon={X} aria-label={'Bỏ đợt ' + (index + 1)} title="Bỏ đợt" onClick={() => {
+          {!row.isSettlement && <Button variant="ghost" size="sm" icon={X} aria-label={'Bỏ đợt ' + (index + 1)} title="Bỏ đợt" onClick={() => {
             setDirty(true);
             setRows((previous) => previous.filter(({ key }) => key !== row.key));
           }} />}
         </div>
         <Input label="Tên đợt" maxLength={200} value={row.title} error={errors.title}
           onChange={(event) => update(row.key, { title: event.target.value })} />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3">
           <Input label="Tỷ lệ (%)" type="number" min="0.01" max="100" step="0.01" value={row.percentage} error={errors.percentage}
             onChange={(event) => update(row.key, { percentage: event.target.value })} />
-          {isProgress && (
-            <Select label="Đến hạn" options={dueTypes} value={row.dueType} disabled={isConfirmed}
-              onChange={(event) => update(row.key, { dueType: event.target.value, dueDate: null, acceptanceId: null })} />
-          )}
-          {row.isSettlement ? (
-            <div className={lastFieldClass}>
-              <p className="text-sm font-medium">Đến hạn</p>
-              <p className="flex min-h-11 items-center text-text-secondary md:min-h-9">Sau nghiệm thu bàn giao</p>
-            </div>
-          ) : row.dueType === 'ACCEPTANCE' ? (
-            <Select className={lastFieldClass} label="Phiếu giai đoạn" options={options} value={row.acceptanceId ?? ''} disabled={isConfirmed}
-              error={acceptances.isError && 'Chưa tải được phiếu'}
-              onChange={(event) => update(row.key, {
-                acceptanceId: Number(event.target.value) || null, acceptanceTitle: event.target.selectedOptions[0].label,
-              })} />
-          ) : (
-            <DateInput className={lastFieldClass} label={isProgress ? 'Ngày' : 'Hết bảo hành'}
-              value={row.dueDate} error={errors.dueDate} onChange={(dueDate) => update(row.key, { dueDate })} />
-          )}
+          <DateInput label={row.dueType === 'WARRANTY_END' ? 'Hết bảo hành' : 'Ngày đến hạn'}
+            value={row.dueDate} error={errors.dueDate} onChange={(dueDate) => update(row.key, { dueDate })} />
         </div>
       </section>
     );

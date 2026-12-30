@@ -16,18 +16,14 @@ const paging = [
 
 const plan = [
   body('milestones').isArray({ min: 1, max: 20 }).bail().custom((milestones) => milestones.every((row) =>
-    row && typeof row === 'object' && !Array.isArray(row)
-    && (row.dueType === PAYMENT_DUE_TYPE.ACCEPTANCE
-      ? row.dueDate == null
-      : row.acceptanceId == null && row.dueDate != null))),
+    row && typeof row === 'object' && !Array.isArray(row))),
   body('milestones.*.id').optional({ values: 'null' }).isInt({ min: 1, max: 2147483647 }).toInt(),
   body('milestones.*.title').isString().bail().trim().isLength({ min: 1, max: 200 }),
   body('milestones.*.percentage').custom((value) => ['number', 'string'].includes(typeof value)
     && /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/.test(String(value))
     && Number(value) > 0),
   body('milestones.*.dueType').isIn(Object.values(PAYMENT_DUE_TYPE)),
-  body('milestones.*.dueDate').optional({ values: 'null' }).isDate({ format: 'YYYY-MM-DD', strictMode: true }),
-  body('milestones.*.acceptanceId').optional({ values: 'null' }).isInt({ min: 1, max: 2147483647 }).toInt(),
+  body('milestones.*.dueDate').isDate({ format: 'YYYY-MM-DD', strictMode: true }),
   body('milestones.*.isSettlement').isBoolean({ strict: true }),
   body('reason').default('').isString().bail().trim().isLength({ max: 2000 }),
 ]
@@ -47,9 +43,6 @@ projectPaymentRouter.post('/revisions/:id/approve', [projectId, id, requiredNote
   asyncHandler(controller.decideRevision(PAYMENT_REVISION_STATUS.APPROVED)))
 projectPaymentRouter.post('/revisions/:id/cancel', [projectId, id, validate],
   asyncHandler(controller.decideRevision(PAYMENT_REVISION_STATUS.CANCELLED)))
-projectPaymentRouter.put('/:id/acceptance', [
-  projectId, id, body('acceptanceId').isInt({ min: 1, max: 2147483647 }).toInt(), validate,
-], asyncHandler(controller.linkAcceptance))
 projectPaymentRouter.get('/:id/receipts', [projectId, id, ...paging, validate], asyncHandler(controller.listPayments))
 projectPaymentRouter.post('/:id/receipts', [projectId, id, ...receipt, validate], asyncHandler(controller.record))
 projectPaymentRouter.post('/:id/receipts/:receiptId/cancel', [

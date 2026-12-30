@@ -18,11 +18,6 @@ export async function decideRevision(projectId, id, portal, action, note) {
   return data.data;
 }
 
-export async function linkAcceptance(projectId, id, acceptanceId) {
-  const { data } = await apiClient.put(path(projectId) + '/' + id + '/acceptance', { acceptanceId });
-  return data.data;
-}
-
 export async function fetchReceipts(projectId, id, portal, params) {
   const { data } = await apiClient.get(path(projectId, portal) + '/' + id + '/receipts', { params });
   return data.data;

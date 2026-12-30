@@ -2,7 +2,7 @@
 
 Agent mới đọc file này thay vì đọc lại lịch sử chat. Cập nhật khi xong một phân hệ hoặc khi trạng thái môi trường đổi. Chi tiết từng thay đổi ở `nhat-ky-ai.md`.
 
-Cập nhật ngày 28/12/2026, sau khi chạy migration 019.
+Cập nhật ngày 30/12/2026, khi thêm migration 020.
 
 ## Đã xong
 
@@ -15,7 +15,7 @@ Cập nhật ngày 28/12/2026, sau khi chạy migration 019.
   - Không có Socket.IO; thông báo hỏi lại mỗi 60 giây. Quản lý gửi link cho khách qua Zalo bằng nút "Sao chép link".
 - **Phân hệ 3** (nghiệm thu, thanh toán, công nợ):
   - Trong chi tiết dự án, tab **Nghiệm thu** có phiếu, lịch thanh toán và ghi thu. Phiếu giai đoạn chọn từ công việc đã hoàn thành và chưa thuộc phiếu nào; phiếu bàn giao gồm mọi công việc, mỗi hợp đồng một phiếu. Khách xác nhận hoặc yêu cầu xử lý lại tại **Cần duyệt**, sau đó có thể tải biên bản PDF.
-  - Cổng có trang **Thanh toán** và tổng hợp **Còn phải thu**, **Đến hạn chưa thu**. Hợp đồng dùng tổng tỷ lệ 100%, phần phát sinh và sai số làm tròn vào đợt quyết toán. Khoản giữ lại đến hạn theo ngày hết hạn bảo hành nhập trong lịch.
+  - Cổng có trang **Thanh toán** và tổng hợp **Còn phải thu**, **Đến hạn chưa thu**. Hợp đồng dùng tổng tỷ lệ 100%, phần phát sinh và sai số làm tròn vào đợt quyết toán. Mọi đợt đến hạn theo ngày nhập trong lịch, không theo phiếu nghiệm thu; khoản giữ lại dùng ngày hết bảo hành.
   - Lịch thay thế tự do trước lần ghi thu đầu tiên; sau đó chỉ sửa được các đợt chưa thu, phải ghi lý do và chờ khách duyệt (`payment_plan_revisions`). Mỗi lần ghi thu có mã yêu cầu để xử lý gửi lại và được lưu riêng với người ghi nhận. Nhật ký tài chính áp dụng quyền theo dự án.
 - **Phân hệ 4** (vật tư):
   - Tab **Vật tư** trong chi tiết dự án. Thợ, giám sát hoặc quản lý dự án gửi đề xuất cho hạng mục dương của hợp đồng đã ký, có thể tải một ảnh riêng tư. Trưởng hoặc Phó dự án duyệt, từ chối và điều chỉnh giá sau khi mua.

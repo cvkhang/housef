@@ -9,8 +9,6 @@ import { SkeletonText } from '../../../components/ui/Skeleton';
 import Textarea from '../../../components/ui/Textarea';
 import { decideAcceptance } from '../../acceptances/api/acceptance-api';
 import { AcceptanceStatus, AcceptanceDetails, AcceptancePdfButton } from '../../acceptances/components/acceptance-details';
-import { usePayments } from '../../payments/hooks/use-payments';
-import { formatMoney } from '../../../lib/format';
 import { useAcceptance, useAcceptanceMutation } from '../../acceptances/hooks/use-acceptances';
 
 export default function PortalAcceptance() {
@@ -18,15 +16,12 @@ export default function PortalAcceptance() {
   const [dialog, setDialog] = useState(null);
   const [defects, setDefects] = useState('');
   const query = useAcceptance(projectId, acceptanceId, true);
-  const payments = usePayments(projectId, true);
   const decision = useAcceptanceMutation(projectId, (fields) => decideAcceptance(projectId, acceptanceId, fields));
   const record = query.data;
   if (query.isPending) return <SkeletonText lines={5} />;
   if (query.isError) return <EmptyState title="Không mở được phiếu nghiệm thu"
     action={<Button variant="secondary" onClick={() => query.refetch()}>Thử lại</Button>} />;
 
-  const milestones = (payments.data?.milestones ?? []).filter(({ acceptanceId: linkedId, dueType }) =>
-    linkedId === record.id || (record.isHandover && dueType === 'ACCEPTANCE' && !linkedId));
   const isConfirming = dialog === 'confirm';
   return (
     <div className="space-y-4">
@@ -37,19 +32,6 @@ export default function PortalAcceptance() {
       </div>
       <Card><AcceptanceDetails record={record} /></Card>
       {record.status === 'CONFIRMED' && <AcceptancePdfButton projectId={projectId} id={acceptanceId} portal />}
-      {record.status === 'PENDING_CUSTOMER' && milestones.length > 0 && (
-        <Card>
-          <h2 className="font-semibold">Đến hạn thanh toán sau khi xác nhận</h2>
-          <ul className="mt-2 space-y-1">
-            {milestones.map(({ id, title, remainingAmount }) => (
-              <li key={id} className="flex justify-between gap-4">
-                <span className="min-w-0 wrap-break-word">{title}</span>
-                <span className="shrink-0 tabular-nums">{formatMoney(remainingAmount)}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
       {record.status === 'PENDING_CUSTOMER' && (
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button onClick={() => setDialog('confirm')}>Xác nhận nghiệm thu</Button>
@@ -57,7 +39,7 @@ export default function PortalAcceptance() {
         </div>
       )}
       {dialog && <ConfirmDialog open title={isConfirming ? 'Xác nhận nghiệm thu?' : 'Yêu cầu xử lý lại?'}
-        description={isConfirming ? 'Đợt thanh toán liên quan có thể đến hạn sau khi xác nhận' : 'HouseF sẽ xử lý và gửi lại phiếu'}
+        description={isConfirming ? 'Bạn tải được biên bản nghiệm thu sau khi xác nhận' : 'HouseF sẽ xử lý và gửi lại phiếu'}
         confirmLabel={isConfirming ? 'Xác nhận nghiệm thu' : 'Gửi yêu cầu xử lý lại'}
         requireReason={!isConfirming} reasonPlaceholder="Ví dụ: Kiểm tra lại đèn ở khu vực bếp…"
         loading={decision.isPending} onClose={() => setDialog(null)}

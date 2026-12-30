@@ -6,7 +6,7 @@ import Card from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import { SkeletonText } from '../../../components/ui/Skeleton';
 import StatusLabel from '../../../components/ui/StatusLabel';
-import { PAYMENT_DUE_TYPE, PAYMENT_STATUS } from '../../../lib/constants';
+import { PAYMENT_STATUS } from '../../../lib/constants';
 import { formatDateVN, formatMoney } from '../../../lib/format';
 import { PORTAL_PAYMENT_STATUS } from '../../portal/portal-labels';
 import useSearchParamState from '../../../lib/use-search-param-state';
@@ -77,9 +77,7 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
                       {item.isSettlement && <Badge>Quyết toán</Badge>}
                     </div>
                     <p className="wrap-break-word text-sm text-text-secondary">
-                      {item.effectiveDueDate ? formatDateVN(item.effectiveDueDate) : PAYMENT_DUE_TYPE[item.dueType]}
-                      {item.acceptanceTitle && ' · ' + item.acceptanceTitle}
-                      {!portal && item.dueType === 'ACCEPTANCE' && !item.acceptanceId && (item.isSettlement ? ' · Chưa có phiếu bàn giao' : ' · Chưa gắn phiếu')}
+                      {formatDateVN(item.dueDate)}
                       {item.isSettlement && changes !== 0n && ' · Phát sinh ' + formatMoney(changes)}
                     </p>
                   </div>

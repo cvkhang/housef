@@ -1,6 +1,6 @@
 import { companyHeader } from '../config/company.js'
 import { Op } from 'sequelize'
-import { Acceptance, Contract, Customer, PaymentMilestone, Project, Task, User, sequelize } from '../models/index.js'
+import { Acceptance, Contract, Customer, Project, Task, User, sequelize } from '../models/index.js'
 import { logActivity } from './activity.service.js'
 import { renderPdf } from './pdf.service.js'
 import { findTaskPhotos } from './portal.service.js'
@@ -174,7 +174,6 @@ export const deleteAcceptance = async (projectId, id, user) => {
     if (acceptance.status !== STATUS.DRAFT) {
       throw new AppError(409, 'Chỉ xóa được phiếu nháp', 'ACCEPTANCE_STATE')
     }
-    await PaymentMilestone.update({ acceptanceId: null }, { where: { acceptanceId: id }, transaction })
     await acceptance.destroy({ transaction })
     await logActivity(user.userId, 'DELETE', 'ACCEPTANCE', id, { projectId, title: acceptance.title }, transaction)
     return { id }

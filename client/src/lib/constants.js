@@ -244,12 +244,6 @@ export const PAYMENT_REVISION_STATUS = {
   REJECTED: { label: 'Khách từ chối', portalLabel: 'Đã từ chối', kind: 'rejected' },
 };
 
-export const PAYMENT_DUE_TYPE = {
-  DATE: 'Theo ngày',
-  ACCEPTANCE: 'Sau nghiệm thu',
-  WARRANTY_END: 'Hết hạn bảo hành',
-};
-
 export const MATERIAL_REQUEST_STATUS = {
   PENDING: { label: 'Chờ duyệt', kind: 'waiting' },
   APPROVED: { label: 'Đã duyệt, chờ hàng', kind: 'progress' },

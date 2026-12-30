@@ -3,7 +3,7 @@ import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import StatusLabel from '../../../components/ui/StatusLabel';
-import { PAYMENT_DUE_TYPE, PAYMENT_REVISION_STATUS } from '../../../lib/constants';
+import { PAYMENT_REVISION_STATUS } from '../../../lib/constants';
 import { formatDateVN, formatMoney } from '../../../lib/format';
 import { decideRevision } from '../api/payment-api';
 import { usePaymentMutation } from '../hooks/use-payments';
@@ -37,7 +37,7 @@ export default function PaymentRevision({ projectId, revision, portal = false, c
           <li key={index} className="flex justify-between gap-4 py-2">
             <div className="min-w-0">
               <p className="wrap-break-word">{row.title}</p>
-              <p className="text-sm tabular-nums text-text-secondary">{row.dueDate ? formatDateVN(row.dueDate) : PAYMENT_DUE_TYPE[row.dueType]}</p>
+              <p className="text-sm tabular-nums text-text-secondary">{formatDateVN(row.dueDate)}</p>
             </div>
             <span className="shrink-0 tabular-nums">{formatMoney(row.amount)}</span>
           </li>
