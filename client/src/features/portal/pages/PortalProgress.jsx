@@ -56,7 +56,7 @@ export default function PortalProgress() {
               project.pendingAcceptances > 0 && project.pendingAcceptances + ' phiếu nghiệm thu',
               project.pendingDesigns > 0 && `${project.pendingDesigns} bản thiết kế`,
               project.pendingChangeOrders > 0 && `${project.pendingChangeOrders} phiếu phát sinh`,
-              project.pendingPaymentRevisions > 0 && 'lịch thanh toán mới',
+              project.pendingPaymentRevisions > 0 && 'lịch thanh toán',
             ]
               .filter(Boolean)
               .join(', ')}

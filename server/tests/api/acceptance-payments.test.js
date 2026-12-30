@@ -34,6 +34,14 @@ describe('Nghiệm thu và thanh toán', () => {
     { title: 'Giữ lại bảo hành', percentage: '5', dueType: 'WARRANTY_END', dueDate: '2030-01-01', isSettlement: false },
   ]
 
+  const proposePlan = (milestones, reason = 'Hai bên thống nhất') => api('put', base() + '/payments', lead).send({ milestones, reason })
+  // Gửi lịch rồi khách duyệt; lịch sai quy tắc thì trả lại lỗi của lần gửi.
+  const agreePlan = async (milestones) => {
+    const proposed = await proposePlan(milestones)
+    if (proposed.status !== 200) return proposed
+    return api('post', base(true) + '/payments/revisions/' + proposed.body.data.revision.id + '/approve', customer)
+  }
+
   beforeEach(async () => {
     await truncateAll()
     const record = await Customer.create({ name: 'Khách mẫu A' })
@@ -56,7 +64,7 @@ describe('Nghiệm thu và thanh toán', () => {
     const { id } = (await create()).body.data
     const path = base() + '/payments'
     const schedule = { milestones: plan() }
-    const saved = await api('put', path, lead).send(schedule)
+    const saved = await agreePlan(schedule.milestones)
     expect(saved.status).toBe(200)
     const receipts = path + '/' + saved.body.data.milestones[0].id + '/receipts'
     const receipt = { amount: '100000', receivedOn: '2026-01-01', requestId: '1668847d-a494-4c12-88e6-4d70382760e5' }
@@ -100,7 +108,7 @@ describe('Nghiệm thu và thanh toán', () => {
   it('đợt thanh toán chỉ đến hạn theo ngày, xác nhận nghiệm thu không đổi ngày đến hạn', async () => {
     const path = base() + '/payments'
     const [deposit, settlement, retention] = plan()
-    const save = (milestones) => api('put', path, lead).send({ milestones })
+    const save = agreePlan
     expect((await save([deposit, { ...settlement, dueType: 'ACCEPTANCE', dueDate: null }, retention])).status).toBe(400)
     expect((await save([deposit, { ...settlement, dueDate: null }, retention])).status).toBe(400)
     expect((await save([deposit, { ...settlement, dueType: 'WARRANTY_END' }, retention])).body.error.code).toBe('INVALID_SETTLEMENT')
@@ -188,6 +196,27 @@ describe('Nghiệm thu và thanh toán', () => {
     expect(pdf.body.toString()).toContain('Chỉnh lại cánh tủ trước 15/01')
   })
 
+  it('lịch đầu tiên và mọi lần sửa đều chờ khách duyệt, kể cả khi chưa thu tiền', async () => {
+    const path = base() + '/payments'
+    const first = await proposePlan(plan(), '')
+    expect(first.status).toBe(200)
+    expect(first.body.data).toMatchObject({ milestones: [], canEditPlan: false, revision: { status: 'PENDING_CUSTOMER' } })
+    expect((await api('get', '/portal/projects/' + project.id, customer)).body.data.pendingPaymentRevisions).toBe(1)
+    const respond = (id, action, user, note) => api('post', base(true) + '/payments/revisions/' + id + '/' + action, user).send({ note })
+    const { id } = first.body.data.revision
+    expect((await respond(id, 'approve', otherCustomer)).status).toBe(404)
+
+    const rejected = await respond(id, 'reject', customer, 'Muốn cọc ít hơn')
+    expect(rejected.body.data).toMatchObject({ milestones: [], revision: { status: 'REJECTED', decisionNote: 'Muốn cọc ít hơn' } })
+    expect((await agreePlan(plan())).body.data.milestones).toHaveLength(3)
+
+    const renamed = [{ ...plan()[0], title: 'Tạm ứng' }, ...plan().slice(1)]
+    expect((await proposePlan(renamed, '')).body.error.code).toBe('PAYMENT_PLAN_REASON_REQUIRED')
+    expect((await proposePlan(renamed)).body.data.milestones[0].title).toBe('Đặt cọc')
+    const { revision } = (await api('get', path, lead)).body.data
+    expect((await respond(revision.id, 'approve', customer)).body.data.milestones[0].title).toBe('Tạm ứng')
+  })
+
   it('sau khi thu cọc, lịch mới chỉ áp dụng khi khách duyệt và đợt đã thu giữ nguyên', async () => {
     const { path, receipts, receipt } = await setupPlan()
     expect((await api('post', receipts, lead).send(receipt)).status).toBe(201)
@@ -256,9 +285,8 @@ describe('Nghiệm thu và thanh toán', () => {
   })
 
   it('đợt quyết toán là đợt cuối, sau nó chỉ có một khoản giữ lại; ngày đến hạn đúng thứ tự', async () => {
-    const path = base() + '/payments'
     const [deposit, settlement, retention] = plan()
-    const save = async (milestones) => (await api('put', path, lead).send({ milestones })).body
+    const save = async (milestones) => (await agreePlan(milestones)).body
     const extra = { ...deposit, title: 'Xong phần thô', percentage: '10' }
     const small = { ...settlement, percentage: '55' }
     const afterSettlement = { ...settlement, title: 'Nghiệm thu thô', percentage: '10', isSettlement: false }
@@ -395,7 +423,7 @@ describe('Nghiệm thu và thanh toán', () => {
     badPlan[0].percentage = '31'
     expect((await api('put', paymentPath, lead).send({ milestones: badPlan })).status).toBe(422)
 
-    const saved = await api('put', paymentPath, lead).send({ milestones: plan() })
+    const saved = await agreePlan(plan())
     expect(saved.status).toBe(200)
     const [deposit] = saved.body.data.milestones
     expect(saved.body.data.milestones.map(({ status }) => status)).toEqual(['DUE', 'NOT_DUE', 'NOT_DUE'])

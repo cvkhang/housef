@@ -44,6 +44,7 @@ Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 1
 - 28/12: phiếu nghiệm thu chia giai đoạn và bàn giao; bảo hành tự mở theo phiếu bàn giao; sau khi thu tiền, đổi lịch phải được khách duyệt; khóa công việc trong phiếu đã gửi khách (QĐ-26); 185 test đạt. Migration 017, 018.
 - 28/12: vật tư đủ luồng đề xuất, duyệt, nhận hàng nhiều lần, chốt, hủy, thông báo và cảnh báo vượt dự toán hạng mục; Trưởng, Phó dự án và Admin cũng gửi được đề xuất; 190 test đạt. Migration 019.
 - 30/12: mọi đợt thanh toán chỉ đến hạn theo ngày, bỏ gắn phiếu nghiệm thu vào đợt (kể cả quyết toán); 189 test đạt. Migration 020.
+- 30/12: khách duyệt cả lịch thanh toán đầu tiên, không chỉ lần sửa sau khi đã thu; 190 test đạt.
 - Đã chốt giữ nguyên (13/12): tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày).
 
 ## 4. Stack và lệnh

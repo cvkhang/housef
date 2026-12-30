@@ -58,8 +58,8 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
         {canEdit && milestones.length > 0 && <Button variant="secondary" onClick={() => setEditing(true)}>Sửa lịch thanh toán</Button>}
       </div>
       <PaymentSummary summary={summary} portal={portal} />
-      {revision && <PaymentRevision projectId={projectId} revision={revision} portal={portal} canManage={canManage} />}
-      {milestones.length === 0 ? (
+      {revision && <PaymentRevision projectId={projectId} revision={revision} isFirst={milestones.length === 0} portal={portal} canManage={canManage} />}
+      {milestones.length === 0 ? revision?.status !== 'PENDING_CUSTOMER' && (
         <EmptyState title="Chưa có đợt thanh toán"
           action={canEdit && <Button variant="secondary" onClick={() => setEditing(true)}>Lập lịch thanh toán</Button>} />
       ) : (
@@ -91,7 +91,8 @@ export default function PaymentPanel({ projectId, portal = false, canManage = fa
           </ul>
         </Card>
       )}
-      {editing && canEdit && <PaymentPlanForm projectId={projectId} summary={summary} milestones={milestones} onClose={() => setEditing(false)} />}
+      {editing && canEdit && <PaymentPlanForm projectId={projectId} summary={summary} isFirst={milestones.length === 0}
+        milestones={milestones.length ? milestones : revision?.milestones ?? []} onClose={() => setEditing(false)} />}
       {selected && <PaymentReceipts key={selected.id} projectId={projectId} milestone={selected} milestones={milestones} portal={portal}
         canManage={canManage} onClose={() => setSelectedId(null)} />}
     </section>

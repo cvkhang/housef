@@ -18,19 +18,18 @@ const newMilestone = (fields) => ({
 });
 const initialRows = (milestones) => {
   if (!milestones.length) return [newMilestone(), newMilestone({ title: 'Quyết toán', isSettlement: true })];
-  return milestones.map((row) => ({ ...row, key: row.id, percentage: String(Number(row.percentage)) }));
+  return milestones.map((row) => ({ ...row, key: row.id ?? crypto.randomUUID(), percentage: String(Number(row.percentage)) }));
 };
 // Khoản thu gắn với đợt nên đợt đã thu phải giữ nguyên.
 const isLocked = (row) => Number(row.paidAmount ?? 0) > 0;
 // Cộng bằng số nguyên (0,01 %) để tránh sai số của số thực.
 const totalUnits = (rows) => rows.reduce((total, { percentage }) => total + Math.round(Number(percentage) * 100), 0);
 
-export default function PaymentPlanForm({ projectId, summary, milestones, onClose }) {
+export default function PaymentPlanForm({ projectId, summary, milestones, isFirst, onClose }) {
   const [rows, setRows] = useState(() => initialRows(milestones));
   const [reason, setReason] = useState('');
   const [dirty, setDirty] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const hasLocked = rows.some(isLocked);
   const settlementIndex = rows.findIndex((row) => row.isSettlement);
   const settlement = rows[settlementIndex];
   const lastLockedIndex = rows.findLastIndex(isLocked);
@@ -73,7 +72,7 @@ export default function PaymentPlanForm({ projectId, summary, milestones, onClos
     event.preventDefault();
     setSubmitted(true);
     const invalid = rows.some((row) => !isLocked(row) && Object.values(errorsOf(row)).some(Boolean));
-    if (invalid || total !== 10000 || (hasLocked && !reason.trim())) return;
+    if (invalid || total !== 10000 || (!isFirst && !reason.trim())) return;
     save.mutate({ reason, milestones: rows.map(({ id, title, percentage, dueType, dueDate, isSettlement }) => ({
       id, title, percentage: String(percentage), dueType, dueDate, isSettlement,
     })) }, { onSuccess: onClose });
@@ -137,7 +136,7 @@ export default function PaymentPlanForm({ projectId, summary, milestones, onClos
           <p aria-live="polite" className={'order-1 text-sm tabular-nums sm:order-none sm:mr-auto sm:self-center ' + (total === 10000 ? 'text-text-secondary' : 'text-danger')}>
             Tổng {(total / 100).toLocaleString('vi-VN')}{total !== 10000 && ' / 100'} %
           </p>
-          <Button type="submit" form="payment-plan" loading={save.isPending}>{hasLocked ? 'Gửi khách duyệt' : 'Lưu lịch'}</Button>
+          <Button type="submit" form="payment-plan" loading={save.isPending}>Gửi khách duyệt</Button>
         </>
       )}>
       <form id="payment-plan" className="space-y-5" onSubmit={submit} noValidate>
@@ -150,12 +149,10 @@ export default function PaymentPlanForm({ projectId, summary, milestones, onClos
           <Button variant="secondary" icon={Plus} disabled={rows.length >= 20}
             onClick={() => insertAt(rows.length, { title: 'Giữ lại bảo hành', dueType: 'WARRANTY_END' })}>Giữ lại bảo hành</Button>
         )}
-        {hasLocked && (
-          <Textarea label="Lý do điều chỉnh" maxLength={2000} rows={2} value={reason}
-            placeholder="Ví dụ: Khách đề nghị chia nhỏ đợt cuối, đồng ý qua Zalo…"
-            error={submitted && !reason.trim() && 'Nhập lý do'}
-            onChange={(event) => { setDirty(true); setReason(event.target.value); }} />
-        )}
+        <Textarea label={isFirst ? 'Ghi chú cho khách (nếu có)' : 'Lý do điều chỉnh'} maxLength={2000} rows={2} value={reason}
+          placeholder={isFirst ? 'Ví dụ: Đợt 2 thu khi lắp xong thùng tủ bếp…' : 'Ví dụ: Khách đề nghị chia nhỏ đợt cuối, đồng ý qua Zalo…'}
+          error={submitted && !isFirst && !reason.trim() && 'Nhập lý do'}
+          onChange={(event) => { setDirty(true); setReason(event.target.value); }} />
       </form>
     </Drawer>
   );

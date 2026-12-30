@@ -197,19 +197,18 @@ const writePlan = async (contract, { rows, previous, paidIds }, details, user, t
 
 const assertNoPendingRevision = async (contractId, transaction) => {
   if (await PaymentPlanRevision.count({ where: { contractId, status: REVISION.PENDING_CUSTOMER }, transaction })) {
-    throw new AppError(409, 'Lịch thanh toán đang chờ khách duyệt điều chỉnh', 'PAYMENT_REVISION_PENDING')
+    throw new AppError(409, 'Lịch thanh toán đang chờ khách duyệt', 'PAYMENT_REVISION_PENDING')
   }
 }
 
-// Chưa thu tiền thì lưu thẳng. Đã thu thì lịch là thỏa thuận đang thực hiện, đổi phải được khách đồng ý như phụ lục hợp đồng.
+// Lịch là thỏa thuận của hai bên: lịch đầu tiên và mọi lần sửa chỉ được ghi vào bảng đợt sau khi khách đồng ý.
 export const savePaymentPlan = async (projectId, milestones, reason, user) => {
   await assertCanManageFinance(projectId, user)
   await sequelize.transaction(async (transaction) => {
     const contract = await signedContract(projectId, transaction)
     await assertNoPendingRevision(contract.id, transaction)
-    const plan = await checkPlan(contract, milestones, transaction)
-    if (plan.paidIds.length === 0) return writePlan(contract, plan, { projectId }, user, transaction)
-    if (!reason) throw new AppError(422, 'Ghi lý do điều chỉnh lịch thanh toán', 'PAYMENT_PLAN_REASON_REQUIRED')
+    const { previous } = await checkPlan(contract, milestones, transaction)
+    if (previous.length > 0 && !reason) throw new AppError(422, 'Ghi lý do điều chỉnh lịch thanh toán', 'PAYMENT_PLAN_REASON_REQUIRED')
     await PaymentPlanRevision.create({ contractId: contract.id, milestones, reason, createdBy: user.userId }, { transaction })
     await logActivity(user.userId, 'SUBMIT', 'PAYMENT_PLAN', contract.id, { projectId, reason }, transaction)
   })

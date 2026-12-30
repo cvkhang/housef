@@ -6,6 +6,19 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 30/12/2026 · Khách duyệt cả lịch thanh toán đầu tiên
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:**
+  - Lịch đầu tiên và mọi lần sửa đều gửi cho khách, khách duyệt thì các đợt mới có hiệu lực. Trước đây chỉ lần sửa sau khi đã thu tiền mới cần duyệt.
+  - Lịch đầu tiên có ô "Ghi chú cho khách", không bắt buộc. Sửa lịch thì bắt buộc ghi lý do.
+  - Khách từ chối lịch đầu tiên thì form mở lại với nội dung đã gửi để sửa tiếp.
+- **Vì sao:** sinh viên yêu cầu. Lịch thanh toán là thỏa thuận nên cần cả hai bên đồng ý.
+- **File chính:** `server/src/services/payment.service.js` (`savePaymentPlan`), `client/src/features/payments/components/`.
+- **Nên hiểu:** lịch chờ duyệt nằm trong `payment_plan_revisions` dạng JSONB. Bảng `payment_milestones` chỉ chứa lịch đã được đồng ý, nên chưa duyệt thì chưa ghi thu được. Khách không dùng cổng thì quản lý ghi nhận thay, kèm cách khách đồng ý.
+- **Chưa làm:** rút lịch đầu tiên đang chờ duyệt thì phải nhập lại từ đầu.
+- **Kiểm tra:** server lint, 190/190 test đạt (thêm 1 test); client lint, build đạt. Thử bằng trình duyệt: gửi, từ chối, sửa, gửi lại, duyệt.
+
 ## 30/12/2026 · Đợt thanh toán chỉ đến hạn theo ngày
 
 - **Agent thực hiện:** Claude Code.
