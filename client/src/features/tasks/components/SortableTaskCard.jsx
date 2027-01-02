@@ -3,9 +3,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { Calendar, Image, Paperclip, Upload } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Avatar from '../../../components/ui/Avatar';
-import Badge from '../../../components/ui/Badge';
 import Button from '../../../components/ui/Button';
-import { PRIORITY_LABELS } from '../../../lib/constants';
+import PriorityLabel from '../../../components/ui/PriorityLabel';
 import { formatDateVN } from '../../../lib/format';
 import { isPastDate, isToday } from '../../../lib/utils';
 
@@ -42,7 +41,7 @@ export default function SortableTaskCard({ task, onUploadClick }) {
       }`}
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        {task.priority && <Badge>{PRIORITY_LABELS[task.priority]}</Badge>}
+        {task.priority && <PriorityLabel priority={task.priority} />}
         {task.project?.name && <span className="min-w-0 truncate text-xs text-text-secondary">{task.project.name}</span>}
       </div>
 

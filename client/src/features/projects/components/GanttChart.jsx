@@ -1,22 +1,18 @@
 import { useMemo, useRef, useEffect, useState } from 'react'
-import { TASK_STATUS_LABELS } from '@/lib/constants'
-import { CHART_THEME } from '@/components/ui/chart-coordinate'
+import { TASK_STATUS_KINDS, TASK_STATUS_LABELS } from '@/lib/constants'
+import { STATUS_KINDS } from '@/components/ui/status-kinds'
 import Card from '@/components/ui/Card'
 import GanttTooltip from './gantt-tooltip'
 import { DAY_MS, buildTaskTimeline, getDeadlineMs, groupCloseChanges, isClosedStatus } from './gantt-timeline'
 import { ZoomIn, ZoomOut } from 'lucide-react'
 
 
-const STATUS_STYLE = {
-  TODO: { bg: CHART_THEME.gridStrong, label: 'text-text-secondary' },
-  IN_PROGRESS: { bg: CHART_THEME.axis, label: 'text-text' },
-  PENDING_REVIEW: { bg: CHART_THEME.warning, label: 'text-text' },
-  DONE: { bg: CHART_THEME.success, label: 'text-success' },
-  CANCELLED: { bg: CHART_THEME.muted, label: 'text-text-secondary' },
-}
+const STATUS_STYLE = Object.fromEntries(
+  Object.entries(TASK_STATUS_KINDS).map(([status, kind]) => [status, { bg: STATUS_KINDS[kind].fill }])
+)
 
-const OVERDUE_STYLE = { bg: CHART_THEME.error }
-const HATCH_PATTERN = `repeating-linear-gradient(45deg, ${CHART_THEME.error}, ${CHART_THEME.error} 2px, transparent 2px, transparent 4px)`
+const OVERDUE_STYLE = { bg: 'var(--danger)' }
+const HATCH_PATTERN = `repeating-linear-gradient(45deg, var(--danger), var(--danger) 2px, transparent 2px, transparent 4px)`
 const OVERDUE_OVERLAY = `repeating-linear-gradient(45deg, rgba(238, 125, 119, 0.5), rgba(238, 125, 119, 0.5) 6px, transparent 6px, transparent 12px)`
 
 

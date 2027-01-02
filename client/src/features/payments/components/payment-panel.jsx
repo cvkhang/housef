@@ -22,6 +22,9 @@ const portalSummaryFields = [
   ['currentValue', 'Giá trị hợp đồng'], ['totalPaid', 'Đã thanh toán'], ['remaining', 'Còn lại'], ['dueUnpaid', 'Đến hạn thanh toán'],
 ];
 
+// Tô màu khi số tiền khác 0: đã thu cùng màu "Đã thu đủ", đến hạn cùng màu "Đến hạn".
+const SUMMARY_TONES = { totalPaid: 'text-success', dueUnpaid: 'text-warning' };
+
 export function PaymentSummary({ summary, portal = false }) {
   return (
     <Card>
@@ -29,7 +32,7 @@ export function PaymentSummary({ summary, portal = false }) {
         {(portal ? portalSummaryFields : summaryFields).map(([field, label]) => (
           <div key={field}>
             <dt className="text-sm text-text-secondary">{label}</dt>
-            <dd className="font-semibold tabular-nums">{formatMoney(summary[field])}</dd>
+            <dd className={`font-semibold tabular-nums ${Number(summary[field]) > 0 ? SUMMARY_TONES[field] ?? '' : ''}`}>{formatMoney(summary[field])}</dd>
           </div>
         ))}
       </dl>

@@ -1,7 +1,18 @@
-import { ACTIVITY_ACTION_LABELS, ENTITY_TYPE_LABELS, PROJECT_STATUS_LABELS, TASK_STATUS_LABELS } from '../../../lib/constants';
+import { STATUS_KINDS } from '../../../components/ui/status-kinds';
+import { ACTIVITY_ACTION_LABELS, ENTITY_TYPE_LABELS, PROJECT_STATUS_KINDS, PROJECT_STATUS_LABELS, TASK_STATUS_KINDS, TASK_STATUS_LABELS } from '../../../lib/constants';
 import { formatMoney } from '../../../lib/format';
 
 const quoted = (text) => <span className="font-medium text-text">“{text}”</span>;
+
+const STATUS_TEXT = {
+  TASK: { labels: TASK_STATUS_LABELS, kinds: TASK_STATUS_KINDS },
+  PROJECT: { labels: PROJECT_STATUS_LABELS, kinds: PROJECT_STATUS_KINDS },
+};
+
+const statusText = (status, entityType) => {
+  const { labels, kinds } = STATUS_TEXT[entityType] ?? {};
+  return <span className={`font-medium ${STATUS_KINDS[kinds?.[status]]?.color ?? 'text-text'}`}>{labels?.[status] ?? status}</span>;
+};
 
 export function buildActivitySentence(activity) {
   if (!activity) return '';
@@ -9,14 +20,8 @@ export function buildActivitySentence(activity) {
   const entityLabel = ENTITY_TYPE_LABELS[activity.entityType]?.toLowerCase() || activity.entityType?.toLowerCase();
   const name = activity.details?.name || activity.details?.title || activity.details?.project_name || activity.details?.task_name || activity.details?.code;
 
-  const formatStatus = (status, type) => {
-    if (type === 'TASK') return TASK_STATUS_LABELS[status] || status;
-    if (type === 'PROJECT') return PROJECT_STATUS_LABELS[status] || status;
-    return status;
-  };
-
-  const from = formatStatus(activity.details?.from || activity.details?.tu, activity.entityType);
-  const to = formatStatus(activity.details?.to || activity.details?.sang, activity.entityType);
+  const from = activity.details?.from || activity.details?.tu;
+  const to = activity.details?.to || activity.details?.sang;
 
   switch (activity.action) {
     case 'CREATE':
@@ -40,8 +45,7 @@ export function buildActivitySentence(activity) {
     case 'STATUS_CHANGE':
       return from && to ? (
         <>
-          đã đổi trạng thái {entityLabel} từ <span className="font-medium text-text">{from}</span> sang{' '}
-          <span className="font-medium text-text">{to}</span>
+          đã đổi trạng thái {entityLabel} từ {statusText(from, activity.entityType)} sang {statusText(to, activity.entityType)}
         </>
       ) : (
         <>đã đổi trạng thái {entityLabel}</>

@@ -35,17 +35,17 @@ Màu khai báo bằng biến CSS, dùng qua token Tailwind (mục 9). Trong JSX 
 | `brand-text` | `#3f5624` | `#a9c47a` | Link, chữ màu thương hiệu |
 | `on-brand` | `#ffffff` | `#131312` | Chữ trên nền `brand` và nút `danger` |
 | `success` / `success-soft` | = `brand` / `brand-soft` | = `brand` / `brand-soft` | Đã duyệt, đã ký, đã thu đủ, hoàn thành |
-| `warning` / `warning-soft` | `#9a5b00` / `#fbf0dc` | `#e0a44a` / `#33271a` | Đến hạn, thu một phần, hộp nhắc việc |
-| `danger` / `danger-soft` | `#b4281f` / `#fbe9e7` | `#f0776b` / `#3a1d1a` | Quá hạn, cần xử lý lại, lỗi, xóa |
-| `info` / `info-soft` | `#1f5fa6` / `#e6eef8` | `#79aef0` / `#1a2738` | Biểu đồ, thông tin. Không dùng cho trạng thái |
+| `warning` / `warning-soft` | `#9a5b00` / `#fbf0dc` | `#e0a44a` / `#33271a` | Đang chờ người xử lý: chờ duyệt, đến hạn, hộp nhắc việc |
+| `danger` / `danger-soft` | `#b4281f` / `#fbe9e7` | `#f0776b` / `#3a1d1a` | Quá hạn, cần xử lý lại, từ chối, lỗi, xóa |
+| `info` / `info-soft` | `#1f5fa6` / `#e6eef8` | `#79aef0` / `#1a2738` | Đang chạy: đang tiến hành, đang thi công, đã gửi, thu một phần |
 
 Mọi cặp chữ/nền trong bảng đã được kiểm tra: chữ thường ≥ 4,5:1, viền ô nhập ≥ 3:1, ở cả hai chế độ.
 
 ### 2.2. Quy tắc dùng màu
 
 - Khoảng 90% giao diện là xám. Màu `brand` chỉ dùng cho nút chính, link, mục đang chọn, ô checkbox/radio đang bật và vòng focus.
-- Màu nói mức cần chú ý, không phải mã định danh của từng trạng thái: xám cho trạng thái thông thường, `success` khi hoàn thành, `warning` và `danger` chỉ khi có việc cần xử lý. Phân biệt trạng thái bằng icon và chữ (mục 6.4).
-- `success` dùng chung màu xanh rêu với `brand`: cả giao diện chỉ có một màu xanh lá. Vì vậy trạng thái **luôn có icon và chữ đi kèm**, không bao giờ chỉ là một chấm màu; trong biểu đồ trạng thái, xanh chỉ dành cho phần hoàn thành, các phần khác dùng xám.
+- Trạng thái có năm nhóm màu, mỗi màu một ý nghĩa: xám chưa bắt đầu hoặc đã khép lại, `info` đang chạy, `warning` chờ người xử lý, `success` hoàn thành, `danger` có vấn đề (mục 6.4). Ngoài trạng thái ra, các màu này không dùng để trang trí.
+- `success` dùng chung màu xanh rêu với `brand`: cả giao diện chỉ có một màu xanh lá. Vì vậy trạng thái **luôn có icon và chữ đi kèm**, không bao giờ chỉ là một chấm màu; trong biểu đồ trạng thái, xanh rêu chỉ dành cho phần hoàn thành.
 - Không dùng gradient, không dùng kính mờ (`backdrop-blur`), không dùng chữ màu gradient.
 - Không dùng đen tuyệt đối `#000` hay trắng tuyệt đối `#fff` làm nền.
 
@@ -154,21 +154,22 @@ Bảng là component quan trọng nhất (hạng mục dự toán, phiếu phát
 
 ### 6.4. Trạng thái (StatusLabel)
 
-Icon Lucide 16 px, nét 1,75, cách chữ 6 px; chữ `text-sm`, độ đậm 400. Icon và chữ cùng màu. **Không nền, không viền, không bo góc.** Icon phân biệt trạng thái, màu chỉ nói mức cần chú ý.
+Icon Lucide 16 px, nét 1,75, cách chữ 6 px; chữ `text-sm`, độ đậm 500. Icon và chữ cùng màu. **Không nền, không viền, không bo góc.** Mỗi màu có một ý nghĩa duy nhất trên toàn hệ thống; icon và chữ phân biệt các trạng thái trong cùng một nhóm màu.
 
-| Màu | Loại (`kind`) và icon | Trạng thái dùng |
+| Nhóm, màu | Loại (`kind`) và icon | Trạng thái dùng |
 | --- | --- | --- |
-| Mờ (`text-tertiary`) | `todo` Circle · `draft` PencilLine · `superseded` History | Chưa bắt đầu, Chuẩn bị, Chưa đến hạn · Nháp · Đã có bản mới |
-| Trung tính (`text-secondary`) | `progress` Clock · `waiting` Hourglass · `sent` Send · `returned` RotateCcw · `rejected` Ban · `cancelled` CircleX | Đang tiến hành · Chờ duyệt, Chờ khách · Đã gửi · Khách đã yêu cầu sửa (trên cổng) · Từ chối · Đã hủy |
-| Trung tính (`text-secondary`) | `active` UserCheck · `locked` Lock · `visible` Eye · `hidden` EyeOff | Tài khoản đang dùng, đã khóa · Ảnh khách xem được, đã ẩn |
-| `success` | `done` CircleCheck | Đã ký, Đã duyệt, Đã nghiệm thu, Đã thu đủ, Hoàn thành |
-| `warning` | `due` CircleAlert · `partial` CircleDashed | Đến hạn · Thu một phần |
-| `danger` | `redo` RotateCcw | Cần xử lý lại, Khách yêu cầu sửa |
+| Chưa bắt đầu hoặc đã khép lại: xám (`text-tertiary`) | `todo` Circle · `draft` PencilLine · `superseded` History · `cancelled` CircleX · `hidden` EyeOff · `active` UserCheck | Chưa bắt đầu, Chuẩn bị, Chưa đến hạn · Nháp · Đã có bản mới · Đã hủy · Ảnh đã ẩn · Tài khoản đang dùng |
+| Đang chạy: xanh dương (`info`) | `progress` Clock · `sent` Send · `returned` RotateCcw · `partial` CircleDashed · `visible` Eye | Đang tiến hành, Đang thi công, Đã duyệt chờ hàng · Đã gửi · Khách đã yêu cầu sửa (trên cổng) · Thu một phần · Ảnh khách xem được |
+| Chờ người xử lý: hổ phách (`warning`) | `waiting` Hourglass · `due` CircleAlert | Chờ duyệt, Chờ khách, Chờ tiếp nhận · Đến hạn |
+| Hoàn thành: xanh rêu (`success`) | `done` CircleCheck | Đã ký, Đã duyệt, Đã nghiệm thu, Đã nhận hàng, Đã thu đủ, Hoàn thành |
+| Có vấn đề: đỏ (`danger`) | `redo` RotateCcw · `rejected` Ban · `locked` Lock | Cần xử lý lại, Khách yêu cầu sửa · Từ chối · Tài khoản đã khóa |
 
-- "Từ chối" và "Đã hủy" là kết thúc, không còn việc phải làm, nên để màu trung tính.
-- Loại trạng thái khai báo một lần trong `client/src/components/ui/status-kinds.js`. Trạng thái mới thì chọn một loại có sẵn trước khi thêm loại mới; không thêm màu.
+- Màu và icon khai báo một lần trong `client/src/components/ui/status-kinds.js`. Trạng thái mới thì chọn một loại có sẵn trước khi thêm loại mới; không thêm màu.
+- Gantt, thanh tổng quan dự án, tiêu đề cột Kanban, câu đổi trạng thái trong nhật ký và số liệu tóm tắt (việc chờ duyệt, đã thu, đến hạn) dùng cùng bảng màu này.
+- **Độ ưu tiên (`PriorityLabel`):** icon 14 px và chữ `text-xs`, độ đậm 500. Khẩn cấp đỏ, Cao hổ phách, Trung bình và Thấp xám.
+- **Phòng ban trong biểu đồ** là phân loại, không phải trạng thái: Thi công `brand`, Thiết kế `info`, Kỹ thuật `warning` (`getDepartmentColor`), luôn có tên đi kèm.
 - Tên trạng thái hiển thị bằng tiếng Việt, định nghĩa một lần trong `client/src/lib/constants.js` (cổng khách: `portal-labels.js`).
-- `Badge` (nền xám) chỉ dùng cho nhãn phân loại như chi nhánh, độ ưu tiên, mã phiếu; không dùng cho trạng thái.
+- `Badge` (nền xám) chỉ dùng cho nhãn phân loại như chi nhánh, mã phiếu; không dùng cho trạng thái.
 
 ### 6.5. Panel trượt (Drawer)
 

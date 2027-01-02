@@ -1,32 +1,42 @@
 import {
-  Ban, Circle, CircleAlert, CircleCheck, CircleDashed, CircleX, Clock, Eye, EyeOff,
+  Ban, ChevronDown, ChevronsUp, ChevronUp, Circle, CircleAlert, CircleCheck, CircleDashed, CircleX, Clock, Equal, Eye, EyeOff,
   History, Hourglass, Lock, PencilLine, RotateCcw, Send, UserCheck,
 } from 'lucide-react';
 
-const NEUTRAL = 'text-text-secondary';
-const MUTED = 'text-text-tertiary';
-const SUCCESS = 'text-success';
-const WARNING = 'text-warning';
-const DANGER = 'text-danger';
+// Năm nhóm màu, mỗi màu một ý nghĩa trên toàn hệ thống (DESIGN.md mục 6.4).
+// color: chữ và icon. fill: mảng màu trong Gantt và biểu đồ, để biểu đồ luôn khớp với nhãn.
+const IDLE = { color: 'text-text-tertiary', fill: 'var(--border-strong)' };
+const CLOSED = { color: 'text-text-tertiary', fill: 'var(--border-input)' };
+const RUNNING = { color: 'text-info', fill: 'var(--info)' };
+const PENDING = { color: 'text-warning', fill: 'var(--warning)' };
+const SUCCESS = { color: 'text-success', fill: 'var(--success)' };
+const DANGER = { color: 'text-danger', fill: 'var(--danger)' };
 
-// Loại trạng thái (DESIGN.md mục 6.4). Icon phân biệt trạng thái; màu chỉ nói mức cần chú ý,
-// nên nhiều loại dùng chung màu xám và không loại nào có màu riêng.
 export const STATUS_KINDS = {
-  todo: { icon: Circle, color: MUTED },
-  draft: { icon: PencilLine, color: MUTED },
-  superseded: { icon: History, color: MUTED },
-  progress: { icon: Clock, color: NEUTRAL },
-  waiting: { icon: Hourglass, color: NEUTRAL },
-  sent: { icon: Send, color: NEUTRAL },
-  returned: { icon: RotateCcw, color: NEUTRAL },
-  rejected: { icon: Ban, color: NEUTRAL },
-  cancelled: { icon: CircleX, color: NEUTRAL },
-  active: { icon: UserCheck, color: NEUTRAL },
-  locked: { icon: Lock, color: NEUTRAL },
-  visible: { icon: Eye, color: NEUTRAL },
-  hidden: { icon: EyeOff, color: NEUTRAL },
-  done: { icon: CircleCheck, color: SUCCESS },
-  partial: { icon: CircleDashed, color: WARNING },
-  due: { icon: CircleAlert, color: WARNING },
-  redo: { icon: RotateCcw, color: DANGER },
+  todo: { icon: Circle, ...IDLE },
+  draft: { icon: PencilLine, ...IDLE },
+  superseded: { icon: History, ...CLOSED },
+  cancelled: { icon: CircleX, ...CLOSED },
+  hidden: { icon: EyeOff, ...CLOSED },
+  progress: { icon: Clock, ...RUNNING },
+  sent: { icon: Send, ...RUNNING },
+  returned: { icon: RotateCcw, ...RUNNING },
+  partial: { icon: CircleDashed, ...RUNNING },
+  visible: { icon: Eye, ...RUNNING },
+  waiting: { icon: Hourglass, ...PENDING },
+  due: { icon: CircleAlert, ...PENDING },
+  done: { icon: CircleCheck, ...SUCCESS },
+  // Hầu hết tài khoản đều đang hoạt động: để xám cho tài khoản bị khóa nổi lên.
+  active: { icon: UserCheck, ...CLOSED },
+  redo: { icon: RotateCcw, ...DANGER },
+  rejected: { icon: Ban, ...DANGER },
+  locked: { icon: Lock, ...DANGER },
+};
+
+// Độ ưu tiên: chỉ hai mức cao có màu, để việc gấp nổi lên giữa bảng.
+export const PRIORITY_KINDS = {
+  URGENT: { icon: ChevronsUp, color: DANGER.color },
+  HIGH: { icon: ChevronUp, color: PENDING.color },
+  MEDIUM: { icon: Equal, color: 'text-text-secondary' },
+  LOW: { icon: ChevronDown, color: 'text-text-tertiary' },
 };

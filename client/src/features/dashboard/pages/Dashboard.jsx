@@ -24,8 +24,8 @@ const ROLE_DESCRIPTIONS = {
 function Metrics({ metrics, loading }) {
   const items = [
     { label: 'Dự án đang chạy', value: metrics?.activeProjects },
-    { label: 'Việc chờ duyệt', value: metrics?.pendingReviews },
-    { label: 'Việc quá hạn', value: metrics?.overdueTasks, danger: true },
+    { label: 'Việc chờ duyệt', value: metrics?.pendingReviews, tone: 'text-warning' },
+    { label: 'Việc quá hạn', value: metrics?.overdueTasks, tone: 'text-danger' },
     { label: 'Việc đã hoàn thành', value: metrics?.completedTasks },
   ];
   return (
@@ -37,7 +37,7 @@ function Metrics({ metrics, loading }) {
         >
           <dt className="text-sm text-text-secondary">{item.label}</dt>
           <dd
-            className={`mt-1 text-2xl font-semibold tabular-nums ${item.danger && item.value > 0 ? 'text-danger' : 'text-text'}`}
+            className={`mt-1 text-2xl font-semibold tabular-nums ${item.tone && item.value > 0 ? item.tone : 'text-text'}`}
           >
             {loading ? <Skeleton className="h-8 w-12" /> : (item.value ?? 0)}
           </dd>

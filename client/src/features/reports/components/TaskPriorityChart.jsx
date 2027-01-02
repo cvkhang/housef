@@ -6,11 +6,12 @@ import {
   Tooltip as RechartsTooltip
 } from 'recharts'
 
+// Cùng cách tô với PriorityLabel: chỉ hai mức cao có màu.
 const PRIORITY_CONFIG = {
   URGENT: { label: 'Khẩn cấp', color: CHART_THEME.danger },
-  HIGH:   { label: 'Cao', color: CHART_THEME.orange },
-  MEDIUM: { label: 'Trung bình', color: CHART_THEME.warning },
-  LOW:    { label: 'Thấp', color: CHART_THEME.blue },
+  HIGH:   { label: 'Cao', color: CHART_THEME.warning },
+  MEDIUM: { label: 'Trung bình', color: CHART_THEME.muted },
+  LOW:    { label: 'Thấp', color: CHART_THEME.gridStrong },
 }
 
 

@@ -6,6 +6,22 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 02/01/2027 · Thêm màu cho trạng thái
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:**
+  - Trạng thái chia năm nhóm màu: xám (chưa bắt đầu, đã khép lại), xanh dương (đang chạy), hổ phách (chờ người xử lý), xanh rêu (hoàn thành), đỏ (có vấn đề). Vẫn là icon + chữ, không nền; chữ đậm hơn một bậc.
+  - Tiêu đề cột Kanban, Gantt, thanh tổng quan dự án và nhật ký hoạt động dùng cùng bảng màu. Số việc chờ duyệt, tiền đã thu và tiền đến hạn cũng có màu tương ứng.
+  - Độ ưu tiên đổi từ nhãn xám sang icon + chữ, Khẩn cấp đỏ và Cao hổ phách. Biểu đồ ưu tiên trước đây tô Cao và Trung bình cùng một màu, nay tách ra.
+  - Biểu đồ theo phòng ban dùng ba màu khác nhau thay cho các mức xanh rêu và xám.
+- **Vì sao:** góp ý sau buổi gặp ngày 02/01: giao diện đơn sắc, nhất là ở trạng thái, nên khó nắm bắt. Bản 24/12 để xám cả "Đang tiến hành" lẫn "Chờ duyệt".
+- **File chính:** `client/src/components/ui/status-kinds.js`, `PriorityLabel.jsx`, `chart-coordinate.js`, `DESIGN.md` mục 2.2 và 6.4.
+- **Nên hiểu:**
+  - Màu gắn với ý nghĩa chứ không gắn với từng trạng thái: hợp đồng đã ký và đợt đã thu đủ cùng xanh rêu vì đều là "xong". Người dùng chỉ cần nhớ năm màu cho mọi phân hệ.
+  - Màu không đứng một mình, luôn có icon và chữ, nên người mù màu hoặc bản in đen trắng vẫn đọc được.
+  - Màu trong Recharts phải là mã màu đã tính (`CHART_THEME`), không dùng `var(--...)`, vì khi xuất PDF biểu đồ SVG bị chụp tách khỏi trang.
+- **Kiểm tra:** client lint, build đạt. Chụp các màn hình quản lý ở bề ngang 1360 px và cổng khách ở 390 px với CSDL mẫu cục bộ, thêm vài màn hình ở giao diện tối. Không sửa server nên không chạy lại test server.
+
 ## 30/12/2026 · Khách duyệt cả lịch thanh toán đầu tiên
 
 - **Agent thực hiện:** Claude Code.

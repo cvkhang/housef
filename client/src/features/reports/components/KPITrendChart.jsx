@@ -6,6 +6,7 @@ import Skeleton from '@/components/ui/Skeleton'
 import ChartTooltipContent from '@/components/ui/chart-tooltip-content'
 import {
   CHART_THEME,
+  getDepartmentColor,
   getChartGridProps,
   getChartLegendProps,
   getChartTooltipProps,
@@ -18,13 +19,6 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip as RechartsTooltip, Legend, ResponsiveContainer
 } from 'recharts'
-
-const DEPT_COLORS = {
-  DESIGN: CHART_THEME.primary,
-  TECHNICAL: CHART_THEME.compare,
-  CONSTRUCTION: CHART_THEME.axis,
-  OTHER: CHART_THEME.neutral,
-}
 
 const MONTH_OPTIONS = [
   { value: '3', label: '3 tháng' },
@@ -94,9 +88,9 @@ export const KPITrendChart = ({ branch = 'ALL' }) => {
                   type="monotone"
                   dataKey={dept}
                   name={DEPARTMENT_LABELS[dept] || dept}
-                  stroke={DEPT_COLORS[dept] || CHART_THEME.neutral}
+                  stroke={getDepartmentColor(dept)}
                   strokeWidth={2}
-                  dot={{ r: 3, fill: DEPT_COLORS[dept] || CHART_THEME.neutral, stroke: CHART_THEME.surfaceLow, strokeWidth: 1 }}
+                  dot={{ r: 3, fill: getDepartmentColor(dept), stroke: CHART_THEME.surfaceLow, strokeWidth: 1 }}
                   connectNulls
                 />
               ))}

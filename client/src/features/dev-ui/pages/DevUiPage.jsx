@@ -22,6 +22,8 @@ import Textarea from '../../../components/ui/Textarea';
 import MoneyInput from '../../../components/ui/MoneyInput';
 import DateInput from '../../../components/ui/DateInput';
 import Table from '../../../components/ui/Table';
+import PriorityLabel from '../../../components/ui/PriorityLabel';
+import { PRIORITY_KINDS } from '../../../components/ui/status-kinds';
 import StatusLabel from '../../../components/ui/StatusLabel';
 import Badge from '../../../components/ui/Badge';
 import Drawer from '../../../components/ui/Drawer';
@@ -55,12 +57,11 @@ const TIMELINE = [
 ];
 
 const STATUS_SAMPLES = [
-  ['Mờ', [['todo', 'Chưa bắt đầu'], ['draft', 'Nháp'], ['superseded', 'Đã có bản mới']]],
-  ['Trung tính', [['progress', 'Đang tiến hành'], ['waiting', 'Chờ khách duyệt'], ['sent', 'Đã gửi'], ['returned', 'Đã yêu cầu sửa'], ['rejected', 'Từ chối'], ['cancelled', 'Đã hủy']]],
-  ['Tài khoản, ảnh', [['active', 'Đang hoạt động'], ['locked', 'Đã khóa'], ['visible', 'Khách xem được'], ['hidden', 'Đã ẩn với khách']]],
+  ['Chưa bắt đầu, đã khép lại', [['todo', 'Chưa bắt đầu'], ['draft', 'Nháp'], ['superseded', 'Đã có bản mới'], ['cancelled', 'Đã hủy'], ['hidden', 'Đã ẩn với khách'], ['active', 'Đang hoạt động']]],
+  ['Đang chạy', [['progress', 'Đang tiến hành'], ['sent', 'Đã gửi'], ['returned', 'Đã yêu cầu sửa'], ['partial', 'Thu một phần'], ['visible', 'Khách xem được']]],
+  ['Chờ người xử lý', [['waiting', 'Chờ khách duyệt'], ['due', 'Đến hạn']]],
   ['Hoàn thành', [['done', 'Đã ký']]],
-  ['Cảnh báo', [['due', 'Đến hạn'], ['partial', 'Thu một phần']]],
-  ['Lỗi', [['redo', 'Cần xử lý lại']]],
+  ['Có vấn đề', [['redo', 'Cần xử lý lại'], ['rejected', 'Từ chối'], ['locked', 'Đã khóa']]],
 ];
 
 const COLOR_TOKENS = [
@@ -289,17 +290,22 @@ function InputsSection() {
 
 function StatusSection() {
   return (
-    <Section id="trang-thai" title="Trạng thái" description="Icon phân biệt trạng thái, màu chỉ nói mức cần chú ý. Không nền, không viền.">
+    <Section id="trang-thai" title="Trạng thái" description="Mỗi màu một ý nghĩa, icon và chữ phân biệt trạng thái trong cùng nhóm. Không nền, không viền.">
       <div className="flex flex-col gap-3">
         {STATUS_SAMPLES.map(([group, samples]) => (
           <div key={group} className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <span className="w-28 text-xs text-text-tertiary">{group}</span>
+            <span className="w-44 text-xs text-text-tertiary">{group}</span>
             {samples.map(([kind, label]) => (
               <StatusLabel key={kind} kind={kind}>{label}</StatusLabel>
             ))}
           </div>
         ))}
       </div>
+      <Group title="Độ ưu tiên">
+        <div className="flex flex-wrap gap-6">
+          {Object.keys(PRIORITY_KINDS).map((priority) => <PriorityLabel key={priority} priority={priority} />)}
+        </div>
+      </Group>
       <Group title="Badge nhãn (không phải trạng thái)">
         <div className="flex flex-wrap gap-2">
           <Badge>Miền Bắc</Badge>

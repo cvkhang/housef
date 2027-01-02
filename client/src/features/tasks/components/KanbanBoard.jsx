@@ -22,7 +22,8 @@ import useAuthStore from '../../../stores/useAuthStore';
 import toast from 'react-hot-toast';
 import { Plus } from 'lucide-react';
 import Button from '../../../components/ui/Button';
-import { TASK_STATUS_LABELS } from '../../../lib/constants';
+import StatusLabel from '../../../components/ui/StatusLabel';
+import { TASK_STATUS_KINDS, TASK_STATUS_LABELS } from '../../../lib/constants';
 
 const COLUMNS = ['TODO', 'IN_PROGRESS', 'PENDING_REVIEW', 'DONE'];
 
@@ -58,7 +59,7 @@ function KanbanColumn({ statusKey, tasks, isLoading, onUploadClick, onAddCardCli
       className="flex max-h-full w-72 shrink-0 flex-col rounded-md border border-border bg-subtle"
     >
       <header className="flex h-10 items-center justify-between px-3">
-        <h3 className="text-sm font-medium text-text">{TASK_STATUS_LABELS[statusKey]}</h3>
+        <h3 className="flex min-w-0"><StatusLabel kind={TASK_STATUS_KINDS[statusKey]}>{TASK_STATUS_LABELS[statusKey]}</StatusLabel></h3>
         <span className="text-sm text-text-secondary tabular-nums">{tasks.length}</span>
       </header>
 

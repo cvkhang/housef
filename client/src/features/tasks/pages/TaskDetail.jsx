@@ -13,6 +13,7 @@ import EmptyState from '../../../components/ui/EmptyState';
 import Input from '../../../components/ui/Input';
 import Select from '../../../components/ui/Select';
 import { SkeletonText } from '../../../components/ui/Skeleton';
+import PriorityLabel from '../../../components/ui/PriorityLabel';
 import StatusLabel from '../../../components/ui/StatusLabel';
 import Textarea from '../../../components/ui/Textarea';
 import { PRIORITY_LABELS, PROJECT_ROLE_LABELS, TASK_STATUS_LABELS, TASK_STATUS_KINDS } from '../../../lib/constants';
@@ -195,7 +196,7 @@ function TaskView({ task }) {
         <InfoItem label="Hạn hoàn thành">
           <span className="tabular-nums">{formatDateVN(task.dueDate) || 'Không đặt hạn'}</span>
         </InfoItem>
-        <InfoItem label="Độ ưu tiên">{PRIORITY_LABELS[task.priority] ?? '—'}</InfoItem>
+        <InfoItem label="Độ ưu tiên"><PriorityLabel priority={task.priority} /></InfoItem>
         <InfoItem label="Dự án">
           {task.project ? (
             <Link to={`/projects/${task.project.id ?? task.projectId}`} className="text-brand-text hover:underline">

@@ -38,6 +38,10 @@ export const CHART_THEME = new Proxy({}, {
   }
 });
 
+// Phòng ban là phân loại, không phải trạng thái: mỗi phòng ban một màu, giống nhau ở mọi biểu đồ.
+const DEPARTMENT_THEME_KEYS = { CONSTRUCTION: 'primary', DESIGN: 'blue', TECHNICAL: 'warning' };
+export const getDepartmentColor = (department) => CHART_THEME[DEPARTMENT_THEME_KEYS[department] ?? 'muted'];
+
 const resolveAxisLine = ({ defaultAxisLine, axisLine }) => {
   if (axisLine === undefined) return defaultAxisLine
   if (axisLine === false) return false

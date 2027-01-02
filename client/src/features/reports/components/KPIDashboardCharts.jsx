@@ -7,18 +7,10 @@ import {
   getChartTooltipProps,
   getChartXAxisProps,
   getChartYAxisProps,
+  getDepartmentColor,
 } from '@/components/ui/chart-coordinate'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer, PieChart as RePieChart, Pie, Cell } from 'recharts'
 import { DEPARTMENT_LABELS } from '@/lib/constants'
-
-// Housef Palette
-const COLORS = [
-  CHART_THEME.primary,
-  CHART_THEME.primaryContainer,
-  CHART_THEME.axis,
-  CHART_THEME.neutral,
-  CHART_THEME.textMuted,
-]
 
 export const KPIDashboardCharts = ({ data }) => {
   const { departmentMetrics } = data;
@@ -32,7 +24,8 @@ export const KPIDashboardCharts = ({ data }) => {
 
   const pieData = departmentMetrics.map(d => ({
     name: DEPARTMENT_LABELS[d.department] || d.department || 'Khác',
-    value: d.tasksDone || 0
+    value: d.tasksDone || 0,
+    color: getDepartmentColor(d.department),
   })).filter(d => d.value > 0);
 
   return (
@@ -62,10 +55,10 @@ export const KPIDashboardCharts = ({ data }) => {
               />
               <Legend 
                 {...getChartLegendProps({ wrapperStyle: { paddingTop: '20px' } })} 
-                formatter={(value, entry) => <span style={{ color: entry.color }}>{value}</span>}
+                formatter={(value) => <span className="text-text-secondary">{value}</span>}
               />
               <Bar dataKey="Hoàn thành" fill={CHART_THEME.primary} radius={[0, 0, 0, 0]} />
-              <Bar dataKey="Tổng việc" fill={CHART_THEME.axis} radius={[0, 0, 0, 0]} />
+              <Bar dataKey="Tổng việc" fill={CHART_THEME.gridStrong} radius={[0, 0, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -92,8 +85,8 @@ export const KPIDashboardCharts = ({ data }) => {
                   labelLine={false}
                   stroke="none"
                 >
-                  {pieData.map((entry, index) => (
-                    <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+                  {pieData.map((entry) => (
+                    <Cell key={entry.name} fill={entry.color} />
                   ))}
                 </Pie>
                 <RechartsTooltip
