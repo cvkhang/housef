@@ -2,7 +2,9 @@
 
 Agent mới đọc file này thay vì đọc lại lịch sử chat. Cập nhật khi xong một phân hệ hoặc khi trạng thái môi trường đổi. Chi tiết từng thay đổi ở `nhat-ky-ai.md`.
 
-Cập nhật ngày 30/12/2026, sau khi chạy migration 020.
+Cập nhật ngày 02/01/2027.
+
+**Dữ liệu demo:** script `yarn demo` (trong `server/`) dựng bốn dự án mẫu, kịch bản ở `docs/datn/kich-ban-demo.md`. Script xóa dữ liệu cũ, chưa chạy vào CSDL dùng chung; chỉ chạy khi sinh viên đồng ý.
 
 ## Đã xong
 

@@ -28,7 +28,8 @@ Nằm trong repo, agent trên máy hay trên cloud đều đọc thẳng từ đ
 | [datn/quyet-dinh.md](datn/quyet-dinh.md) | Các quyết định đã chốt và lý do |
 | [datn/ui-guidelines.md](datn/ui-guidelines.md) | Nguyên tắc UI, các mẫu "AI slop" cần tránh |
 | [datn/review-16-12.md](datn/review-16-12.md) | Rà soát phân hệ 2–5 ngày 16/12 và các ca kiểm thử cần bổ sung |
-| [datn/kich-ban-dien-tap.md](datn/kich-ban-dien-tap.md) | Kết quả CI, xác minh bản triển khai và các bước demo từ hợp đồng đến bảo hành |
+| [datn/kich-ban-demo.md](datn/kich-ban-demo.md) | Kịch bản demo theo user story cho buổi phản biện, cách dựng lại dữ liệu demo |
+| [datn/kich-ban-dien-tap.md](datn/kich-ban-dien-tap.md) | Lưu kết quả lần diễn tập 16/12/2026; kịch bản đang dùng là `kich-ban-demo.md` |
 
 ## Lưu trữ GR2: `gr2/`
 

@@ -34,7 +34,7 @@ export const getDashboardMetrics = async ({ userId, role }) => {
   const projectWhere = { status: 'IN_PROGRESS' }
   const taskWhere = {}
 
-  if (role !== 'ADMIN') {
+  if (!['ADMIN', 'BOD'].includes(role)) {
     const memberships = await ProjectMember.findAll({ where: { userId }, attributes: ['projectId'] })
     const projectIds = memberships.map(m => m.projectId)
     projectWhere.id = { [Op.in]: projectIds }

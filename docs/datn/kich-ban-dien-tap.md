@@ -1,5 +1,7 @@
 # Kịch bản diễn tập HouseF
 
+Bản lưu kết quả lần diễn tập 16/12/2026. Kịch bản đang dùng: [kich-ban-demo.md](kich-ban-demo.md).
+
 Chạy ngày 16/12/2026 trên bản web Vercel, API Render và Supabase demo. Mọi dữ liệu trong kịch bản đều là dữ liệu mô phỏng.
 
 ## Bản chạy và dữ liệu

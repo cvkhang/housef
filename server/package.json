@@ -15,6 +15,8 @@
     "db:seed": "node scripts/db.js seed",
     "db:reset": "node scripts/db.js reset",
     "db:baseline": "node scripts/db.js baseline",
+    "demo": "node scripts/demo.js",
+    "storage:local": "node scripts/storage-local.js",
     "storage:migrate": "node scripts/storage.js migrate"
   },
   "keywords": [],

@@ -70,6 +70,7 @@ export default function Dashboard() {
     queryKey: ['dashboard', 'activity'],
     queryFn: () => fetchActivityLogs({ limit: 6 }),
     refetchInterval: 30000,
+    enabled: canSeeLog,
   });
 
   const projects = metricsQuery.data?.projectList ?? [];
@@ -133,33 +134,35 @@ export default function Dashboard() {
           </div>
         </section>
 
-        <section>
-          <SectionTitle title="Hoạt động gần đây" to={canSeeLog ? '/activity-log' : null} linkLabel="Xem nhật ký" />
-          <div className="rounded-md border border-border bg-surface">
-            {activityQuery.isLoading ? (
-              <div className="flex flex-col gap-5 p-4">
-                <SkeletonText lines={2} />
-                <SkeletonText lines={2} />
-                <SkeletonText lines={2} />
-              </div>
-            ) : activities.length === 0 ? (
-              <EmptyState icon={Activity} title="Chưa có hoạt động" />
-            ) : (
-              <ul className="divide-y divide-border">
-                {activities.map((a) => (
-                  <li key={a.id} className="px-4 py-3">
-                    <p className="text-sm text-text-secondary">
-                      <span className="font-medium text-text">{a.user?.fullName ?? 'Hệ thống'}</span> {buildActivitySentence(a)}
-                    </p>
-                    <p className="mt-1 text-xs text-text-secondary" title={formatDateTimeVN(a.createdAt)}>
-                      {timeAgo(a.createdAt)}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
+        {canSeeLog && (
+          <section>
+            <SectionTitle title="Hoạt động gần đây" to="/activity-log" linkLabel="Xem nhật ký" />
+            <div className="rounded-md border border-border bg-surface">
+              {activityQuery.isLoading ? (
+                <div className="flex flex-col gap-5 p-4">
+                  <SkeletonText lines={2} />
+                  <SkeletonText lines={2} />
+                  <SkeletonText lines={2} />
+                </div>
+              ) : activities.length === 0 ? (
+                <EmptyState icon={Activity} title="Chưa có hoạt động" />
+              ) : (
+                <ul className="divide-y divide-border">
+                  {activities.map((a) => (
+                    <li key={a.id} className="px-4 py-3">
+                      <p className="text-sm text-text-secondary">
+                        <span className="font-medium text-text">{a.user?.fullName ?? 'Hệ thống'}</span> {buildActivitySentence(a)}
+                      </p>
+                      <p className="mt-1 text-xs text-text-secondary" title={formatDateTimeVN(a.createdAt)}>
+                        {timeAgo(a.createdAt)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

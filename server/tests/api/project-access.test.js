@@ -85,4 +85,14 @@ describe('Quyền truy cập theo dự án', () => {
       expect.objectContaining({ id: project.id, progress: 50 }),
     ])
   })
+
+  it('trang tổng quan của ban giám đốc gồm cả dự án họ không tham gia', async () => {
+    const director = await createUser({ role: 'BOD' })
+
+    const res = await api('get', '/reports/dashboard', director)
+
+    expect(res.status).toBe(200)
+    expect(res.body.data.activeProjects).toBe(1)
+    expect(res.body.data.projectList).toEqual([expect.objectContaining({ id: project.id })])
+  })
 })

@@ -23,6 +23,16 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
   - Màu trong Recharts phải là mã màu đã tính (`CHART_THEME`), không dùng `var(--...)`, vì khi xuất PDF biểu đồ SVG bị chụp tách khỏi trang.
 - **Kiểm tra:** client lint, build đạt. Chụp các màn hình quản lý ở bề ngang 1360 px và cổng khách ở 390 px với CSDL mẫu cục bộ, thêm vài màn hình ở giao diện tối. Không sửa server nên không chạy lại test server.
 
+## 02/01/2027 · Dữ liệu và kịch bản demo sát thực tế
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** Thêm lệnh `yarn demo` dựng bốn dự án nội thất ở bốn giai đoạn (chốt báo giá, đang thi công, đã bàn giao, đang trễ việc và nợ tiền) với dự toán, bản vẽ, ảnh, phát sinh, vật tư, nghiệm thu, thanh toán, bảo hành. Viết kịch bản demo theo user story. Thêm kho tệp cục bộ `yarn storage:local` để chạy thử không cần Supabase. Thêm hai tài khoản dùng thử (thiết kế, khách đã bàn giao). Sửa hai lỗi: trang Tổng quan của ban giám đốc toàn số 0; trang Tổng quan của thợ hiện thông báo lỗi quyền.
+- **Vì sao:** Giảng viên góp ý demo cần thật, sát nghiệp vụ và nói theo user story.
+- **File chính:** `server/scripts/demo.js`, `demo-projects.js`, `demo-stage.js`, `storage-local.js`, `database/demo/`, `docs/datn/kich-ban-demo.md`, `server/src/services/report.service.js`, `client/src/features/dashboard/pages/Dashboard.jsx`.
+- **Nên hiểu:** (1) Dữ liệu được tạo bằng cách gọi service như người dùng thao tác, nên phải qua đủ kiểm tra quyền và nghiệp vụ, không chèn SQL. (2) Đồng hồ giả của `node:test` làm ngày tạo và lịch sử đúng với câu chuyện. (3) Ban giám đốc không là thành viên dự án nào, nên lọc theo thành viên làm trang Tổng quan trống.
+- **Chưa làm:** Chưa dựng vào CSDL dùng chung. Nút "Thêm công việc" vẫn hiện với thợ và ban giám đốc dù server chặn. Biên bản nghiệm thu PDF chưa có chỗ ký hai bên như phiếu phát sinh.
+- **Kiểm tra:** `yarn lint` ở server và client, `yarn build` đạt; 191 test đạt; chạy hết kịch bản bằng trình duyệt trên bản cục bộ.
+
 ## 30/12/2026 · Khách duyệt cả lịch thanh toán đầu tiên
 
 - **Agent thực hiện:** Claude Code.

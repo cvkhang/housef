@@ -34,7 +34,7 @@ Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 1
 ## 3. Trạng thái hiện tại (cập nhật 02/01/2027)
 
 - Đã xong nền tảng và các phân hệ 1–5, gồm hợp đồng, cổng khách hàng, nghiệm thu, thanh toán, vật tư và bảo hành.
-- CI đã xanh, luồng demo đã chạy trên bản triển khai public và đã đối chiếu commit trên hai dashboard. Kịch bản ở `docs/datn/kich-ban-dien-tap.md`. Các quyết định đã chốt ngày 16/12 nằm trong `docs/viec-cho-quyet-dinh.md`.
+- CI đã xanh, luồng demo đã chạy trên bản triển khai public và đã đối chiếu commit trên hai dashboard. Kết quả diễn tập ở `docs/datn/kich-ban-dien-tap.md`. Các quyết định đã chốt ngày 16/12 nằm trong `docs/viec-cho-quyet-dinh.md`.
 - Chi tiết trạng thái, môi trường Supabase/Storage, dữ liệu demo và lưu ý migration: `docs/ban-giao.md`. Xong một phân hệ thì cập nhật file đó và hai dòng trên.
 - Audit 21/12: sửa 5 lỗi (id sai trả 500, thợ mở lại việc đã duyệt, ảnh chưa duyệt lọt lên cổng khách, giao việc cho người ngoài dự án, số tiền quá lớn trả 500); 175 test đạt. Còn QĐ-26, QĐ-27 chờ quyết.
 - 24/12: trạng thái hiển thị bằng `StatusLabel` (icon + chữ, không nền), thay cho `StatusBadge`; quy tắc ở DESIGN.md mục 6.4.
@@ -46,6 +46,8 @@ Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 1
 - 30/12: mọi đợt thanh toán chỉ đến hạn theo ngày, bỏ gắn phiếu nghiệm thu vào đợt (kể cả quyết toán); 189 test đạt. Migration 020.
 - 30/12: khách duyệt cả lịch thanh toán đầu tiên, không chỉ lần sửa sau khi đã thu; 190 test đạt.
 - 02/01: trạng thái có năm nhóm màu (xám, xanh cổ vịt, hổ phách, xanh rêu, đỏ gạch), nhãn có nền nhạt cùng tông thay cho kiểu không nền ngày 24/12; Kanban, Gantt, biểu đồ dùng chung bảng màu ở `status-kinds.js`.
+
+- 02/01: `yarn demo` dựng bốn dự án mẫu trọn vòng đời; kịch bản theo user story ở `docs/datn/kich-ban-demo.md`; sửa trang Tổng quan của giám đốc và của thợ; 191 test đạt. Chưa chạy vào CSDL dùng chung.
 - Đã chốt giữ nguyên (13/12): tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày).
 
 ## 4. Stack và lệnh
