@@ -39,7 +39,7 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 - **Vì sao:** Giảng viên góp ý demo cần thật, sát nghiệp vụ và nói theo user story.
 - **File chính:** `server/scripts/demo.js`, `demo-projects.js`, `demo-stage.js`, `storage-local.js`, `database/demo/`, `docs/datn/kich-ban-demo.md`, `server/src/services/report.service.js`, `client/src/features/dashboard/pages/Dashboard.jsx`.
 - **Nên hiểu:** (1) Dữ liệu được tạo bằng cách gọi service như người dùng thao tác, nên phải qua đủ kiểm tra quyền và nghiệp vụ, không chèn SQL. (2) Đồng hồ giả của `node:test` làm ngày tạo và lịch sử đúng với câu chuyện. (3) Ban giám đốc không là thành viên dự án nào, nên lọc theo thành viên làm trang Tổng quan trống.
-- **Chưa làm:** Chưa dựng vào CSDL dùng chung. Nút "Thêm công việc" vẫn hiện với thợ và ban giám đốc dù server chặn.
+- **Chưa làm:** Nút "Thêm công việc" vẫn hiện với thợ và ban giám đốc dù server chặn.
 - **Kiểm tra:** `yarn lint` ở server và client, `yarn build` đạt; 191 test đạt; chạy hết kịch bản bằng trình duyệt trên bản cục bộ.
 
 ## 30/12/2026 · Khách duyệt cả lịch thanh toán đầu tiên

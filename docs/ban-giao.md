@@ -4,7 +4,7 @@ Agent mới đọc file này thay vì đọc lại lịch sử chat. Cập nhậ
 
 Cập nhật ngày 02/01/2027.
 
-**Dữ liệu demo:** script `yarn demo` (trong `server/`) dựng bốn dự án mẫu, kịch bản ở `docs/datn/kich-ban-demo.md`. Script xóa dữ liệu cũ, chưa chạy vào CSDL dùng chung; chỉ chạy khi sinh viên đồng ý.
+**Dữ liệu demo:** script `yarn demo` (trong `server/`) dựng bốn dự án mẫu, kịch bản ở `docs/datn/kich-ban-demo.md`. Ngày 02/01/2027 đã sao lưu rồi dựng vào CSDL dùng chung, thay hai dự án A8 và B2. Script xóa dữ liệu cũ nên chỉ chạy khi sinh viên đồng ý. Không đặt phiên CSDL ở chế độ chỉ đọc khi kết nối qua pooler của Supabase: kết nối được dùng lại nên lệnh ghi sau đó sẽ lỗi.
 
 ## Đã xong
 

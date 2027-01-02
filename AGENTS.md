@@ -47,7 +47,7 @@ Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 1
 - 30/12: khách duyệt cả lịch thanh toán đầu tiên, không chỉ lần sửa sau khi đã thu; 190 test đạt.
 - 02/01: trạng thái có năm nhóm màu (xám, xanh cổ vịt, hổ phách, xanh rêu, đỏ gạch), nhãn có nền nhạt cùng tông thay cho kiểu không nền ngày 24/12; Kanban, Gantt, biểu đồ dùng chung bảng màu ở `status-kinds.js`.
 
-- 02/01: `yarn demo` dựng bốn dự án mẫu trọn vòng đời; kịch bản theo user story ở `docs/datn/kich-ban-demo.md`; sửa trang Tổng quan của giám đốc và của thợ; 191 test đạt. Chưa chạy vào CSDL dùng chung.
+- 02/01: `yarn demo` dựng bốn dự án mẫu trọn vòng đời; kịch bản theo user story ở `docs/datn/kich-ban-demo.md`; sửa trang Tổng quan của giám đốc và của thợ; biên bản nghiệm thu PDF có phần ký hai bên; 191 test đạt. Đã dựng vào CSDL dùng chung và chạy hết kịch bản trên web.
 - Đã chốt giữ nguyên (13/12): tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày).
 
 ## 4. Stack và lệnh

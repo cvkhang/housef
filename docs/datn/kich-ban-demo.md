@@ -69,7 +69,7 @@ Nội dung phiếu PS-02:
 | Cửa sổ | Thao tác | Lời nói |
 |---|---|---|
 | C | **Việc của tôi** → **Lắp mặt đá và cánh tủ bếp**, kéo xuống phần thảo luận | "Anh Bình thấy đúng việc của mình, hạn, và lời dặn của chủ nhà: cánh cạnh tủ lạnh mở sang trái." |
-| C | **Gửi minh chứng** → **Chọn tệp** `1508-canh-tu-bep.jpg` → **Gửi 1 ảnh để duyệt** | "Muốn báo xong phải có ảnh. Ảnh này khách chưa thấy vì chưa ai duyệt." |
+| C | **Gửi minh chứng** → **Chọn tệp** `1508-canh-tu-bep.jpg` → **Gửi 1 ảnh để duyệt** | "Muốn báo xong phải có ảnh. Ảnh này khách chưa thấy vì chưa ai duyệt." (Chờ bảng gửi ảnh tự đóng, mất vài giây; rời trang sớm thì việc chưa chuyển sang Chờ duyệt.) |
 | C | **Dự án** → Căn hộ 1508 → tab **Vật tư** → **Đề xuất vật tư**: hạng mục Tủ bếp dưới, Bản lề giảm chấn, 24 chiếc, cần ngày mai | "Cả màn hình này không có một con số tiền nào. Thợ không được xem giá, và chặn ở server chứ không chỉ ẩn trên giao diện." |
 | A | Căn hộ 1508 → mở việc vừa nộp → **Duyệt hoàn thành**. Làm tương tự với **Lắp tủ áo phòng ngủ chính** | "Quản lý chấm chất lượng. Điểm này đi vào đánh giá nhân viên. Nếu không đạt thì trả lại kèm lý do, như việc sơn tường đã bị trả một lần." |
 | A | Tab **Vật tư** → Bản lề giảm chấn → **Duyệt đề xuất**, chi phí 1.152.000 | "24 chiếc, 48.000 đồng một chiếc. Chi phí cộng vào hạng mục tủ bếp dưới, vượt dự toán thì hệ thống cảnh báo." |
@@ -81,7 +81,7 @@ Nội dung phiếu PS-02:
 | Cửa sổ | Thao tác | Lời nói |
 |---|---|---|
 | A | Tab **Nghiệm thu** → **Lập phiếu nghiệm thu**: "Nghiệm thu tủ bếp và tủ áo", chọn ba việc lắp đặt → **Lưu phiếu** → **Gửi khách nghiệm thu** | "Chỉ việc đã duyệt mới đưa vào phiếu được, và mỗi việc chỉ nằm trong một phiếu." |
-| B | **Cần duyệt** → mở phiếu → **Xác nhận nghiệm thu**, ghi "Cánh tủ áo ngoài cùng chỉnh lại cho đều" → **Tải biên bản PDF** | "Chị vẫn ghi được lỗi nhỏ. Phiếu phần thô trước đó chị đã trả lại một lần vì ổ cắm sai cao độ." |
+| B | **Cần duyệt** → mở phiếu → **Xác nhận nghiệm thu**, ghi "Cánh tủ áo ngoài cùng chỉnh lại cho đều" → **Tải biên bản PDF** | "Chị vẫn ghi được lỗi nhỏ. Biên bản có phần ký hai bên để in ra lưu hồ sơ. Phiếu phần thô trước đó chị đã trả lại một lần vì ổ cắm sai cao độ." |
 | A | Kéo xuống **Đợt thanh toán** → **Đợt 2** → **Ghi nhận khoản thu** 65.450.000 | "Khách chuyển khoản, em ghi nhận. Đã thu **140.250.000 đ**, còn phải thu **54.840.000 đ**. Phát sinh được cộng vào đợt quyết toán." |
 
 ## Chương 5. Sau bàn giao, căn 0906 (2 phút)
@@ -133,11 +133,13 @@ Nguồn tham khảo về quy trình và cách chia đợt: [quy trình làm vi�
 
 ## Dựng lại dữ liệu
 
+Dự án yêu cầu Node 22. Máy chỉ có bản Node khác thì yarn từ chối; khi đó trong `server/` thay `yarn demo` bằng `node scripts/demo.js`, giữ nguyên các tham số.
+
 Lệnh `yarn demo` trong `server/` xóa toàn bộ dữ liệu ứng dụng rồi dựng lại bốn dự án; chỉ tài khoản quản trị (ADMIN) được giữ. Id luôn bắt đầu từ 1: căn 1508 là `/projects/1`, căn 0906 là `/projects/2`, căn 2104 là `/projects/3`, quán Góc Phố là `/projects/4`. Tài khoản nằm trong ô "Tài khoản dùng thử" ở trang đăng nhập.
 
-- **Bản triển khai:** `yarn demo --yes --allow-protected --backup <thư mục sao lưu>`. Thêm `--ngay YYYY-MM-DD` nếu dựng vào tối hôm trước. Lệnh sao lưu mọi bảng ra JSON trước khi xóa. Tệp ảnh cũ trên Storage không bị xóa.
+- **Bản triển khai:** `yarn demo --yes --allow-protected --backup <thư mục sao lưu>`. Mất khoảng 2 đến 3 phút. Thêm `--ngay YYYY-MM-DD` nếu dựng vào tối hôm trước. Lệnh sao lưu mọi bảng ra JSON trước khi xóa. Tệp ảnh cũ trên Storage không bị xóa.
 - **Máy cục bộ:** bật `yarn storage:local` ở một cửa sổ, đặt `SUPABASE_URL` như ghi chú trong `server/scripts/storage-local.js`, rồi `yarn db:migrate` và `yarn demo --yes`. Dùng cách này để chụp ảnh cho quyển và để dự phòng mất mạng. Tệp nằm trong bộ nhớ nên tắt `storage:local` thì phải dựng lại.
 
 ## Đã kiểm tra
 
-Ngày 02/01/2027, toàn bộ thao tác ở sáu chương đã chạy bằng trình duyệt trên bản cục bộ, khổ máy tính cho quản lý và giám đốc, khổ iPhone 13 cho khách và thợ. Chưa chạy trên bản triển khai.
+Ngày 02/01/2027, toàn bộ thao tác ở sáu chương đã chạy bằng trình duyệt trên bản cục bộ, khổ máy tính cho quản lý và giám đốc, khổ iPhone 13 cho khách và thợ. Cùng ngày đã chạy lại trên bản triển khai (Vercel, Render, Supabase) bằng trình duyệt tự động, mọi bước đạt. Lần chạy này làm thay đổi dữ liệu mẫu, nên phải dựng lại trước khi demo.
