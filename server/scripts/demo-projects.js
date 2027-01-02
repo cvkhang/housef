@@ -204,6 +204,7 @@ const apartment0906 = async ({ long, hanh, binh, chau, hai }, { phuc }) => {
   await s.buyMaterial(id, 'Trần thạch cao', { from: -149, name: 'Tấm thạch cao 9 mm kèm khung xương', quantity: 32, unit: 'm²', neededOn: -147, amount: '3100000', deliveries: [[-147, 32, 'Đủ hàng']] }, hai, long)
   await s.finishTask(id, long, { title: 'Đóng trần, sơn bả toàn căn', to: hai, from: -148, done: -136, due: -135, scores: [4, 4], photos: ['1508-tuong-lan-2.jpg'] })
   await s.buyMaterial(id, 'Sàn gỗ', { from: -138, name: 'Sàn gỗ công nghiệp 12 mm kèm xốp lót', quantity: 50, unit: 'm²', neededOn: -134, amount: '11750000', deliveries: [[-134, 50, 'Đủ hàng']] }, hai, long)
+  await s.finishTask(id, long, { title: 'Lát sàn gỗ', to: hai, from: -134, done: -131, due: -130, photos: ['1508-san-go.jpg'] })
   await s.buyMaterial(id, 'Tủ bếp dưới', { from: -140, name: 'Ván MDF chống ẩm và cánh acrylic cho tủ bếp', quantity: 12, unit: 'tấm', neededOn: -135, amount: '10900000', deliveries: [[-135, 12, 'Đủ hàng']] }, binh, long)
   await s.buyMaterial(id, 'Tủ áo', { from: -138, name: 'Ván MDF phủ melamine và ray cánh lùa', quantity: 13, unit: 'tấm', neededOn: -132, amount: '11200000', deliveries: [[-132, 13, 'Đủ hàng']] }, binh, long)
   await s.buyMaterial(id, 'Mặt đá', { from: -126, name: 'Đá mặt bếp và đá ốp tường', quantity: 3.6, unit: 'md', neededOn: -116, amount: '9400000', deliveries: [[-116, 3.6, 'Đủ hàng']] }, hanh, long)
