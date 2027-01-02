@@ -10,6 +10,7 @@
 import fs from 'fs'
 import path from 'path'
 import { randomBytes } from 'node:crypto'
+import { setTimeout } from 'node:timers/promises'
 import { fileURLToPath } from 'url'
 import bcrypt from 'bcryptjs'
 import dotenv from 'dotenv'
@@ -104,11 +105,31 @@ const assertTarget = (url, { yes, allowProtected, backupDir }) => {
   }
 }
 
+// Dựng dữ liệu phải tải vài chục ảnh lên Storage: một lần đứt mạng không được làm hỏng cả lượt.
+// Lần thử lại cho phép ghi đè, vì lần trước có thể đã lưu xong tệp rồi mới mất kết nối.
+const retryStorageRequests = () => {
+  const send = globalThis.fetch
+  globalThis.fetch = async (url, options = {}) => {
+    for (let attempt = 1; ; attempt += 1) {
+      const headers = new Headers(options.headers)
+      if (attempt > 1) headers.set('x-upsert', 'true')
+      try {
+        return await send(url, { ...options, headers })
+      } catch (err) {
+        if (attempt === 6) throw err
+        console.log(`  mất kết nối Storage, thử lại lần ${attempt}`)
+        await setTimeout(attempt * 2000)
+      }
+    }
+  }
+}
+
 const main = async () => {
   dotenv.config({ path: path.resolve(__dirname, '..', '.env'), quiet: true })
   const options = parseArgs(process.argv.slice(2))
   assertTarget(process.env.DATABASE_URL || '', options)
 
+  retryStorageRequests()
   // Nạp sau dotenv vì cấu hình CSDL và Storage đọc biến môi trường ngay khi import.
   const { sequelize, User, Customer } = await import('../src/models/index.js')
   sequelize.options.logging = false

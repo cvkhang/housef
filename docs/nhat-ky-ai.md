@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 02/01/2027 · Lệnh dựng dữ liệu demo tự thử lại khi mất mạng
+
+- **Agent thực hiện:** Claude Code.
+- **Làm gì:** `yarn demo` thử lại tối đa 5 lần khi mất kết nối tới Storage, mỗi lần chờ lâu hơn.
+- **Vì sao:** Một lần chạy vào CSDL dùng chung đứt mạng giữa chừng, sau khi đã xóa dữ liệu, nên web chỉ còn một phần dữ liệu mẫu.
+- **File chính:** `server/scripts/demo.js`.
+- **Nên hiểu:** Lỗi mạng chốc lát thì thử lại được; tệp có thể đã lưu trước khi mất kết nối, nên lần thử lại cho phép ghi đè.
+- **Kiểm tra:** `yarn lint` ở server đạt; chạy lệnh trên bản cục bộ với kho tệp cố ý ngắt khoảng một phần tư số kết nối, dựng đủ bốn dự án.
+
 ## 02/01/2027 · Phần ký hai bên trên biên bản nghiệm thu
 
 - **Agent thực hiện:** Claude Code.
