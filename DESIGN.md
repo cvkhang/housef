@@ -34,18 +34,19 @@ Màu khai báo bằng biến CSS, dùng qua token Tailwind (mục 9). Trong JSX 
 | `brand-soft` | `#eef2e4` | `#25301a` | Nền mục đang chọn trong menu, nền nhấn nhẹ |
 | `brand-text` | `#3f5624` | `#a9c47a` | Link, chữ màu thương hiệu |
 | `on-brand` | `#ffffff` | `#131312` | Chữ trên nền `brand` và nút `danger` |
-| `success` / `success-soft` | = `brand` / `brand-soft` | = `brand` / `brand-soft` | Đã duyệt, đã ký, đã thu đủ, hoàn thành |
-| `warning` / `warning-soft` | `#9a5b00` / `#fbf0dc` | `#e0a44a` / `#33271a` | Đến hạn, thu một phần, hộp nhắc việc |
-| `danger` / `danger-soft` | `#b4281f` / `#fbe9e7` | `#f0776b` / `#3a1d1a` | Quá hạn, cần xử lý lại, lỗi, xóa |
-| `info` / `info-soft` | `#1f5fa6` / `#e6eef8` | `#79aef0` / `#1a2738` | Biểu đồ, thông tin. Không dùng cho trạng thái |
+| `success` / `success-soft` | = `brand` / `#e6edd6` | = `brand` / `brand-soft` | Đã duyệt, đã ký, đã thu đủ, hoàn thành |
+| `warning` / `warning-soft` | `#8f5a14` / `#f6ead5` | `#e0a44a` / `#33271a` | Đang chờ người xử lý: chờ duyệt, đến hạn, hộp nhắc việc |
+| `danger` / `danger-soft` | `#a13a2b` / `#f6e3de` | `#f0776b` / `#3a1d1a` | Quá hạn, cần xử lý lại, từ chối, lỗi, xóa |
+| `info` / `info-soft` | `#2c6070` / `#e2ecec` | `#7fb3c4` / `#1b2c32` | Đang chạy: đang tiến hành, đang thi công, đã gửi, thu một phần |
+| `neutral-soft` | `#e9e9e3` | `#2a2a27` | Nền nhãn trạng thái chưa bắt đầu hoặc đã khép lại |
 
 Mọi cặp chữ/nền trong bảng đã được kiểm tra: chữ thường ≥ 4,5:1, viền ô nhập ≥ 3:1, ở cả hai chế độ.
 
 ### 2.2. Quy tắc dùng màu
 
 - Khoảng 90% giao diện là xám. Màu `brand` chỉ dùng cho nút chính, link, mục đang chọn, ô checkbox/radio đang bật và vòng focus.
-- Màu nói mức cần chú ý, không phải mã định danh của từng trạng thái: xám cho trạng thái thông thường, `success` khi hoàn thành, `warning` và `danger` chỉ khi có việc cần xử lý. Phân biệt trạng thái bằng icon và chữ (mục 6.4).
-- `success` dùng chung màu xanh rêu với `brand`: cả giao diện chỉ có một màu xanh lá. Vì vậy trạng thái **luôn có icon và chữ đi kèm**, không bao giờ chỉ là một chấm màu; trong biểu đồ trạng thái, xanh chỉ dành cho phần hoàn thành, các phần khác dùng xám.
+- Trạng thái có năm nhóm màu, mỗi màu một ý nghĩa: xám chưa bắt đầu hoặc đã khép lại, `info` đang chạy, `warning` chờ người xử lý, `success` hoàn thành, `danger` có vấn đề (mục 6.4). Ngoài trạng thái ra, các màu này không dùng để trang trí.
+- `success` dùng chung màu xanh rêu với `brand`: cả giao diện chỉ có một màu xanh lá. Vì vậy trạng thái **luôn có icon và chữ đi kèm**, không bao giờ chỉ là một chấm màu; trong biểu đồ trạng thái, xanh rêu chỉ dành cho phần hoàn thành.
 - Không dùng gradient, không dùng kính mờ (`backdrop-blur`), không dùng chữ màu gradient.
 - Không dùng đen tuyệt đối `#000` hay trắng tuyệt đối `#fff` làm nền.
 
@@ -154,21 +155,22 @@ Bảng là component quan trọng nhất (hạng mục dự toán, phiếu phát
 
 ### 6.4. Trạng thái (StatusLabel)
 
-Icon Lucide 16 px, nét 1,75, cách chữ 6 px; chữ `text-sm`, độ đậm 400. Icon và chữ cùng màu. **Không nền, không viền, không bo góc.** Icon phân biệt trạng thái, màu chỉ nói mức cần chú ý.
+Nhãn cao 24 px, đệm ngang 8 px, bo góc 4 px, nền nhạt (`*-soft`) cùng tông với chữ, không viền. Icon Lucide 14 px, nét 1,75, cách chữ 4 px; chữ `text-sm`, độ đậm 500, cùng màu với icon. Mỗi màu có một ý nghĩa duy nhất trên toàn hệ thống; icon và chữ phân biệt các trạng thái trong cùng một nhóm màu.
 
-| Màu | Loại (`kind`) và icon | Trạng thái dùng |
+| Nhóm, màu | Loại (`kind`) và icon | Trạng thái dùng |
 | --- | --- | --- |
-| Mờ (`text-tertiary`) | `todo` Circle · `draft` PencilLine · `superseded` History | Chưa bắt đầu, Chuẩn bị, Chưa đến hạn · Nháp · Đã có bản mới |
-| Trung tính (`text-secondary`) | `progress` Clock · `waiting` Hourglass · `sent` Send · `returned` RotateCcw · `rejected` Ban · `cancelled` CircleX | Đang tiến hành · Chờ duyệt, Chờ khách · Đã gửi · Khách đã yêu cầu sửa (trên cổng) · Từ chối · Đã hủy |
-| Trung tính (`text-secondary`) | `active` UserCheck · `locked` Lock · `visible` Eye · `hidden` EyeOff | Tài khoản đang dùng, đã khóa · Ảnh khách xem được, đã ẩn |
-| `success` | `done` CircleCheck | Đã ký, Đã duyệt, Đã nghiệm thu, Đã thu đủ, Hoàn thành |
-| `warning` | `due` CircleAlert · `partial` CircleDashed | Đến hạn · Thu một phần |
-| `danger` | `redo` RotateCcw | Cần xử lý lại, Khách yêu cầu sửa |
+| Chưa bắt đầu hoặc đã khép lại: xám (`text-secondary` trên `neutral-soft`) | `todo` Circle · `draft` PencilLine · `superseded` History · `cancelled` CircleX · `hidden` EyeOff · `active` UserCheck | Chưa bắt đầu, Chuẩn bị, Chưa đến hạn · Nháp · Đã có bản mới · Đã hủy · Ảnh đã ẩn · Tài khoản đang dùng |
+| Đang chạy: xanh cổ vịt (`info`) | `progress` Clock · `sent` Send · `returned` RotateCcw · `partial` CircleDashed · `visible` Eye | Đang tiến hành, Đang thi công, Đã duyệt chờ hàng · Đã gửi · Khách đã yêu cầu sửa (trên cổng) · Thu một phần · Ảnh khách xem được |
+| Chờ người xử lý: hổ phách (`warning`) | `waiting` Hourglass · `due` CircleAlert | Chờ duyệt, Chờ khách, Chờ tiếp nhận · Đến hạn |
+| Hoàn thành: xanh rêu (`success`) | `done` CircleCheck | Đã ký, Đã duyệt, Đã nghiệm thu, Đã nhận hàng, Đã thu đủ, Hoàn thành |
+| Có vấn đề: đỏ (`danger`) | `redo` RotateCcw · `rejected` Ban · `locked` Lock | Cần xử lý lại, Khách yêu cầu sửa · Từ chối · Tài khoản đã khóa |
 
-- "Từ chối" và "Đã hủy" là kết thúc, không còn việc phải làm, nên để màu trung tính.
-- Loại trạng thái khai báo một lần trong `client/src/components/ui/status-kinds.js`. Trạng thái mới thì chọn một loại có sẵn trước khi thêm loại mới; không thêm màu.
+- Màu và icon khai báo một lần trong `client/src/components/ui/status-kinds.js`. Trạng thái mới thì chọn một loại có sẵn trước khi thêm loại mới; không thêm màu.
+- Gantt, thanh tổng quan dự án, tiêu đề cột Kanban, câu đổi trạng thái trong nhật ký (chỉ tô chữ) và số liệu tóm tắt (việc chờ duyệt, đã thu, đến hạn) dùng cùng bảng màu này.
+- **Độ ưu tiên (`PriorityLabel`):** icon 14 px và chữ `text-xs`, độ đậm 500. Khẩn cấp đỏ, Cao hổ phách, Trung bình và Thấp xám.
+- **Phòng ban trong biểu đồ** là phân loại, không phải trạng thái: Thi công `brand`, Thiết kế `info`, Kỹ thuật `warning` (`getDepartmentColor`), luôn có tên đi kèm.
 - Tên trạng thái hiển thị bằng tiếng Việt, định nghĩa một lần trong `client/src/lib/constants.js` (cổng khách: `portal-labels.js`).
-- `Badge` (nền xám) chỉ dùng cho nhãn phân loại như chi nhánh, độ ưu tiên, mã phiếu; không dùng cho trạng thái.
+- `Badge` (nền xám) chỉ dùng cho nhãn phân loại như chi nhánh, mã phiếu; không dùng cho trạng thái.
 
 ### 6.5. Panel trượt (Drawer)
 
@@ -230,10 +232,11 @@ Thay toàn bộ token cũ trong `client/src/index.css`. Trong lúc chuyển đ�
   --border: #e2e2dc; --border-strong: #cfcfc7; --border-input: #8e8e85;
   --text: #1d1d1b; --text-secondary: #57574f; --text-tertiary: #6e6e66;
   --brand: #4f6b2e; --brand-hover: #435a27; --brand-soft: #eef2e4; --brand-text: #3f5624; --on-brand: #ffffff;
-  --success: var(--brand); --success-soft: var(--brand-soft);
-  --warning: #9a5b00; --warning-soft: #fbf0dc;
-  --danger: #b4281f; --danger-soft: #fbe9e7;
-  --info: #1f5fa6; --info-soft: #e6eef8;
+  --success: var(--brand); --success-soft: #e6edd6;
+  --warning: #8f5a14; --warning-soft: #f6ead5;
+  --danger: #a13a2b; --danger-soft: #f6e3de;
+  --info: #2c6070; --info-soft: #e2ecec;
+  --neutral-soft: #e9e9e3;
   --elevation-overlay: 0 1px 2px rgb(29 29 27 / 0.06), 0 8px 24px rgb(29 29 27 / 0.12);
   color-scheme: light;
 }
@@ -246,7 +249,8 @@ Thay toàn bộ token cũ trong `client/src/index.css`. Trong lúc chuyển đ�
   --success: var(--brand); --success-soft: var(--brand-soft);
   --warning: #e0a44a; --warning-soft: #33271a;
   --danger: #f0776b; --danger-soft: #3a1d1a;
-  --info: #79aef0; --info-soft: #1a2738;
+  --info: #7fb3c4; --info-soft: #1b2c32;
+  --neutral-soft: #2a2a27;
   --elevation-overlay: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
@@ -275,6 +279,7 @@ Thay toàn bộ token cũ trong `client/src/index.css`. Trong lúc chuyển đ�
   --color-danger-soft: var(--danger-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+  --color-neutral-soft: var(--neutral-soft);
   --shadow-overlay: var(--elevation-overlay);
   --radius-sm: 4px;
   --radius-md: 6px;

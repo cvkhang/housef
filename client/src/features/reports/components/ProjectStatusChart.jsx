@@ -1,13 +1,8 @@
 import Card from '@/components/ui/Card'
-import { CHART_THEME } from '@/components/ui/chart-coordinate'
-import { PROJECT_STATUS_LABELS } from '@/lib/constants'
+import { STATUS_KINDS } from '@/components/ui/status-kinds'
+import { PROJECT_STATUS_KINDS, PROJECT_STATUS_LABELS } from '@/lib/constants'
 
-const STATUS_COLORS = {
-  PLANNING:    CHART_THEME.gridStrong,
-  IN_PROGRESS: CHART_THEME.axis,
-  COMPLETED:   CHART_THEME.success,
-  CANCELLED:   CHART_THEME.muted,
-}
+const statusColor = (status) => STATUS_KINDS[PROJECT_STATUS_KINDS[status]].fill
 
 export const ProjectStatusChart = ({ data = [] }) => {
   if (!data || data.length === 0) {
@@ -52,7 +47,7 @@ export const ProjectStatusChart = ({ data = [] }) => {
               className="h-full transition-all"
               style={{
                 width: `${pct}%`,
-                backgroundColor: STATUS_COLORS[status] || CHART_THEME.neutral,
+                backgroundColor: statusColor(status),
               }}
               title={`${PROJECT_STATUS_LABELS[status] || status}: ${count}`}
             />
@@ -69,7 +64,7 @@ export const ProjectStatusChart = ({ data = [] }) => {
             <div key={status} className="flex items-center gap-2.5">
               <div
                 className="w-2 h-2 shrink-0"
-                style={{ backgroundColor: STATUS_COLORS[status] || CHART_THEME.neutral }}
+                style={{ backgroundColor: statusColor(status) }}
               />
               <span className="text-xs font-semibold text-text-secondary">
                 {PROJECT_STATUS_LABELS[status] || status}

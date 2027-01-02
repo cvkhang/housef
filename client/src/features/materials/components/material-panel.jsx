@@ -31,7 +31,8 @@ export default function MaterialPanel({ projectId }) {
   const newButton = canRequest && <Button onClick={() => setSelected('new')}>Đề xuất vật tư</Button>;
   const columns = [
     { key: 'name', header: 'Tên vật tư' },
-    { key: 'item', header: 'Hạng mục', render: ({ item }) => item?.name },
+    { key: 'item', header: 'Hạng mục',
+      render: ({ item }) => <span className="block max-w-48 truncate" title={item?.name}>{item?.name}</span> },
     { key: 'quantity', header: 'Số lượng', numeric: true, render: (row) => formatNumber(row.quantity) + ' ' + row.unit },
     { key: 'receivedQuantity', header: 'Đã nhận', numeric: true,
       render: ({ status: value, receivedQuantity }) => ['APPROVED', 'RECEIVED'].includes(value) ? formatNumber(receivedQuantity) : '—' },
