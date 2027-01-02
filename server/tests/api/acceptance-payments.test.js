@@ -194,6 +194,8 @@ describe('Nghiệm thu và thanh toán', () => {
     const pdf = await api('get', base() + '/acceptances/' + handover.body.data.id + '/pdf', lead)
     expect(pdf.body.toString()).toContain('Biên bản nghiệm thu bàn giao')
     expect(pdf.body.toString()).toContain('Chỉnh lại cánh tủ trước 15/01')
+    expect(pdf.body.toString()).toContain('ĐẠI DIỆN KHÁCH HÀNG')
+    expect(pdf.body.toString()).toContain('ĐẠI DIỆN BÊN THI CÔNG')
   })
 
   it('lịch đầu tiên và mọi lần sửa đều chờ khách duyệt, kể cả khi chưa thu tiền', async () => {

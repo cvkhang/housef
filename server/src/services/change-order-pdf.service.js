@@ -5,6 +5,7 @@ import { moneyToWords } from '../utils/money-words.js'
 import { CUSTOMER_VISIBLE_STATUSES } from './change-order.service.js'
 import { assertCanViewProject, assertCustomerOwnsProject, canViewFinance } from '../utils/project-auth.js'
 import { renderPdf } from './pdf.service.js'
+import { signatureBlock } from '../utils/pdf-signatures.js'
 
 const STATUS_TEXT = {
   DRAFT: 'Bản nháp, chưa gửi khách',
@@ -200,28 +201,7 @@ const buildDocument = ({ order, items, decider, valueChange }) => {
           ]
         : []),
       ...decisionBlock(order, decider),
-      {
-        columns: [
-          {
-            stack: [
-              { text: 'ĐẠI DIỆN KHÁCH HÀNG', bold: true },
-              { text: '(Ký, ghi rõ họ tên)', italics: true, fontSize: 9 },
-              { text: customer?.name ?? '', margin: [0, 56, 0, 0] },
-            ],
-            alignment: 'center',
-          },
-          {
-            stack: [
-              { text: 'ĐẠI DIỆN BÊN THI CÔNG', bold: true },
-              { text: '(Ký, ghi rõ họ tên)', italics: true, fontSize: 9 },
-              { text: order.creator?.fullName ?? '', margin: [0, 56, 0, 0] },
-            ],
-            alignment: 'center',
-          },
-        ],
-        margin: [0, 24, 0, 0],
-        unbreakable: true,
-      },
+      signatureBlock(customer?.name, order.creator?.fullName),
     ],
   }
 }

@@ -3,6 +3,7 @@ import { Op } from 'sequelize'
 import { Acceptance, Contract, Customer, Project, Task, User, sequelize } from '../models/index.js'
 import { logActivity } from './activity.service.js'
 import { renderPdf } from './pdf.service.js'
+import { signatureBlock } from '../utils/pdf-signatures.js'
 import { findTaskPhotos } from './portal.service.js'
 import AppError from '../utils/app-error.js'
 import { ACCEPTANCE_STATUS as STATUS, TASK_STATUS, USER_ROLE } from '../utils/constants.js'
@@ -226,10 +227,14 @@ export const getAcceptancePdf = async (projectId, id, user) => {
   if (acceptance.status !== STATUS.CONFIRMED) {
     throw new AppError(409, 'Biên bản chỉ có sau khi khách xác nhận nghiệm thu', 'ACCEPTANCE_STATE')
   }
-  const project = await Project.findByPk(projectId, {
-    attributes: ['name'],
-    include: [{ model: Customer, as: 'customer', attributes: ['name'] }],
-  })
+  const [project, { createdBy }] = await Promise.all([
+    Project.findByPk(projectId, {
+      attributes: ['name'],
+      include: [{ model: Customer, as: 'customer', attributes: ['name'] }],
+    }),
+    Acceptance.findByPk(id, { attributes: ['createdBy'] }),
+  ])
+  const creator = await User.findByPk(createdBy, { attributes: ['fullName'] })
   const confirmation = acceptance.history.at(-1)
   return renderPdf({
     defaultStyle: { font: 'Roboto', fontSize: 11 },
@@ -251,6 +256,7 @@ export const getAcceptancePdf = async (projectId, id, user) => {
         dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh',
       }).format(acceptance.confirmedAt) },
       { text: 'Lần gửi: ' + acceptance.round },
+      signatureBlock(project.customer?.name ?? confirmation.customer, creator?.fullName),
     ],
   })
 }
